@@ -92,6 +92,8 @@
 - [問題やアイデアを送る](https://github.com/VestaStudio-dev/Linkage-VRC-Translator/issues/new/choose)。
 - 訳をもっと自然にする、コードを書く：[CONTRIBUTING.md](CONTRIBUTING.md) へ。
 
+VRChatのワールドも作っています：[Forge Warband 炉火战团](https://vrchat.com/home/world/wrld_bb2a835c-980c-4ed5-808f-2c0c4bc571a6/info)（18+）。友だちと遊べる放置系RPGです。[グループはこちら](https://vrchat.com/home/group/grp_7860fb15-c424-4f4a-8560-2123065fe96d)。
+
 ## ありがとう
 
 このアプリは、たくさんの人の成果の上に立っています：sherpa-onnx、SenseVoice、Qwen3-ASR、3D-Speaker、Supertonic、llama.cpp、Bilibili Index、LMT、MozillaとBergamot、PaddleOCR、NAudioなど。全員の名前は [CREDITS.md](CREDITS.md) にあります。きっかけをくれたのは [Kikitan Translator](https://github.com/YusufOzmen01/kikitan-translator) です。

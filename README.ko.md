@@ -92,6 +92,8 @@
 - [문제나 아이디어를 보내 주세요](https://github.com/VestaStudio-dev/Linkage-VRC-Translator/issues/new/choose).
 - 번역을 더 자연스럽게 고치거나 코드를 써 주세요: [CONTRIBUTING.md](CONTRIBUTING.md)
 
+VRChat 월드도 만들었어요: [Forge Warband 炉火战团](https://vrchat.com/home/world/wrld_bb2a835c-980c-4ed5-808f-2c0c4bc571a6/info) (18+), 친구와 함께 즐기는 방치형 RPG예요. [그룹은 여기](https://vrchat.com/home/group/grp_7860fb15-c424-4f4a-8560-2123065fe96d)에 있어요.
+
 ## 고마워요
 
 이 프로그램은 많은 사람들의 결과물 위에 서 있어요: sherpa-onnx, SenseVoice, Qwen3-ASR, 3D-Speaker, Supertonic, llama.cpp, Bilibili Index, LMT, Mozilla와 Bergamot, PaddleOCR, NAudio 등. 모두의 이름은 [CREDITS.md](CREDITS.md)에 있어요. 아이디어는 [Kikitan Translator](https://github.com/YusufOzmen01/kikitan-translator)에서 얻었어요.

@@ -92,6 +92,8 @@
 - [回報問題，或者說說你的想法](https://github.com/VestaStudio-dev/Linkage-VRC-Translator/issues/new/choose)。
 - 把某句譯文改得更自然，或者寫程式：看 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
+我們還做了一個 VRChat 世界：[Forge Warband 炉火战团](https://vrchat.com/home/world/wrld_bb2a835c-980c-4ed5-808f-2c0c4bc571a6/info)（18+），可以和朋友一起玩的掛機 RPG。[遊戲群組在這裡](https://vrchat.com/home/group/grp_7860fb15-c424-4f4a-8560-2123065fe96d)。
+
 ## 致謝
 
 這個程式站在很多人的成果上：sherpa-onnx、SenseVoice、Qwen3-ASR、3D-Speaker、Supertonic、llama.cpp、B 站 Index、LMT、Mozilla 和 Bergamot、PaddleOCR、NAudio 等等。每一位都寫在 [CREDITS.md](CREDITS.md) 裡。最初的靈感來自 [Kikitan Translator](https://github.com/YusufOzmen01/kikitan-translator)。

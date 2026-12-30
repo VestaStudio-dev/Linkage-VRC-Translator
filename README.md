@@ -92,6 +92,8 @@ The translator is free, and its code is open. If it helped you make a friend, he
 - [Report a problem or send an idea](https://github.com/VestaStudio-dev/Linkage-VRC-Translator/issues/new/choose).
 - Make a translation sound more natural, or write code: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
+We also made a VRChat world: [Forge Warband 炉火战团](https://vrchat.com/home/world/wrld_bb2a835c-980c-4ed5-808f-2c0c4bc571a6/info) (18+), an idle RPG to play with friends. Its [group is here](https://vrchat.com/home/group/grp_7860fb15-c424-4f4a-8560-2123065fe96d).
+
 ## Thanks
 
 This program stands on the work of many others: sherpa-onnx, SenseVoice, Qwen3-ASR, 3D-Speaker, Supertonic, llama.cpp, Bilibili Index, LMT, Mozilla and Bergamot, PaddleOCR, NAudio and more. [CREDITS.md](CREDITS.md) names everyone. The idea came from [Kikitan Translator](https://github.com/YusufOzmen01/kikitan-translator).
