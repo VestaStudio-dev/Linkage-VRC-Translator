@@ -3,7 +3,7 @@
 Linkage VRC Translator is built on the work below. Thank you to everyone who made it!
 谢谢下面每一位作者！ ・ 謝謝下面每一位作者！ ・ 作ってくれたみなさん、ありがとう！ ・ 만들어 주신 모든 분께 감사드려요!
 
-The program's own code is under the [MIT License](LICENSE). Everything here keeps its own license. The full texts, and the smaller parts these projects contain in turn, are in [第三方许可.txt](packaging/第三方许可.txt), which also comes with the program.
+The program's own code is under the [Apache License 2.0](LICENSE). Everything here keeps its own license. The full texts, and the smaller parts these projects contain in turn, are in [第三方许可.txt](packaging/第三方许可.txt), which also comes with the program.
 
 ## The idea
 

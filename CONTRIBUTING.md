@@ -56,4 +56,4 @@ To try the setup without touching your own installation, run it with `/S /NOSHOR
 2. Make one change at a time, with a test if it changes what the program does.
 3. Open a pull request. The tests run by themselves, and the owner of the project looks at every change before it goes in.
 
-What you send in is shared under the [MIT License](LICENSE), like the rest. For a big idea, please open an issue first, so that you do not work for nothing.
+What you send in is shared under the [Apache License 2.0](LICENSE), like the rest. For a big idea, please open an issue first, so that you do not work for nothing.

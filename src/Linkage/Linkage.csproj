@@ -26,6 +26,7 @@
     <!-- llama-server of llama.cpp, which runs the translation model on the processor. -->
     <Content Include="..\..\packaging\engine\**\*" Link="engine\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Always" ExcludeFromSingleFile="true" />
     <Content Include="..\..\LICENSE" Link="LICENSE.txt" CopyToPublishDirectory="Always" ExcludeFromSingleFile="true" />
+    <Content Include="..\..\NOTICE" Link="NOTICE.txt" CopyToPublishDirectory="Always" ExcludeFromSingleFile="true" />
     <Content Include="..\..\packaging\给 AI 看的说明 (for AI agents).md" Link="%(Filename)%(Extension)" CopyToPublishDirectory="Always" ExcludeFromSingleFile="true" />
   </ItemGroup>
 

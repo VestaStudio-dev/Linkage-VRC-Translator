@@ -1,9 +1,9 @@
 ﻿Linkage VRC Translator 用到了下面这些项目。谢谢每一位作者！
-每一项都遵循它自己的许可，原文如下。程序自己的代码用 MIT 许可（LICENSE.txt）。
+每一项都遵循它自己的许可，原文如下。程序自己的代码用 Apache 2.0 许可（LICENSE.txt）。
 
 Linkage VRC Translator is built on the projects below. Thank you to everyone who
 made them! Each keeps its own license, which follows. The program's own code is
-under the MIT License (LICENSE.txt).
+under the Apache License 2.0 (LICENSE.txt).
 
 ==============================================================================
 sherpa-onnx (https://github.com/k2-fsa/sherpa-onnx)

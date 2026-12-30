@@ -53,6 +53,16 @@ public partial class CreditsTests
     }
 
     [Fact]
+    public void The_license_and_the_notice_come_with_the_program()
+    {
+        var project = File.ReadAllText(Path.Combine(Project, "src", "Linkage", "Linkage.csproj"));
+        Assert.Contains("Version 2.0, January 2004", File.ReadAllText(Path.Combine(Project, "LICENSE")));
+        Assert.Contains("Copyright 2026 Linkage", File.ReadAllText(Path.Combine(Project, "NOTICE")));
+        Assert.Contains("LICENSE.txt", project);
+        Assert.Contains("NOTICE.txt", project);
+    }
+
+    [Fact]
     public void The_conditions_of_the_natural_voices_come_with_the_program() => Assert.Contains("You agree not to use the Model", Licences);
 
     [Fact]

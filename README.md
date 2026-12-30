@@ -97,6 +97,6 @@ This program stands on the work of many others: sherpa-onnx, SenseVoice, Qwen3-A
 
 ## License
 
-[MIT](LICENSE): use it, change it, share it, just keep the notice. The parts made by others keep [their own licenses](packaging/第三方许可.txt).
+[Apache License 2.0](LICENSE): use it, change it, share it, also for money. Keep the license and the [NOTICE](NOTICE), and say what you changed. The license does not cover the name Linkage, so please give your own version its own name. The parts made by others keep [their own licenses](packaging/第三方许可.txt).
 
 Made by fans. Not connected with VRChat Inc., Bilibili or any other company named here.

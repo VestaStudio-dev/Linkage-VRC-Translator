@@ -97,6 +97,6 @@
 
 ## 许可
 
-[MIT](LICENSE)：随便用、改、转发，保留声明就行。别人做的部分遵循[它们自己的许可](packaging/第三方许可.txt)。
+[Apache License 2.0](LICENSE)：可以用、改、转发，也可以商用。请保留许可和 [NOTICE](NOTICE)，并注明改了什么。许可不包括 Linkage 这个名字，自己改的版本请另外起名。别人做的部分遵循[它们自己的许可](packaging/第三方许可.txt)。
 
 由爱好者制作，和 VRChat Inc.、B 站以及这里提到的其他公司没有关系。
