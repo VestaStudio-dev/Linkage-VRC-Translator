@@ -9,6 +9,8 @@
 Free and open source. Windows 10 or 11. No account needed.
 [Website](https://vestastudio-dev.github.io/Linkage-VRC-Translator/)
 
+**Unofficial: made by fans, not connected with VRChat.**
+
 </div>
 
 ## Talk, and they can read it
@@ -89,7 +91,6 @@ The translator is free, and its code is open. If it helped you make a friend, he
 - Tell your friends about it.
 - [Report a problem or send an idea](https://github.com/VestaStudio-dev/Linkage-VRC-Translator/issues/new/choose).
 - Make a translation sound more natural, or write code: see [CONTRIBUTING.md](CONTRIBUTING.md).
-- A Patreon page is on its way. Its link will be here.
 
 ## Thanks
 

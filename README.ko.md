@@ -9,6 +9,8 @@
 무료 오픈소스. Windows 10 / 11. 계정이 필요 없어요.
 [웹사이트](https://vestastudio-dev.github.io/Linkage-VRC-Translator/?lang=ko)
 
+**팬이 만든 비공식 프로그램이에요. VRChat과는 관계가 없어요.**
+
 </div>
 
 ## 말만 하면 상대가 읽을 수 있어요
@@ -89,7 +91,6 @@
 - 친구에게 알려 주세요.
 - [문제나 아이디어를 보내 주세요](https://github.com/VestaStudio-dev/Linkage-VRC-Translator/issues/new/choose).
 - 번역을 더 자연스럽게 고치거나 코드를 써 주세요: [CONTRIBUTING.md](CONTRIBUTING.md)
-- Patreon 페이지는 준비 중이에요. 링크는 여기에 올릴게요.
 
 ## 고마워요
 

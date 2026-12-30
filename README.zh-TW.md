@@ -9,6 +9,8 @@
 免費、開源，Windows 10 或 11，不用註冊。
 [官網](https://vestastudio-dev.github.io/Linkage-VRC-Translator/?lang=zh-TW)
 
+**非官方作品，由愛好者製作，和 VRChat 官方沒有關係。**
+
 </div>
 
 ## 你說話，對方看得懂
@@ -89,7 +91,6 @@
 - 告訴你的朋友。
 - [回報問題，或者說說你的想法](https://github.com/VestaStudio-dev/Linkage-VRC-Translator/issues/new/choose)。
 - 把某句譯文改得更自然，或者寫程式：看 [CONTRIBUTING.md](CONTRIBUTING.md)。
-- Patreon 頁面正在準備，連結會放在這裡。
 
 ## 致謝
 
