@@ -1,0 +1,102 @@
+<h1 align="center"><img src="docs/img/banner.zh-TW.webp" alt="Linkage VRC Translator: 說你的語言，大家都看得懂。"></h1>
+
+<div align="center">
+
+[English](README.md) | [简体中文](README.zh-CN.md) | **繁體中文** | [日本語](README.ja.md) | [한국어](README.ko.md)
+
+<a href="https://github.com/VestaStudio-dev/Linkage-VRC-Translator/releases/latest/download/Linkage-VRC-Translator-Setup.exe"><img src="docs/img/download.zh-TW.webp" alt="下載 Windows 版" width="340"></a>
+
+免費、開源，Windows 10 或 11，不用註冊。
+[官網](https://vestastudio-dev.github.io/Linkage-VRC-Translator/?lang=zh-TW)
+
+</div>
+
+## 你說話，對方看得懂
+
+對著麥克風說，譯文就出現在你頭頂，用的是 VRChat 內建的聊天框。朋友什麼都不用裝。
+
+![主視窗：氣泡裡是你的譯文，下面有六種語氣，右邊是帶名字的別人說的話](docs/img/window.zh-TW.webp)
+
+## 帶著語氣說
+
+可愛、撩人、開心、生氣、沮喪，選一個，譯文的用詞會跟著變。
+
+![同一句話的六種語氣](docs/img/moods.zh-TW.webp)
+
+## 聽懂身邊每個人
+
+打開**聽別人說話**，別人說的話就變成你的語言，每個人一種顏色。能確定是誰在說話時會顯示名字；不能確定時，點一下編號自己選。再打開**懸浮字幕**，直接疊在 VRChat 畫面上。
+
+![疊在遊戲上的字幕：兩位玩家，帶名字或編號，還有譯文](docs/img/overlay.zh-TW.webp)
+
+## 看懂眼前的字
+
+牌子、菜單、海報，點**翻譯眼前的字**，或者按一下快速鍵，就能看懂。
+
+![小貓把日文菜單牌翻譯出來](docs/img/signs.zh-TW.webp)
+
+**還有：** 把譯文唸出來、SteamVR 頭顯裡的字幕、直播字幕、在聊天框顯示心率或正在聽的歌；用 Quest、PICO 一體機玩也能用。
+
+## 開始使用
+
+1. [下載安裝檔](https://github.com/VestaStudio-dev/Linkage-VRC-Translator/releases/latest/download/Linkage-VRC-Translator-Setup.exe)，點兩下打開，幾秒就裝好，不需要系統管理員權限。（不想安裝的話，下載[壓縮檔](https://github.com/VestaStudio-dev/Linkage-VRC-Translator/releases/latest/download/Linkage-VRC-Translator-win-x64.zip)。）
+2. 點**下載語音模型**（240 MB 起，只需要下載一次）。
+3. 在大卡片上點**就用這個**。好了，這就是免費的線上翻譯。
+4. 在 VRChat 裡按 **R**，點 **Options → OSC → Enabled**。
+5. 點**開始翻譯**，說話吧！
+
+> **Windows 跳出「已保護您的電腦」？** 點**其他資訊**，再點**仍要執行**：程式還沒有買數位簽章。Windows 11 開著「智慧型應用程式控制」時不會有這個選項，暫時裝不了。
+
+想看細節：程式附的[使用說明.txt](packaging/使用說明.txt)。想讓 AI 幫你設定，把[這個檔案](packaging/给%20AI%20看的说明%20%28for%20AI%20agents%29.md)給它。
+
+## 選哪種翻譯？
+
+選**免費線上**就好，以後隨時能換。
+
+|  | 花多少錢 | 要下載 | 翻得怎麼樣 |
+| --- | --- | --- | --- |
+| **免費線上**（推薦） | 不花錢，不用 key，不用帳號 | 不用 | 不錯，一句大約 1.3 秒 |
+| **最好的** | 用自己的 key，儲值幾美元能用很久 | 不用 | 最好，語氣完整 |
+| **免費 key** | 不花錢，要註冊帳號 | 不用 | 比本機好，每天有一定次數 |
+| **標準** | 不花錢，在你電腦上跑 | 1.3 GB | 日常聊天夠用 |
+| **輕量** | 不花錢，在你電腦上跑 | 485 MB | 能懂大意，大約三句錯一句 |
+| **超輕量** | 不花錢，在你電腦上跑 | 120–260 MB | 將近一半會翻錯 |
+
+語氣用自己的 key 時效果完整，免費線上只有一點，三種本機翻譯沒有。支援 OpenRouter、DeepSeek、OpenAI、Claude、Gemini、Groq、豆包、智譜、通義千問、SiliconFlow 等的 key。
+
+## 我說的話會去哪裡？
+
+- **聲音不會離開你的電腦**，在本機變成文字。
+- **文字傳給你選的翻譯服務。** 免費線上會傳到 B 站的伺服器，B 站沒有說會不會保存；標準、輕量、超輕量什麼都不傳。
+- **打開「聽別人說話」時，別人說的話也一樣**，但名字從不傳出去。
+- **什麼都不保存**，除非你打開聊天紀錄，那也只存在你的電腦上。
+- **API key 由 Windows 加密**，只傳給你選的服務。
+- **我們沒有伺服器**，也不收集任何東西。
+
+## 先知道一下
+
+- 從不用顯示卡，顯示卡都留給遊戲。
+- 好幾個人同時說話時，可能會分不清。
+- 這些還沒有實測過：頭顯裡的字幕、用真的手錶顯示心率、讓真的角色跟著動，還有 OpenAI、Claude 和豆包的真實 key。用過的話，告訴我們怎麼樣！
+
+<a name="support"></a>
+
+## 支持我們
+
+翻譯器是免費的，程式碼也公開。如果它幫你交到了朋友，你也可以幫幫它：
+
+- ⭐ 在[這個頁面](https://github.com/VestaStudio-dev/Linkage-VRC-Translator)最上面點一顆星。
+- 告訴你的朋友。
+- [回報問題，或者說說你的想法](https://github.com/VestaStudio-dev/Linkage-VRC-Translator/issues/new/choose)。
+- 把某句譯文改得更自然，或者寫程式：看 [CONTRIBUTING.md](CONTRIBUTING.md)。
+- Patreon 頁面正在準備，連結會放在這裡。
+
+## 致謝
+
+這個程式站在很多人的成果上：sherpa-onnx、SenseVoice、Qwen3-ASR、3D-Speaker、Supertonic、llama.cpp、B 站 Index、LMT、Mozilla 和 Bergamot、PaddleOCR、NAudio 等等。每一位都寫在 [CREDITS.md](CREDITS.md) 裡。最初的靈感來自 [Kikitan Translator](https://github.com/YusufOzmen01/kikitan-translator)。
+
+## 授權
+
+[MIT](LICENSE)：隨意使用、修改、轉發，保留聲明就行。別人做的部分遵循[它們自己的授權](packaging/第三方许可.txt)。
+
+由愛好者製作，和 VRChat Inc.、B 站以及這裡提到的其他公司沒有關係。

@@ -47,7 +47,7 @@ public partial class SettingsPage
         NaturalHint.Text = NaturalModelIsThere ? T("自然的声音在你的电脑上生成，不用联网。")
             : (_windowsSpeaksIt ? "" : T($"Windows 里还没有{language}的声音。"))
               + (model == null ? _windowsSpeaksIt ? T($"{language}目前只能用 Windows 自带的声音。") : T("可以在 Windows 设置的“语音”里添加。")
-                  : T($"想要更像真人的声音？有 5 个女声、5 个男声，会说{language}等 {Languages.Targets.Count(model.Languages.Contains)} 种语言。下载一次就行，不用联网。"));
+                  : T($"想要更像真人的声音？有 5 个女声、5 个男声，会说{language}等 {Languages.Targets.Count(model.Languages.Contains)} 种语言。下载一次就行，不用联网。") + T("别用它冒充或骚扰别人。"));
     }
 
     private async void DownloadNaturalVoices(object sender, RoutedEventArgs e)

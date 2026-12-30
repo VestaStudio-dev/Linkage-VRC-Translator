@@ -19,7 +19,7 @@
     <AssemblyTitle>Linkage VRC Translator</AssemblyTitle>
     <Product>Linkage VRC Translator</Product>
     <Company>Linkage VRC Translator</Company>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
     <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>

@@ -1,0 +1,36 @@
+name: Something does not work / 出问题了 / 不具合 / 문제가 있어요
+description: Any language is fine. 用中文写也可以。日本語でどうぞ。한국어로 써도 돼요.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "**Never post an API key here**, not even in a picture. 不要贴 API key。API keyは貼らないでください。API key는 올리지 마세요."
+  - type: textarea
+    id: what
+    attributes:
+      label: What did you do, and what happened? / 你做了什么，发生了什么？ / 何をして、どうなりましたか？ / 무엇을 했고, 어떻게 됐나요?
+      description: Pictures help. If the program shows a message, please copy it.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version / 版本 / バージョン / 버전
+      description: "At the bottom of Settings, Basics. 在“设置 → 常用”里。"
+      placeholder: 0.1.1
+    validations:
+      required: true
+  - type: dropdown
+    id: way
+    attributes:
+      label: Translation / 翻译方式 / 翻訳方法 / 번역 방법
+      options:
+        - Free online / 免费在线 / 無料オンライン / 무료 온라인
+        - My own key / 自己的 key / 自分のkey / 내 key
+        - On my PC / 本机 / このPC / 내 PC
+        - I don't know / 不知道 / わからない / 모르겠어요
+  - type: input
+    id: system
+    attributes:
+      label: Windows and headset / Windows 和头显 / Windowsとヘッドセット / Windows와 헤드셋
+      placeholder: Windows 11, Quest 3 with SteamVR

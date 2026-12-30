@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linkage VRC Translator</title>
+<meta name="description" content="Free, open-source voice translator for VRChat. Talk in your language, they read it in theirs.">
+<meta property="og:title" content="Linkage VRC Translator">
+<meta property="og:description" content="Talk in your language. They read it in theirs. Free voice translator for VRChat.">
+<meta property="og:image" content="https://vestastudio-dev.github.io/Linkage-VRC-Translator/img/banner.en.webp">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#FFA9D2">
+<link rel="icon" href="img/cat/natural-talk.webp">
+<link rel="stylesheet" href="site.css">
+</head>
+<body data-mood="cute">
+<a class="skip" href="#start" data-t="skip">Skip to the download</a>
+
+<header>
+  <a class="name" href="#top">Linkage VRC Translator</a>
+  <label class="language"><span class="hidden">Language</span>
+    <select id="language" aria-label="Language">
+      <option value="en">English</option><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option><option value="ja">日本語</option><option value="ko">한국어</option>
+    </select>
+  </label>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="words">
+      <h1 data-t="title">Talk in your language.
+They read it in theirs.</h1>
+      <p class="lead" data-t="lead">A free voice translator for VRChat. Your words appear above your avatar, translated, while you talk.</p>
+      <p><a class="button big" id="download" href="https://github.com/VestaStudio-dev/Linkage-VRC-Translator/releases/latest/download/Linkage-VRC-Translator-Setup.exe" data-t="download">Download for Windows</a></p>
+      <p class="small" data-t="needs">Windows 10 or 11. Free and open source. No account needed.</p>
+    </div>
+    <div class="stage">
+      <div class="bubble" aria-live="polite"><p class="theirs" id="theirs" lang="ja">次のワールド、いこ〜♡</p><p class="yours" id="yours">Let’s go to the next world.</p></div>
+      <img id="cat" src="img/cat/cute-talk.webp" width="240" height="240" alt="">
+      <div class="moods" role="group" aria-label="Mood" data-label="moodlabel" id="moods"></div>
+      <p class="small" data-t="try">Pick a mood and see how the words change.</p>
+    </div>
+  </section>
+
+  <section class="band night">
+    <div class="text"><h2 data-t="h_others">Understand everyone around you</h2><p data-t="p_others">Read what others say in your language, right on top of the game. Everyone gets a colour, and a name shows up once it is clear who is talking.</p></div>
+    <img class="picture" data-picture="overlay" src="img/overlay.en.webp" width="1600" height="700" loading="lazy" data-alt="a_others" alt="Subtitles over the game with names and translations">
+  </section>
+
+  <section class="band">
+    <div class="text"><h2 data-t="h_signs">Read the signs</h2><p data-t="p_signs">Menus, posters, signs: press a key, and you can read what is in front of you.</p></div>
+    <img class="picture" data-picture="signs" src="img/signs.en.webp" width="1600" height="450" loading="lazy" data-alt="a_signs" alt="The cat translates a Japanese café sign">
+  </section>
+
+  <section class="band light" id="start">
+    <h2 data-t="h_start">Ready in a few minutes</h2>
+    <ol class="steps" id="steps">
+      <li>Download the setup file and open it.</li>
+      <li>Click <b>Download model</b> (240 MB or more, only once).</li>
+      <li>Press <b>Use this</b> on the big card. That is the free translation.</li>
+      <li>In VRChat, press <b>R</b> and choose <b>Options → OSC → Enabled</b>.</li>
+      <li>Click <b>Start translating</b> and talk!</li>
+    </ol>
+    <p data-t="warn">Windows says “Windows protected your PC”? Click “More info”, then “Run anyway”. The file has no paid digital signature yet.</p>
+    <img class="picture framed" data-picture="window" src="img/window.en.webp" width="1600" height="947" loading="lazy" data-alt="a_window" alt="The window of the program">
+  </section>
+
+  <section class="band safe">
+    <h2 data-t="h_safe">What happens to what you say</h2>
+    <ul id="safe">
+      <li><b>Your voice stays on your PC.</b> It is turned into text right there.</li>
+      <li><b>The text goes to the translation you choose.</b> The free one is run by Bilibili, which does not say whether it keeps the text. With a model on your PC, nothing is sent at all.</li>
+      <li><b>We have no server</b> and collect nothing. This page does not track you either.</li>
+    </ul>
+  </section>
+
+  <section class="band support" id="support">
+    <img src="img/cat/chat.webp" width="220" height="220" alt="" loading="lazy">
+    <div class="text">
+      <h2 data-t="h_support">Support us</h2>
+      <p data-t="p_support">The translator is free, and its code is open. If it helped you make a friend, a star or a kind word helps back.</p>
+      <p class="buttons">
+        <a class="button" href="https://github.com/VestaStudio-dev/Linkage-VRC-Translator" data-t="star">Give a star on GitHub</a>
+        <a class="button" href="https://github.com/VestaStudio-dev/Linkage-VRC-Translator/issues/new/choose" data-t="report">Report a problem</a>
+      </p>
+      <p class="small" data-t="patreon">A Patreon page is on its way. Its link will be here.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p><a id="guide" href="https://github.com/VestaStudio-dev/Linkage-VRC-Translator/blob/main/README.md" data-t="f_guide">Guide</a>
+  <a href="https://github.com/VestaStudio-dev/Linkage-VRC-Translator" data-t="f_code">Source code</a>
+  <a href="https://github.com/VestaStudio-dev/Linkage-VRC-Translator/blob/main/CREDITS.md" data-t="f_credits">Credits</a>
+  <a href="https://github.com/VestaStudio-dev/Linkage-VRC-Translator/blob/main/LICENSE" data-t="f_licence">MIT License</a></p>
+  <p class="small" data-t="f_notours">Made by fans. Not connected with VRChat Inc., Bilibili or any other company named here.</p>
+</footer>
+<script src="site.js"></script>
+</body>
+</html>

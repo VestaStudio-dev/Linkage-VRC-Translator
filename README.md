@@ -1,86 +1,102 @@
-# Linkage VRC Translator
+<h1 align="center"><img src="docs/img/banner.en.webp" alt="Linkage VRC Translator: Talk in your language. They read it in theirs."></h1>
 
-[中文说明](README.zh-CN.md)
+<div align="center">
 
-A voice translator for VRChat: talk into your microphone, and the translation shows up in the chatbox above your avatar. Free and open source. Your voice never leaves your PC.
+**English** | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md) | [한국어](README.ko.md)
 
-![The main window: your translation, six moods, and what others say with their names](docs/window-en.png)
+<a href="https://github.com/VestaStudio-dev/Linkage-VRC-Translator/releases/latest/download/Linkage-VRC-Translator-Setup.exe"><img src="docs/img/download.en.webp" alt="Download for Windows" width="340"></a>
 
-- **Fast.** It translates while you are still talking. With the free online service a sentence takes about 1.3 seconds.
-- **Has moods.** As is, cute, flirty, happy, angry or sad. The wording and the emoticons change with it (fully with your own key, a little with the free service, not with the models on your PC).
-- **Listens to others.** Translates what others say in VRChat, one colour per person. A name appears once it is clear who is speaking; otherwise click the number and choose. You can put it over the game as subtitles.
-- **Reads signs.** Press a hotkey to translate the signs, menus and posters in front of you.
-- **Stays out of the way of your game.** The program and the models on your PC never use the graphics card.
-- **Speaks your language.** The window is in English, 简体中文, 繁體中文, 日本語 or 한국어, following Windows.
+Free and open source. Windows 10 or 11. No account needed.
+[Website](https://vestastudio-dev.github.io/Linkage-VRC-Translator/)
+
+</div>
+
+## Talk, and they can read it
+
+Speak into your microphone. The translation pops up above your avatar, in the normal VRChat chatbox. Your friends do not need to install anything.
+
+![The window: your translation in a speech bubble, six moods, and what others say with their names](docs/img/window.en.webp)
+
+## Say it with feeling
+
+Cute, flirty, happy, angry or sad: pick a mood, and the words change with it.
+
+![The same sentence in six moods](docs/img/moods.en.webp)
+
+## Understand everyone around you
+
+Turn on **Listen to others**, and you read what they say in your language. Everyone gets a colour of their own. A name shows up once it is clear who is talking; if it is not, click the number and choose. With **Game overlay** it appears right on top of VRChat.
+
+![Subtitles over the game: two players, each with a name or number and the translation](docs/img/overlay.en.webp)
+
+## Read the signs
+
+Menus, posters, signs: click **Translate signs** or press a hotkey, and you can read what is in front of you.
+
+![A Japanese café sign, read by the cat and translated](docs/img/signs.en.webp)
+
+**There is more:** the translation read aloud, subtitles inside a SteamVR headset, subtitles for your stream, your heart rate or the song you are playing in the chatbox, and it works with VRChat on a Quest or PICO too.
 
 ## Get started
 
-You need Windows 10 or 11 (64-bit).
-
-1. Download `Linkage-VRC-Translator-Setup.exe` from [Releases](../../releases/latest) and open it. It installs for your Windows account only and needs no administrator rights.
-   If Windows says "Windows protected your PC", click **More info**, then **Run anyway**: the file is not digitally signed yet. With Smart App Control turned on, Windows 11 does not offer this.
+1. [Download the setup file](https://github.com/VestaStudio-dev/Linkage-VRC-Translator/releases/latest/download/Linkage-VRC-Translator-Setup.exe) and open it. It takes a few seconds and needs no administrator rights. (Rather not install anything? Take the [zip file](https://github.com/VestaStudio-dev/Linkage-VRC-Translator/releases/latest/download/Linkage-VRC-Translator-win-x64.zip).)
 2. Click **Download model** (240 MB or more, only once).
-3. Press **Use this** on the big card. That is the free online service. **Compare all ways** shows the other five.
-4. In VRChat, open the Action Menu (R on the keyboard) and choose **Options → OSC → Enabled**.
-5. Click **Start translating** and talk.
+3. Press **Use this** on the big card. Done: that is the free online translation.
+4. In VRChat, press **R** and choose **Options → OSC → Enabled**.
+5. Click **Start translating** and talk!
 
-The full guide is in [How to use.txt](packaging/How%20to%20use.txt). If you want an AI to set it up for you, give it [this guide](packaging/给%20AI%20看的说明%20(for%20AI%20agents).md).
+> **Windows says "Windows protected your PC"?** Click **More info**, then **Run anyway**. The file has no paid digital signature yet. With Smart App Control turned on, Windows 11 does not offer this choice, and the program cannot be installed.
 
-## Ways to translate
+Everything in detail: [How to use.txt](packaging/How%20to%20use.txt). Want an AI to set it up for you? Give it [this file](packaging/给%20AI%20看的说明%20%28for%20AI%20agents%29.md).
 
-| Way | Costs | Download | Quality |
+## Which translation should I take?
+
+Take **Free online**. You can change your mind at any time.
+
+|  | What it costs | Download | How good it is |
 | --- | --- | --- | --- |
-| **Free online** (recommended) | nothing, no key, no account | none | good |
-| **Best** | a few dollars for a very long time, with your own API key | none | best, full moods, no daily limit |
-| **Free key** | nothing, needs an account | none | better than on your PC, some sentences a day |
-| **Standard** | nothing, on your PC | 1.3 GB | most everyday chat comes out right |
-| **Light** | nothing, on your PC | 485 MB | gets the gist, about one sentence in three is wrong |
-| **Ultra light** | nothing, on your PC | 120–260 MB | nearly half of the sentences come out wrong |
+| **Free online** (recommended) | nothing, no key, no account | none | good, about 1.3 seconds |
+| **Best** | a few dollars last very long, with your own key | none | the best, with every mood |
+| **Free key** | nothing, but you need an account | none | better than on your PC, some sentences a day |
+| **Standard** | nothing, runs on your PC | 1.3 GB | fine for everyday chat |
+| **Light** | nothing, runs on your PC | 485 MB | you get the gist, about 1 sentence in 3 is wrong |
+| **Ultra light** | nothing, runs on your PC | 120–260 MB | nearly half of it is wrong |
 
-Your own key can be from OpenRouter, DeepSeek, OpenAI, Claude, Gemini, Groq, Doubao, Zhipu, Qwen, SiliconFlow or any service that speaks the OpenAI format.
+Moods work fully with your own key, a little with Free online, and not with the three that run on your PC. Keys from OpenRouter, DeepSeek, OpenAI, Claude, Gemini, Groq, Doubao, Zhipu, Qwen, SiliconFlow and others work.
 
-## Privacy
+## What happens to what I say?
 
-- Recordings never leave your PC. Speech recognition runs on it.
-- With **Free online**, what you say goes **as text** to Bilibili's server (`https://index-translate.bilibili.com/v1`). Bilibili does not say whether it keeps the texts. With another online service, the text goes to that service. The same is true for what others say while "Listen to others" is on.
-- With **Standard**, **Light** and **Ultra light**, nothing you say leaves your PC.
-- Names of players are read from the log that VRChat keeps on your PC. They are not sent to the translation service, but they do appear in the stream subtitles and in the chat history if you turn those on. What makes a voice recognisable is forgotten when you close the program.
-- Nothing of what is said is saved, unless you turn on the chat history. Then it is one text file a day on your PC.
-- API keys are stored only on your PC, locked to your Windows account with Windows' own encryption (DPAPI), and sent only to the service you chose. Malware on your PC, or somebody using your Windows account, could still read them.
+- **Your voice stays on your PC.** It is turned into text right there.
+- **The text goes to the translation you chose.** Free online sends it to a server of Bilibili, which does not say whether it keeps it. Standard, Light and Ultra light send nothing at all.
+- **The same goes for what others say** while Listen to others is on. Their names are never sent.
+- **Nothing is saved** unless you turn on the chat history. It then stays on your PC.
+- **Your API key is encrypted by Windows** and goes only to the service you chose.
+- **We have no server** and collect nothing.
 
-## Known limits
+## Good to know
 
-- When several people talk at once, it may mix them up or not understand them.
-- Not tried for real yet: the subtitles inside a headset, a heart rate from a real watch, and making a real avatar move along.
-- OpenAI, Claude and both kinds of Doubao were built from their documentation and have not been tried with a real key.
+- It never uses your graphics card, so your game keeps it to itself.
+- When several people talk at once, it can mix them up.
+- Not tried for real yet: subtitles inside a headset, a heart rate from a real watch, moving a real avatar along, and real keys of OpenAI, Claude and Doubao. Tell us how it goes!
 
-## Build it yourself
+<a name="support"></a>
 
-You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
+## Support us
 
-```powershell
-dotnet run --project src/Linkage
-```
+The translator is free, and its code is open. If it helped you make a friend, here is how you can help back:
 
-```powershell
-dotnet test tests/Linkage.Tests
-```
+- ⭐ Give it a star at the top of [this page](https://github.com/VestaStudio-dev/Linkage-VRC-Translator).
+- Tell your friends about it.
+- [Report a problem or send an idea](https://github.com/VestaStudio-dev/Linkage-VRC-Translator/issues/new/choose).
+- Make a translation sound more natural, or write code: see [CONTRIBUTING.md](CONTRIBUTING.md).
+- A Patreon page is on its way. Its link will be here.
 
-This makes the setup file and the zip file in `dist` (it also needs the .NET Framework 4.7.1 Developer Pack):
+## Thanks
 
-```powershell
-dotnet publish src/Linkage -p:PublishProfile=Player
-```
-
-| Folder | What is in it |
-| --- | --- |
-| `src/Linkage.Core` | recording, speech recognition, translation, chatbox |
-| `src/Linkage` | the window |
-| `src/Linkage.Cli` | a command line version for comparing results |
-| `src/Linkage.Setup` | the setup and uninstall program |
-
-The program file is still called `VrcTranslator.exe`, so that updates replace earlier versions.
+This program stands on the work of many others: sherpa-onnx, SenseVoice, Qwen3-ASR, 3D-Speaker, Supertonic, llama.cpp, Bilibili Index, LMT, Mozilla and Bergamot, PaddleOCR, NAudio and more. [CREDITS.md](CREDITS.md) names everyone. The idea came from [Kikitan Translator](https://github.com/YusufOzmen01/kikitan-translator).
 
 ## License
 
-[MIT](LICENSE). The components and models of others keep their own licenses: see [第三方许可.txt](packaging/第三方许可.txt) and [the list with links](README.zh-CN.md#第三方组件). The cat was drawn with an OpenAI image model.
+[MIT](LICENSE): use it, change it, share it, just keep the notice. The parts made by others keep [their own licenses](packaging/第三方许可.txt).
+
+Made by fans. Not connected with VRChat Inc., Bilibili or any other company named here.

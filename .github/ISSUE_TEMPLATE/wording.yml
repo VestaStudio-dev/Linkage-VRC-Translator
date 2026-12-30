@@ -1,0 +1,16 @@
+name: A word sounds odd / 用词奇怪 / 言葉が不自然 / 말이 어색해요
+description: In the window, the guides or the website.
+labels: [translation]
+body:
+  - type: textarea
+    id: now
+    attributes:
+      label: Now / 现在 / 今 / 지금
+    validations:
+      required: true
+  - type: textarea
+    id: better
+    attributes:
+      label: Better / 更好的说法 / もっと良い言い方 / 더 나은 표현
+    validations:
+      required: true

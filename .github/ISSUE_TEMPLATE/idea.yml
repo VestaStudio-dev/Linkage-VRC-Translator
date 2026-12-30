@@ -1,0 +1,10 @@
+name: Idea / 想法 / アイデア / 아이디어
+description: Any language is fine. 用中文写也可以。日本語でどうぞ。한국어로 써도 돼요.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like, and when would you use it? / 想要什么，什么时候用？ / 何が欲しいですか？いつ使いますか？ / 무엇이 있으면 좋을까요? 언제 쓰나요?
+    validations:
+      required: true

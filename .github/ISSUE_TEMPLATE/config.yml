@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Guide / 使用说明 / 使い方 / 사용 방법
+    url: https://github.com/VestaStudio-dev/Linkage-VRC-Translator#get-started
+    about: How to install and connect it. Many questions are answered here.
+  - name: Security problem (private)
+    url: https://github.com/VestaStudio-dev/Linkage-VRC-Translator/security/advisories/new
+    about: Please do not post security problems in public.

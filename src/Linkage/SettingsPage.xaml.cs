@@ -198,6 +198,7 @@ public partial class SettingsPage : UserControl
 
         TopSwitch.IsChecked = _config.Extras.OnTop;
         HistorySwitch.IsChecked = _config.Extras.KeepHistory;
+        VersionText.Text = T($"版本 {typeof(SettingsPage).Assembly.GetName().Version?.ToString(3)}");
         StreamSwitch.IsChecked = _config.Extras.StreamPage;
         ShowStream(this, null);
         HotkeyInput.Text = _config.Extras.Hotkey;
@@ -383,6 +384,10 @@ public partial class SettingsPage : UserControl
         Directory.CreateDirectory(ChatLog.Folder);
         OpenPage(ChatLog.Folder);
     }
+
+    private void OpenSupport(object sender, RoutedEventArgs e) => OpenPage(Product.SupportPage(Texts.Language));
+
+    private void ReportProblem(object sender, RoutedEventArgs e) => OpenPage(Product.ProblemPage);
 
     /// <summary>Leaves more room for the settings in a low window, and for long names in a narrow one.</summary>
     private void Arrange()
