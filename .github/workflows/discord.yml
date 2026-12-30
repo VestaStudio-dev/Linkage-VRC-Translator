@@ -1,0 +1,34 @@
+name: Tell Discord
+
+# Posts the notes of a new release in our Discord. The address of the Discord webhook is the secret DISCORD_WEBHOOK.
+# To send the notes of a release again, start this by hand and type its tag.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Which release, for example v0.1.1
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  post:
+    name: Post the release notes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Post
+        run: gh release view "$TAG" --json name,tagName,url,body,isDraft | python3 .github/scripts/discord.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag || github.event.release.tag_name }}
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          DISCORD_ROLE: ${{ vars.DISCORD_ROLE }}
