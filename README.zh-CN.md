@@ -39,6 +39,8 @@
 
 **还有：** 把译文念出来、SteamVR 头显里的字幕、直播字幕、在聊天框显示心率或正在听的歌；用 Quest、PICO 一体机玩也能用。
 
+<p align="center"><img src="docs/img/comic.zh-CN.webp" alt="四格漫画：两只猫语言不通，白猫以为对方在教它跳舞，打开翻译器才知道踩到了尾巴，最后成了朋友" width="540"></p>
+
 ## 开始使用
 
 1. [下载安装包](https://github.com/VestaStudio-dev/Linkage-VRC-Translator/releases/latest/download/Linkage-VRC-Translator-Setup.exe)，双击打开，几秒就装好，不用管理员权限。（不想安装的话，下载[压缩包](https://github.com/VestaStudio-dev/Linkage-VRC-Translator/releases/latest/download/Linkage-VRC-Translator-win-x64.zip)。）
@@ -93,6 +95,8 @@
 - 把某句译文改得更自然，或者写代码：看 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 我们还做了一个 VRChat 世界：[Forge Warband 炉火战团](https://vrchat.com/home/world/wrld_bb2a835c-980c-4ed5-808f-2c0c4bc571a6/info)（18+），可以和朋友一起玩的挂机 RPG。[游戏群组在这里](https://vrchat.com/home/group/grp_7860fb15-c424-4f4a-8560-2123065fe96d)。
+
+<p align="center"><a href="https://vrchat.com/home/world/wrld_bb2a835c-980c-4ed5-808f-2c0c4bc571a6/info"><img src="docs/img/game.zh-CN.webp" alt="两只小猫和 Forge Warband 的冒险小队一起打铁，大家各说各的语言" width="720"></a></p>
 
 ## 致谢
 

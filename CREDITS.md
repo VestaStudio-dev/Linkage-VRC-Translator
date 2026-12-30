@@ -50,7 +50,7 @@ The source code of the two MPL-2.0 projects, exactly as used: [BergamotTranslato
 
 ## Pictures
 
-The cat was drawn with an image model of OpenAI.
+The cat was drawn with an image model of OpenAI. The comic and the picture with our game were made with AI too.
 
 ## Names
 

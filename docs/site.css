@@ -67,9 +67,12 @@ a { color: inherit }
 .steps li { counter-increment: step; position: relative; padding: 10px 0 10px 70px; min-height: 52px; font-size: 1.2rem }
 .steps li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--page); border: var(--line); font-weight: 800; transition: background-color .35s }
 .safe ul { padding-left: 1.2em; display: grid; gap: 12px }
+.story { background: var(--lilac) }
+.story .picture { max-width: 640px; margin-inline: auto }
 .support { background: var(--white); display: flex; gap: 48px; align-items: center }
 .support > * + * { margin-top: 0 }
-.support img { flex: none }
+.support > img { flex: none }
+.world { display: block }
 .buttons { display: flex; flex-wrap: wrap; gap: 12px }
 footer { padding-block: 40px; background: var(--ink); color: var(--white) }
 footer p + p { margin-top: 12px }
@@ -80,7 +83,7 @@ footer :focus-visible, .night :focus-visible { outline-color: var(--white) }
   .hero { grid-template-columns: 1fr; gap: 44px; padding-block: 20px 60px }
   .band { padding-block: 54px }
   .support { flex-direction: column; align-items: flex-start; gap: 20px }
-  .support img { width: 170px; height: 170px }
+  .support > img { width: 170px; height: 170px }
   #cat { width: 190px; height: 190px }
   .picture { border-radius: 18px }
   .steps li { font-size: 1.1rem; padding-left: 66px }

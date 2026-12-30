@@ -39,6 +39,8 @@
 
 **더 있어요:** 번역 읽어 주기, SteamVR 헤드셋 속 자막, 방송용 자막, 심박수나 듣고 있는 노래를 채팅창에 표시. Quest나 PICO 단독으로 하는 VRChat에서도 쓸 수 있어요.
 
+<p align="center"><img src="docs/img/comic.ko.webp" alt="네 컷 만화: 말이 안 통하는 고양이 두 마리. 춤을 가르쳐 주는 줄 알았는데, 번역기를 켜 보니 꼬리를 밟고 있었어요. 그리고 친구가 됐어요" width="540"></p>
+
 ## 시작하기
 
 1. [설치 파일을 다운로드](https://github.com/VestaStudio-dev/Linkage-VRC-Translator/releases/latest/download/Linkage-VRC-Translator-Setup.exe)해서 여세요. 몇 초면 끝나고 관리자 권한도 필요 없어요. (설치하고 싶지 않다면 [zip 파일](https://github.com/VestaStudio-dev/Linkage-VRC-Translator/releases/latest/download/Linkage-VRC-Translator-win-x64.zip)을 받으세요.)
@@ -93,6 +95,8 @@
 - 번역을 더 자연스럽게 고치거나 코드를 써 주세요: [CONTRIBUTING.md](CONTRIBUTING.md)
 
 VRChat 월드도 만들었어요: [Forge Warband 炉火战团](https://vrchat.com/home/world/wrld_bb2a835c-980c-4ed5-808f-2c0c4bc571a6/info) (18+), 친구와 함께 즐기는 방치형 RPG예요. [그룹은 여기](https://vrchat.com/home/group/grp_7860fb15-c424-4f4a-8560-2123065fe96d)에 있어요.
+
+<p align="center"><a href="https://vrchat.com/home/world/wrld_bb2a835c-980c-4ed5-808f-2c0c4bc571a6/info"><img src="docs/img/game.ko.webp" alt="고양이 두 마리가 Forge Warband 모험가들과 대장간에서 함께해요. 모두 자기 언어로 말해요" width="720"></a></p>
 
 ## 고마워요
 

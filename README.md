@@ -39,6 +39,8 @@ Menus, posters, signs: click **Translate signs** or press a hotkey, and you can 
 
 **There is more:** the translation read aloud, subtitles inside a SteamVR headset, subtitles for your stream, your heart rate or the song you are playing in the chatbox, and it works with VRChat on a Quest or PICO too.
 
+<p align="center"><img src="docs/img/comic.en.webp" alt="Comic: two cats without a common language. The white cat thinks it is a dance lesson, the translator says “You’re on my tail!”, and they become friends." width="540"></p>
+
 ## Get started
 
 1. [Download the setup file](https://github.com/VestaStudio-dev/Linkage-VRC-Translator/releases/latest/download/Linkage-VRC-Translator-Setup.exe) and open it. It takes a few seconds and needs no administrator rights. (Rather not install anything? Take the [zip file](https://github.com/VestaStudio-dev/Linkage-VRC-Translator/releases/latest/download/Linkage-VRC-Translator-win-x64.zip).)
@@ -93,6 +95,8 @@ The translator is free, and its code is open. If it helped you make a friend, he
 - Make a translation sound more natural, or write code: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 We also made a VRChat world: [Forge Warband 炉火战团](https://vrchat.com/home/world/wrld_bb2a835c-980c-4ed5-808f-2c0c4bc571a6/info) (18+), an idle RPG to play with friends. Its [group is here](https://vrchat.com/home/group/grp_7860fb15-c424-4f4a-8560-2123065fe96d).
+
+<p align="center"><a href="https://vrchat.com/home/world/wrld_bb2a835c-980c-4ed5-808f-2c0c4bc571a6/info"><img src="docs/img/game.en.webp" alt="The two cats at the forge with the heroes of Forge Warband, everyone talking in their own language" width="720"></a></p>
 
 ## Thanks
 

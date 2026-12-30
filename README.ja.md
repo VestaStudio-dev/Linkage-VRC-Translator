@@ -39,6 +39,8 @@
 
 **ほかにも：** 訳文の読み上げ、SteamVRヘッドセット内の字幕、配信用の字幕、心拍数や再生中の曲をチャットボックスに表示。QuestやPICO単体のVRChatでも使えます。
 
+<p align="center"><img src="docs/img/comic.ja.webp" alt="4コマ漫画：言葉が通じない2匹の猫。ダンスを教わっていると思ったら、翻訳をオンにすると「しっぽ踏んでる！」。最後は友だちに" width="540"></p>
+
 ## はじめかた
 
 1. [セットアップファイルをダウンロード](https://github.com/VestaStudio-dev/Linkage-VRC-Translator/releases/latest/download/Linkage-VRC-Translator-Setup.exe)して開きます。数秒で終わり、管理者権限はいりません。（インストールしたくない場合は[zipファイル](https://github.com/VestaStudio-dev/Linkage-VRC-Translator/releases/latest/download/Linkage-VRC-Translator-win-x64.zip)をどうぞ。）
@@ -93,6 +95,8 @@
 - 訳をもっと自然にする、コードを書く：[CONTRIBUTING.md](CONTRIBUTING.md) へ。
 
 VRChatのワールドも作っています：[Forge Warband 炉火战团](https://vrchat.com/home/world/wrld_bb2a835c-980c-4ed5-808f-2c0c4bc571a6/info)（18+）。友だちと遊べる放置系RPGです。[グループはこちら](https://vrchat.com/home/group/grp_7860fb15-c424-4f4a-8560-2123065fe96d)。
+
+<p align="center"><a href="https://vrchat.com/home/world/wrld_bb2a835c-980c-4ed5-808f-2c0c4bc571a6/info"><img src="docs/img/game.ja.webp" alt="2匹の猫がForge Warbandの仲間と鍛冶場に。みんな自分の言葉で話しています" width="720"></a></p>
 
 ## ありがとう
 
