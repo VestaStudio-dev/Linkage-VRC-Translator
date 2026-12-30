@@ -1,0 +1,12 @@
+bin/
+obj/
+models/
+# Holds personal settings and possibly an API key
+config.json
+config.json.*
+# What was said, when keeping it is turned on
+history/
+.vs/
+*.user
+# Packages for players
+dist/

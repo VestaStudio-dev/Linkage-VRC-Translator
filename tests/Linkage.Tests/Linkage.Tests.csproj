@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>VrcTranslator.Tests</AssemblyName>
+    <RootNamespace>VrcTranslator.Tests</RootNamespace>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Linkage.Core/Linkage.Core.csproj" />
+    <None Include="../../config.example.json" Link="config.example.json" CopyToOutputDirectory="PreserveNewest" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Shared windowless setup logic, compiled under net10.0 here and net471 in VrcTranslator.Setup. -->
+    <Compile Include="../../src/Linkage.Setup/Bundle.cs" Link="Setup/Bundle.cs" />
+    <Compile Include="../../src/Linkage.Setup/Installer.cs" Link="Setup/Installer.cs" />
+    <Compile Include="../../src/Linkage.Setup/InstallPaths.cs" Link="Setup/InstallPaths.cs" />
+    <Compile Include="../../src/Linkage.Setup/ProcessGuard.cs" Link="Setup/ProcessGuard.cs" />
+    <Compile Include="../../src/Linkage.Setup/SetupArgs.cs" Link="Setup/SetupArgs.cs" />
+    <Compile Include="../../src/Linkage.Setup/SetupError.cs" Link="Setup/SetupError.cs" />
+    <Compile Include="../../src/Linkage.Setup/SetupTexts.cs" Link="Setup/SetupTexts.cs" />
+    <Compile Include="../../src/Linkage.Setup/Shortcuts.cs" Link="Setup/Shortcuts.cs" />
+    <Compile Include="../../src/Linkage.Setup/UninstallRegistry.cs" Link="Setup/UninstallRegistry.cs" />
+  </ItemGroup>
+
+</Project>

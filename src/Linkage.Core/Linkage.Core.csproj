@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <!-- The program keeps its file names, so that new versions replace old ones. -->
+    <AssemblyName>VrcTranslator.Core</AssemblyName>
+    <RootNamespace>VrcTranslator</RootNamespace>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Only the parts in use: the whole package brings all of Windows Forms with it, ten megabytes for nothing. -->
+    <PackageReference Include="NAudio.Wasapi" Version="2.3.0" />
+    <PackageReference Include="NAudio.WinMM" Version="2.3.0" />
+    <PackageReference Include="org.k2fsa.sherpa.onnx" Version="2.0.4" />
+    <!-- Only the classes. The engine itself comes with sherpa-onnx. -->
+    <PackageReference Include="Microsoft.ML.OnnxRuntime.Managed" Version="1.28.0" />
+    <PackageReference Include="BergamotTranslatorSharp" Version="0.7.0" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Also the settings a new user starts with. -->
+    <EmbeddedResource Include="..\..\config.example.json" LogicalName="default-config.json" />
+    <EmbeddedResource Include="Assets\silero_vad.onnx" LogicalName="silero_vad.onnx" />
+    <EmbeddedResource Include="Assets\sensevoice-tokens.txt" LogicalName="sensevoice-tokens.txt" />
+    <EmbeddedResource Include="Assets\sign-letters.txt" LogicalName="sign-letters.txt" />
+    <EmbeddedResource Include="Assets\sign-letters-ko.txt" LogicalName="sign-letters-ko.txt" />
+    <EmbeddedResource Include="Assets\texts.json" LogicalName="texts.json" />
+    <EmbeddedResource Include="Assets\memes.json" LogicalName="memes.json" />
+    <EmbeddedResource Include="Assets\ai-help.md" LogicalName="ai-help.md" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="VrcTranslator.Tests" />
+  </ItemGroup>
+
+</Project>

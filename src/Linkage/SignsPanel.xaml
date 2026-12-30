@@ -1,0 +1,60 @@
+<UserControl x:Class="VrcTranslator.SignsPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:VrcTranslator"
+             Foreground="{StaticResource Ink}">
+    <!-- The outer color hides what is behind the round corners. -->
+    <Border Background="{DynamicResource Field}">
+        <Border Background="{StaticResource Paper}" BorderBrush="{StaticResource Ink}" BorderThickness="3" CornerRadius="28" Padding="20,10,10,12">
+            <DockPanel>
+                <DockPanel DockPanel.Dock="Top" LastChildFill="False">
+                    <!-- First, so that there is always room for it. -->
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Quiet}" Click="Close" Padding="11" ToolTip="关掉" AutomationProperties.Name="关掉">
+                        <Path Data="M0,0 L12,12 M12,0 L0,12" Stroke="{StaticResource Ink}" StrokeThickness="2.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                    </Button>
+                    <TextBlock Style="{StaticResource Title}" FontSize="17" Text="眼前的字" VerticalAlignment="Center" Margin="0" />
+                    <TextBlock x:Name="StatusText" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="10,0,0,0" TextWrapping="NoWrap"
+                               AutomationProperties.LiveSetting="Polite" />
+                </DockPanel>
+                <ScrollViewer x:Name="Scroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                    <Grid Margin="0,4,10,4">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <StackPanel>
+                            <TextBlock x:Name="ProblemText" FontSize="16" LineHeight="25" FontWeight="Bold" AutomationProperties.LiveSetting="Assertive" />
+                            <ItemsControl x:Name="List" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{StaticResource Glow}" CornerRadius="16"
+                                                Padding="14,10" Margin="0,0,0,8" Cursor="Hand" MouseLeftButtonUp="CopySign"
+                                                ToolTip="{Binding CopyHint, RelativeSource={RelativeSource AncestorType=local:SignsPanel}}">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Translation, TargetNullValue=…}" FontSize="19" FontWeight="Bold" />
+                                                <TextBlock Text="{Binding Text}" FontSize="13" Foreground="{StaticResource SoftInk}" Margin="0,2,0,0" />
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <StackPanel x:Name="AskPanel" Visibility="Collapsed" Margin="0,5,0,0">
+                                <ProgressBar x:Name="AskProgress" Margin="0,4,0,12" AutomationProperties.Name="下载进度" />
+                                <WrapPanel x:Name="AskButtons">
+                                    <Button x:Name="AskButton" Style="{StaticResource Main}" Click="Agree" FontSize="15" Height="36" Margin="0,0,8,8" />
+                                    <Button x:Name="NoButton" Click="Close" Content="先不用" Height="36" Padding="16,0" Margin="0,0,0,8" />
+                                </WrapPanel>
+                                <TextBlock x:Name="AskHint" Style="{StaticResource Hint}" Text="认字在这台电脑上做，画面不会传出去。" />
+                            </StackPanel>
+                            <local:Face x:Name="Cat" Height="130" HorizontalAlignment="Center" Margin="0,20,0,0" />
+                        </StackPanel>
+                        <StackPanel x:Name="AdvicePanel" Grid.Row="1" Margin="0,8,0,0">
+                            <TextBlock x:Name="AdviceText" Style="{StaticResource Hint}" />
+                            <Button Click="OpenLanguageSettings" Content="打开 Windows 语言设置" HorizontalAlignment="Left" Margin="0,8,0,0" />
+                        </StackPanel>
+                    </Grid>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+    </Border>
+</UserControl>

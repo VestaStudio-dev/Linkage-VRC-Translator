@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net471</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- The program keeps its file names, so that new versions replace old ones. -->
+    <AssemblyName>VrcTranslator.Setup</AssemblyName>
+    <RootNamespace>VrcTranslator.Setup</RootNamespace>
+    <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
+    <StartupObject>VrcTranslator.Setup.Program</StartupObject>
+    <ApplicationIcon>..\Linkage\App.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyTitle>Linkage VRC Translator</AssemblyTitle>
+    <Product>Linkage VRC Translator</Product>
+    <Company>Linkage VRC Translator</Company>
+    <Version>0.1.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Page Include="..\Linkage\Theme.xaml" Link="Theme.xaml" />
+    <!-- The cards that the theme draws. -->
+    <Compile Include="..\Linkage\Fold.cs" Link="Fold.cs" />
+    <Resource Include="..\Linkage\Art\parcel.png" Link="Art\parcel.png" />
+  </ItemGroup>
+
+</Project>

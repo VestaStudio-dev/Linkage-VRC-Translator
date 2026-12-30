@@ -1,0 +1,402 @@
+<Window x:Class="VrcTranslator.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:VrcTranslator"
+        Title="Linkage VRC Translator" Width="480" Height="740" MinWidth="320" MinHeight="300" WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource Field}" Foreground="{StaticResource Ink}" FontFamily="{DynamicResource Face}"
+        UseLayoutRounding="True" TextOptions.TextFormattingMode="Display" Language="{DynamicResource ReadingLanguage}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Rectangle x:Name="Backdrop" Grid.RowSpan="2" IsHitTestVisible="False" />
+        <Grid x:Name="MainPage" Grid.RowSpan="2" Margin="20,16,20,20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition x:Name="TalkRow" Height="0" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition x:Name="TalkColumn" Width="0" />
+            </Grid.ColumnDefinitions>
+
+            <DockPanel x:Name="Header" Margin="0,0,0,16" LastChildFill="False">
+                <Button x:Name="SettingsButton" DockPanel.Dock="Right" Click="OpenSettings" MinHeight="42" ToolTip="设置" AutomationProperties.Name="设置">
+                    <Grid>
+                        <TextBlock x:Name="SettingsText" Text="设置" TextWrapping="NoWrap" />
+                        <!-- Takes the place of the word in a narrow window. -->
+                        <Path x:Name="SettingsGear" Visibility="Collapsed" Stroke="{StaticResource Ink}" StrokeThickness="2" StrokeLineJoin="Round"
+                              Data="M8.1,3.0 L8.6,0.9 L11.4,0.9 L11.9,3.0 L13.6,3.8 L15.4,2.6 L17.4,4.6 L16.2,6.4 L17.0,8.1 L19.1,8.6 L19.1,11.4 L17.0,11.9 L16.2,13.6 L17.4,15.4 L15.4,17.4 L13.6,16.2 L11.9,17.0 L11.4,19.1 L8.6,19.1 L8.1,17.0 L6.4,16.2 L4.6,17.4 L2.6,15.4 L3.8,13.6 L3.0,11.9 L0.9,11.4 L0.9,8.6 L3.0,8.1 L3.8,6.4 L2.6,4.6 L4.6,2.6 L6.4,3.8 Z M13,10 A3,3 0 1 1 7,10 A3,3 0 1 1 13,10 Z" />
+                    </Grid>
+                </Button>
+                <ComboBox x:Name="FromBox" SelectionChanged="ChangeLanguages" AutomationProperties.Name="我说的语言" ToolTip="我说的语言" />
+                <Button x:Name="SwapButton" Style="{StaticResource Quiet}" Click="SwapLanguages" Padding="7,9" Margin="2,0" VerticalAlignment="Center"
+                        ToolTip="两种语言对调" AutomationProperties.Name="两种语言对调">
+                    <Path Data="M0,4 L16,4 M12,0 L16,4 L12,8 M16,13 L0,13 M4,9 L0,13 L4,17" Stroke="{StaticResource Ink}" StrokeThickness="2.5"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                </Button>
+                <ComboBox x:Name="ToBox" SelectionChanged="ChangeLanguages" AutomationProperties.Name="翻译成" ToolTip="翻译成" />
+            </DockPanel>
+
+            <!-- What everybody in the game sees above the player's head. -->
+            <Grid x:Name="Stage" Grid.Row="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition x:Name="FaceRow" Height="132" />
+                </Grid.RowDefinitions>
+                <Border x:Name="Bubble" Background="{StaticResource Paper}" BorderBrush="{StaticResource Ink}" BorderThickness="3" CornerRadius="28" Padding="22,14"
+                        SizeChanged="FitBubble">
+                    <Viewbox Stretch="Uniform" StretchDirection="DownOnly">
+                        <StackPanel x:Name="BubbleText" VerticalAlignment="Center">
+                            <TextBlock x:Name="BubbleMain" FontWeight="Bold" TextAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+                            <TextBlock x:Name="BubbleSub" TextAlignment="Center" Foreground="{StaticResource SoftInk}" Margin="0,8,0,0" />
+                        </StackPanel>
+                    </Viewbox>
+                </Border>
+                <!-- Stickers on the edge of the bubble while its text can be seen in the game. -->
+                <StackPanel x:Name="BubbleTools" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-13,22,0" Visibility="Collapsed">
+                    <Button Click="EditSent" Padding="6" ToolTip="改一改再发" AutomationProperties.Name="改一改再发">
+                        <Path Data="M1,13 L1.8,9.8 L10,1.6 L12.6,4.2 L4.4,12.4 Z" Stroke="{StaticResource Ink}" StrokeThickness="2" StrokeLineJoin="Round" Width="14" Height="14" />
+                    </Button>
+                    <Button Click="WipeSent" Padding="6" Margin="6,0,0,0" ToolTip="擦掉头顶的字（Esc）" AutomationProperties.Name="擦掉头顶的字（Esc）">
+                        <Path Data="M2,2 L12,12 M12,2 L2,12" Stroke="{StaticResource Ink}" StrokeThickness="2.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="14" Height="14" />
+                    </Button>
+                </StackPanel>
+                <!-- Right on the bubble, because it decides what is in the one above the player's head. -->
+                <CheckBox x:Name="OriginalSwitch" Style="{StaticResource Chip}" Click="ToggleOriginal" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="20,-13,0,0"
+                          Content="原文也显示" ToolTip="打开后，头顶会同时显示译文和你说的原话" />
+                <Path x:Name="BubbleTail" Grid.Row="1" Data="M1,0 L16,20 L34,0" Fill="{StaticResource Paper}" Stroke="{StaticResource Ink}" StrokeThickness="3"
+                      StrokeLineJoin="Round" HorizontalAlignment="Center" Margin="0,-3,0,2" />
+                <local:Face x:Name="Avatar" Grid.Row="2" HorizontalAlignment="Center" />
+            </Grid>
+
+            <!-- Everything said so far, by the player and by others. -->
+            <Border x:Name="TalkPanel" Background="{StaticResource Veil}" CornerRadius="24" Padding="6,12,6,12">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <!-- On the edge like its counterpart on the bubble. -->
+                    <CheckBox x:Name="NamesSwitch" Style="{StaticResource Chip}" Click="ToggleNames" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-26,12,0"
+                              Panel.ZIndex="1" Visibility="Collapsed" Content="显示名字" ToolTip="打开后，知道是谁在说话就显示名字，不知道就显示编号" />
+                    <StackPanel x:Name="TalkHead" Margin="12,2,12,6">
+                        <!-- What it will look like, for as long as nobody has said anything. -->
+                        <local:Sticker x:Name="TalkSample" Source="Art/chat.png" Height="230" Margin="0,0,0,12" />
+                        <TextBlock x:Name="TalkHint" Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" />
+                        <Button x:Name="ColorsButton" Style="{StaticResource Aside}" Click="OpenModelsForOthers" HorizontalAlignment="Center" Margin="0,8,0,0"
+                                Visibility="Collapsed" />
+                    </StackPanel>
+                    <ScrollViewer x:Name="TalkScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" Focusable="False">
+                        <ItemsControl x:Name="TalkList" Margin="10,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type local:Line}">
+                                    <Grid HorizontalAlignment="{Binding Side}" Margin="0,4">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                        <!-- A number beside the bubble, or a name on its edge. -->
+                                        <Button Click="AskWho" Visibility="{Binding BadgeVisibility}" IsEnabled="{Binding CanBeNamed}" ToolTip="{Binding NameHint}"
+                                                Panel.ZIndex="1" Style="{StaticResource Nameplate}" />
+                                        <Border Grid.Row="1" Grid.Column="1" Background="{Binding Fill}" CornerRadius="16" Padding="14,9" Cursor="Hand"
+                                                MouseLeftButtonUp="CopyLine" ToolTip="{Binding CopyHint}">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Main}" FontSize="16" FontWeight="Bold" />
+                                                <TextBlock Text="{Binding Sub}" FontSize="13" Opacity="0.78" Margin="0,2,0,0" Visibility="{Binding SubVisibility}" />
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+
+            <!-- What is written in the game, in place of the above while it is open. -->
+            <local:SignsPanel x:Name="Signs" Grid.Row="1" Grid.RowSpan="2" Visibility="Collapsed" />
+
+            <!-- How to let the translator into the game, opened from the line that says it is not. -->
+            <Border x:Name="ConnectShade" Grid.RowSpan="9" Grid.ColumnSpan="9" Panel.ZIndex="1" Margin="-40" Background="#668BE4CB" Visibility="Collapsed"
+                    MouseLeftButtonDown="CloseConnecting" />
+            <Border x:Name="ConnectPopup" Grid.RowSpan="4" Panel.ZIndex="1" Background="{StaticResource Paper}" BorderBrush="{StaticResource Ink}" BorderThickness="3"
+                    CornerRadius="28" Padding="22,18" VerticalAlignment="Center" MaxWidth="460" Visibility="Collapsed">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Title}" Text="把翻译器连上 VRChat" Margin="0,0,0,12" />
+                        <local:OscSteps x:Name="ConnectSteps" />
+                        <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" Margin="0,12,0,14" Text="连上以后，这个窗口会自己关掉。" />
+                        <Button x:Name="ConnectClose" Click="CloseConnecting" Content="知道了" HorizontalAlignment="Center" Padding="24,9" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <!-- Whose voice it is, opened from the number of a line. -->
+            <Border x:Name="WhoShade" Grid.RowSpan="9" Grid.ColumnSpan="9" Panel.ZIndex="1" Margin="-40" Background="#668BE4CB" Visibility="Collapsed"
+                    MouseLeftButtonDown="CloseWho" />
+            <Border x:Name="WhoPopup" Grid.RowSpan="4" Grid.ColumnSpan="2" Panel.ZIndex="1" Background="{StaticResource Paper}" BorderBrush="{StaticResource Ink}" BorderThickness="3"
+                    CornerRadius="28" Padding="20,10,10,14" VerticalAlignment="Center" MaxWidth="460" Visibility="Collapsed">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Quiet}" Click="CloseWho" Padding="11" ToolTip="关掉" AutomationProperties.Name="关掉">
+                            <Path Data="M0,0 L12,12 M12,0 L0,12" Stroke="{StaticResource Ink}" StrokeThickness="2.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                        </Button>
+                        <TextBlock Style="{StaticResource Title}" FontSize="17" Text="这是谁的声音？" VerticalAlignment="Center" Margin="0" />
+                    </DockPanel>
+                    <TextBlock x:Name="WhoSaid" DockPanel.Dock="Top" Style="{StaticResource Hint}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Margin="0,0,10,12" />
+                    <Button x:Name="WhoUnknown" DockPanel.Dock="Bottom" Style="{StaticResource Aside}" Click="ForgetWho" HorizontalAlignment="Left" Margin="-12,4,0,0"
+                            Content="不知道，显示编号" />
+                    <ScrollViewer x:Name="WhoScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                        <StackPanel>
+                            <WrapPanel x:Name="WhoList" />
+                            <TextBlock x:Name="WhoAlone" Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" Margin="0,0,10,6" Text="现在房间里没有别人。" />
+                            <TextBlock x:Name="WhoNobody" Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" Margin="0,0,10,6"
+                                       Text="没读到房间里有谁。在 VRChat 的“设置 → 调试（Debug）”里打开“记录日志（Logging）”，再重新进一次房间。" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+
+            <!-- More about today's use, opened from the bar below the start button. -->
+            <Border x:Name="UsageShade" Grid.RowSpan="9" Grid.ColumnSpan="9" Panel.ZIndex="1" Margin="-40" Background="#668BE4CB" Visibility="Collapsed" MouseLeftButtonDown="CloseUsage" />
+            <Border x:Name="UsagePopup" Grid.Row="1" Grid.RowSpan="3" Panel.ZIndex="1" Background="{StaticResource Paper}" BorderBrush="{StaticResource Ink}" BorderThickness="3"
+                    CornerRadius="28" Padding="20,10,10,14" VerticalAlignment="Bottom" MaxWidth="520" Visibility="Collapsed">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" LastChildFill="False">
+                        <TextBlock Style="{StaticResource Title}" FontSize="17" Text="用量" VerticalAlignment="Center" Margin="0" />
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Quiet}" Click="CloseUsage" Padding="11" ToolTip="关掉" AutomationProperties.Name="关掉">
+                            <Path Data="M0,0 L12,12 M12,0 L0,12" Stroke="{StaticResource Ink}" StrokeThickness="2.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                        </Button>
+                    </DockPanel>
+                    <ScrollViewer x:Name="UsageScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                        <local:UsagePanel x:Name="UsageCard" Margin="0,4,10,0" />
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+
+            <StackPanel x:Name="Controls" Grid.Row="3" Margin="0,12,0,0">
+                <WrapPanel x:Name="ToneList" HorizontalAlignment="Center" Margin="0,0,0,8" KeyboardNavigation.TabNavigation="Once"
+                           KeyboardNavigation.DirectionalNavigation="Cycle" AutomationProperties.Name="译文的语气" />
+                <Button x:Name="ToneUpgradeButton" Click="ChangeModeFromMain" Background="{StaticResource Glow}" HorizontalAlignment="Center"
+                        Padding="14,7" MinHeight="38" Margin="0,0,0,8" Visibility="Collapsed">
+                    <TextBlock Text="想要语气？换更高的模式" TextAlignment="Center" />
+                </Button>
+                <!-- What can be switched on beside one's own voice: three of the same shape, so they are found at a glance. -->
+                <Grid x:Name="Tiles" Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="8" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="8" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <CheckBox x:Name="OthersSwitch" Style="{StaticResource Tile}" Click="ToggleOthers" AutomationProperties.Name="听别人说话"
+                              ToolTip="只听 VRChat 里的声音，翻译成你的语言，每个人一种颜色">
+                        <StackPanel>
+                            <Canvas x:Name="OthersIcon" Width="54" Height="35" Margin="0,0,0,6">
+                                <Path Data="M27,11 H47 A5,5 0 0 1 52,16 V23 A5,5 0 0 1 47,28 V34 L40,28 H27 A5,5 0 0 1 22,23 V16 A5,5 0 0 1 27,11 Z" Fill="#FFA9D0"
+                                      Stroke="{StaticResource Ink}" StrokeThickness="2" StrokeLineJoin="Round" />
+                                <Path Data="M7,1 H27 A5,5 0 0 1 32,6 V13 A5,5 0 0 1 27,18 H14 L7,24 V18 A5,5 0 0 1 2,13 V6 A5,5 0 0 1 7,1 Z" Fill="#FFD63F"
+                                      Stroke="{StaticResource Ink}" StrokeThickness="2" StrokeLineJoin="Round" />
+                                <Path Data="M11,9.5 H11.1 M17,9.5 H17.1 M23,9.5 H23.1 M34,20.5 H34.1 M40,20.5 H40.1 M46,20.5 H46.1" Stroke="#25143A" StrokeThickness="3.5"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                            </Canvas>
+                            <TextBlock Text="听别人说话" TextAlignment="Center" />
+                        </StackPanel>
+                    </CheckBox>
+                    <!-- What others say, right on top of the game. -->
+                    <CheckBox x:Name="OverlaySwitch" Grid.Column="2" Style="{StaticResource Tile}" Click="ToggleOverlay" AutomationProperties.Name="浮窗字幕"
+                              ToolTip="别人说的话，直接叠在游戏画面上。VRChat 要设成窗口或无边框全屏才看得到。">
+                        <StackPanel>
+                            <!-- A small game with two people talking in it. -->
+                            <Border x:Name="OverlayIcon" Width="54" Height="35" CornerRadius="8" Background="{StaticResource Ink}" Margin="0,0,0,6">
+                                <StackPanel VerticalAlignment="Bottom" Margin="6,0,6,5">
+                                    <Border Width="26" Height="8" CornerRadius="4" Background="#FFD63F" HorizontalAlignment="Left" />
+                                    <Border Width="32" Height="8" CornerRadius="4" Background="#FFA9D0" HorizontalAlignment="Right" Margin="0,3,0,0" />
+                                </StackPanel>
+                            </Border>
+                            <TextBlock x:Name="OverlayWord" Text="浮窗字幕" TextAlignment="Center" />
+                        </StackPanel>
+                    </CheckBox>
+                    <Button x:Name="OverlayPlaceButton" Grid.Column="2" Click="PlaceOverlay" Content="摆位置" FontSize="13" Padding="10,4" VerticalAlignment="Top"
+                            HorizontalAlignment="Left" Visibility="Collapsed" ToolTip="把字幕拖到喜欢的地方，也能调大小" />
+                    <Button x:Name="SignsButton" Grid.Column="4" Style="{StaticResource TileButton}" Click="ReadSigns" AutomationProperties.Name="翻译眼前的字"
+                            ToolTip="看一眼 VRChat 的画面，把牌子、菜单上的外语翻译给你看">
+                        <StackPanel>
+                            <!-- A sign on its post. -->
+                            <Grid x:Name="SignsIcon" Width="54" Height="35" Margin="0,0,0,6">
+                                <Path Data="M27,22 V34 M20,34 H34" Stroke="{StaticResource Ink}" StrokeThickness="3" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                <Border Height="24" VerticalAlignment="Top" CornerRadius="6" Background="#8FD0FF" BorderBrush="{StaticResource Ink}" BorderThickness="2">
+                                    <TextBlock x:Name="SignsGlyph" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="NoWrap" />
+                                </Border>
+                            </Grid>
+                            <TextBlock x:Name="SignsWord" Text="翻译眼前的字" TextAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+                <Border x:Name="Notice" Visibility="Collapsed" Background="{StaticResource Glow}" BorderBrush="{StaticResource Ink}" BorderThickness="2"
+                        CornerRadius="16" Padding="14,10,8,10" Margin="0,0,0,10">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Quiet}" Click="CloseNotice" Padding="8" Margin="6,-4,0,0" VerticalAlignment="Top"
+                                ToolTip="关掉" AutomationProperties.Name="关掉">
+                            <Path Data="M0,0 L10,10 M10,0 L0,10" Stroke="{StaticResource Ink}" StrokeThickness="2.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                        </Button>
+                        <StackPanel>
+                            <TextBlock x:Name="NoticeText" FontSize="14" LineHeight="21" MaxHeight="126" TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Assertive" />
+                            <WrapPanel Margin="0,8,0,0">
+                                <Button x:Name="SwitchButton" Click="ChooseCheaper" Content="换一种翻译方式" FontSize="13" Padding="12,4" Margin="0,0,8,0" Visibility="Collapsed" />
+                                <Button x:Name="AskButton" Click="AskAiAboutNotice" Content="问问 AI" FontSize="13" Padding="12,4" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <!-- Translating has stopped by itself, so the way on has to be right here. -->
+                <Border x:Name="LimitCard" Visibility="Collapsed" Background="{StaticResource Glow}" BorderBrush="{StaticResource Ink}" BorderThickness="2"
+                        CornerRadius="16" Padding="14,10" Margin="0,0,0,10">
+                    <StackPanel>
+                        <TextBlock Text="今天花的钱到你设的上限了，先停在这里。" FontSize="14" FontWeight="Bold" AutomationProperties.LiveSetting="Assertive" />
+                        <WrapPanel Margin="0,8,0,0">
+                            <Button x:Name="MoreButton" Click="AllowMore" FontSize="13" Padding="12,4" Margin="0,0,8,4" />
+                            <Button Click="ChooseCheaper" Content="换成免费的" FontSize="13" Padding="12,4" Margin="0,0,0,4" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+                <TextBox x:Name="TypeInput" KeyDown="SendTyped" MaxLength="500" Tag="也可以打字，按回车发送" Margin="0,0,0,10" AutomationProperties.Name="打字翻译" />
+                <Button x:Name="StartButton" Style="{StaticResource Main}" Click="ToggleSession" Content="开始翻译" />
+                <!-- How much of today's money is gone. -->
+                <Button x:Name="UsageStrip" Style="{StaticResource Quiet}" Click="ToggleUsage" Padding="0" Margin="0,8,0,0" HorizontalAlignment="Center" Visibility="Collapsed"
+                        ToolTip="看看花了多少，也能改省一点或者用好一点" AutomationProperties.Name="用量">
+                    <Border x:Name="UsageShape" CornerRadius="14" Padding="10,4">
+                        <StackPanel Orientation="Horizontal">
+                            <ProgressBar x:Name="UsageBar" Style="{StaticResource SlimBar}" Width="96" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <TextBlock x:Name="UsageText" FontSize="13" FontWeight="Bold" TextWrapping="NoWrap" VerticalAlignment="Center" />
+                            <TextBlock x:Name="UsageModeText" FontSize="13" TextWrapping="NoWrap" VerticalAlignment="Center" Margin="10,0,0,0" />
+                            <Path Data="M0,5 L5,0 L10,5" Stroke="{StaticResource Ink}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                  StrokeLineJoin="Round" VerticalAlignment="Center" Margin="6,0,0,0" />
+                        </StackPanel>
+                    </Border>
+                </Button>
+                <Border x:Name="StatusPill" CornerRadius="16" Padding="12,5" HorizontalAlignment="Center" Margin="0,8,0,0">
+                    <DockPanel>
+                        <Button x:Name="ConnectButton" DockPanel.Dock="Right" Style="{StaticResource QuietDark}" Click="ShowConnecting" Content="怎么连？" FontSize="13" FontWeight="Bold"
+                                Padding="10,3" Margin="10,-1,-7,-1" Visibility="Collapsed" />
+                        <Button x:Name="IgnoreMuteButton" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Click="IgnoreMute" Content="静音也翻译" FontSize="13" FontWeight="Bold"
+                                Foreground="{StaticResource Ink}" Padding="8,3" Margin="6,-2,-6,-2" Visibility="Collapsed" ToolTip="在 VRChat 里不出声，也能用头顶的字聊天" />
+                        <TextBlock x:Name="StatusText" FontSize="13" TextAlignment="Center" VerticalAlignment="Center" MaxHeight="40" TextTrimming="CharacterEllipsis" />
+                    </DockPanel>
+                </Border>
+            </StackPanel>
+        </Grid>
+
+        <!-- Shown instead of the main page while a speech or translation model is missing. -->
+        <Grid x:Name="SetupPage" Grid.Row="1" Visibility="Collapsed" Background="Transparent" AllowDrop="True" DragOver="DragFetched" Drop="DropFetched">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel x:Name="SetupBody" VerticalAlignment="Center" MaxWidth="420" Margin="24">
+                    <TextBlock x:Name="SetupStep" FontSize="13" FontWeight="Bold" TextAlignment="Center" Margin="0,0,0,10" Visibility="Collapsed" />
+                    <local:Sticker x:Name="SetupPicture" Source="Art/parcel.png" Height="190" HorizontalAlignment="Center" Margin="0,0,0,14" />
+                    <TextBlock x:Name="SetupTitle" Style="{StaticResource Title}" FontSize="26" TextAlignment="Center" />
+                    <TextBlock x:Name="SetupText" FontSize="15" LineHeight="24" TextAlignment="Center" Margin="0,0,0,20" />
+                    <ProgressBar x:Name="SetupProgress" Visibility="Collapsed" Margin="0,0,0,12" AutomationProperties.Name="下载进度" />
+                    <Button x:Name="SetupButton" Style="{StaticResource Main}" Click="DownloadModel" />
+                    <!-- When the program cannot get it, a browser may. See MainWindow.ByHand.cs. -->
+                    <StackPanel x:Name="ByHand" Margin="0,12,0,0" Visibility="Collapsed">
+                        <Button x:Name="BrowserButton" Click="FetchByHand" Content="改用浏览器下载" HorizontalAlignment="Center" />
+                        <Border x:Name="ByHandCard" Background="{StaticResource Glow}" BorderBrush="{StaticResource Ink}" BorderThickness="2" CornerRadius="16" Padding="16,12"
+                                Visibility="Collapsed">
+                            <StackPanel>
+                                <TextBlock x:Name="ByHandText" FontSize="14" LineHeight="21" TextAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+                                <Button x:Name="PickButton" Click="PickFetched" Content="自己选文件" FontSize="13" Padding="12,4" HorizontalAlignment="Center" Margin="0,8,0,0" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                    <!-- Something useful to do while it loads. -->
+                    <Border x:Name="SetupMeanwhile" Background="{StaticResource Veil}" CornerRadius="22" Padding="18,16" Margin="0,18,0,0" Visibility="Collapsed">
+                        <StackPanel>
+                            <TextBlock Text="等的时候，去 VRChat 里打开 OSC" FontSize="16" FontWeight="Bold" Margin="0,0,0,12" />
+                            <local:OscSteps x:Name="SetupSteps" />
+                        </StackPanel>
+                    </Border>
+                    <Button x:Name="SetupBack" Click="LeaveSetup" HorizontalAlignment="Center" Margin="0,12,0,0" />
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- The six ways to translate. On first use only the recommended one, with the table a click away. -->
+        <DockPanel x:Name="ServicePage" Grid.Row="1" Visibility="Collapsed">
+            <Button x:Name="ServiceBack" DockPanel.Dock="Bottom" Click="GoBackFromService" Content="返回"
+                    HorizontalAlignment="Center" Margin="0,8,0,16" Visibility="Collapsed" />
+            <ScrollViewer x:Name="ServiceScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                <StackPanel x:Name="ServiceBody" VerticalAlignment="Center" MaxWidth="960" Margin="20,8,20,16">
+                    <TextBlock x:Name="ServiceStep" FontSize="13" FontWeight="Bold" TextAlignment="Center" Margin="0,0,0,10" Text="第 2 步，一共 2 步" Visibility="Collapsed" />
+                    <TextBlock x:Name="ServiceTitle" Style="{StaticResource Title}" FontSize="22" TextAlignment="Center" Text="想用什么来翻译？" />
+                    <TextBlock x:Name="ServiceNote" Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" FontSize="14" LineHeight="21"
+                               TextAlignment="Center" Margin="0,0,0,12" Visibility="Collapsed" />
+                    <Border x:Name="Hero" Background="{StaticResource Paper}" BorderBrush="{StaticResource Ink}" BorderThickness="3" CornerRadius="28" Padding="24,0,24,20"
+                            MaxWidth="440" Margin="0,48,0,0" Visibility="Collapsed">
+                        <StackPanel>
+                            <local:Sticker x:Name="HeroPicture" Source="Art/happy.png" Height="150" HorizontalAlignment="Center" Margin="0,-56,0,0" />
+                            <TextBlock Style="{StaticResource Title}" FontSize="24" TextAlignment="Center" Text="免费在线翻译" Margin="0,8,0,10" />
+                            <WrapPanel x:Name="HeroFacts" HorizontalAlignment="Center" Margin="0,0,0,16" />
+                            <Button x:Name="HeroButton" Style="{StaticResource Main}" Click="ChooseHero" Content="就用这个" />
+                            <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" TextAlignment="Center" Margin="0,12,0,0"
+                                       Text="你说的话会变成文字发给 B 站来翻译，录音不会传出去。" />
+                        </StackPanel>
+                    </Border>
+                    <Button x:Name="CompareButton" Click="CompareTiers" Content="比较所有方式" HorizontalAlignment="Center" Margin="0,16,0,0" Visibility="Collapsed" />
+                    <Grid x:Name="TierHeader" Margin="17,0,17,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2.25*" />
+                            <ColumnDefinition Width="1.5*" />
+                            <ColumnDefinition Width="2.2*" />
+                            <ColumnDefinition Width="1.2*" />
+                            <ColumnDefinition Width="1.0*" />
+                            <ColumnDefinition Width="0.85*" />
+                            <ColumnDefinition Width="1.6*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="档位" FontSize="12.5" FontWeight="Bold" Foreground="{StaticResource Ink}" VerticalAlignment="Bottom" Margin="0,0,6,0" />
+                        <TextBlock Grid.Column="1" Text="要下载" FontSize="12.5" FontWeight="Bold" Foreground="{StaticResource Ink}" VerticalAlignment="Bottom" Margin="0,0,6,0" />
+                        <TextBlock Grid.Column="2" Text="翻得准不准" FontSize="12.5" FontWeight="Bold" Foreground="{StaticResource Ink}" VerticalAlignment="Bottom" Margin="0,0,6,0" />
+                        <TextBlock Grid.Column="3" Text="反应" FontSize="12.5" FontWeight="Bold" Foreground="{StaticResource Ink}" VerticalAlignment="Bottom" Margin="0,0,6,0" />
+                        <TextBlock Grid.Column="4" Text="语气和梗" FontSize="12.5" FontWeight="Bold" Foreground="{StaticResource Ink}" VerticalAlignment="Bottom" Margin="0,0,6,0" />
+                        <TextBlock Grid.Column="5" Text="要 key" FontSize="12.5" FontWeight="Bold" Foreground="{StaticResource Ink}" VerticalAlignment="Bottom" Margin="0,0,6,0" />
+                        <TextBlock Grid.Column="6" Text="花钱" FontSize="12.5" FontWeight="Bold" Foreground="{StaticResource Ink}" VerticalAlignment="Bottom" />
+                    </Grid>
+                    <StackPanel x:Name="TierList" />
+                    <TextBlock x:Name="SpeechModelNote" Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" TextAlignment="Center" Margin="0,12,0,0"
+                               Text="每一档都另外需要一次性的语音模型（240 MB 起），用来听懂你说话。" />
+                    <Button x:Name="AiButton" Click="AskAiFirst" Style="{StaticResource Option}" Padding="14,10" MaxWidth="520" AutomationProperties.Name="不会选？让 AI 帮你配">
+                        <StackPanel>
+                            <DockPanel>
+                                <local:Sticker x:Name="AiPicture" DockPanel.Dock="Right" Source="Art/robot.png" />
+                                <TextBlock Text="不会选？让 AI 帮你配" FontSize="15" VerticalAlignment="Bottom" />
+                            </DockPanel>
+                            <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" FontWeight="Normal" FontSize="13" LineHeight="19" Margin="0,3,0,0"
+                                       Text="把准备好的问题贴给你平时用的聊天 AI，答几句，它就会帮你选好、配好。" />
+                        </StackPanel>
+                    </Button>
+                    <TextBlock x:Name="ServiceFooter" Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" TextAlignment="Center" Margin="0,12,0,0" Text="以后可以在设置里随时换。" />
+                </StackPanel>
+            </ScrollViewer>
+        </DockPanel>
+
+        <!-- Above both of these pages: the name, and a choice for somebody whose Windows speaks another language. -->
+        <Grid Height="42" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="20,16,130,0" Visibility="{Binding Visibility, ElementName=FirstLanguage}">
+            <TextBlock Text="Linkage VRC Translator" FontSize="16" LineHeight="20" FontWeight="Bold" VerticalAlignment="Center" />
+        </Grid>
+        <ComboBox x:Name="FirstLanguage" Visibility="Collapsed" SelectionChanged="ChangeFirstLanguage" HorizontalAlignment="Right" VerticalAlignment="Top"
+                  Margin="16,16,16,0" MaxWidth="260" AutomationProperties.Name="界面语言" ToolTip="界面语言" />
+
+        <local:KeyGuide x:Name="Guide" Grid.RowSpan="2" Visibility="Collapsed" />
+        <local:AiHelpPage x:Name="Ai" Grid.RowSpan="2" Visibility="Collapsed" />
+        <local:SettingsPage x:Name="Settings" Grid.RowSpan="2" Visibility="Collapsed" />
+    </Grid>
+</Window>

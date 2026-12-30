@@ -1,0 +1,78 @@
+{
+  // 你说的语言 / 翻译成的语言。zh、yue、en、ja、ko 用小模型就能听懂，另外 18 种要再下载 990 MB 的模型。
+  "from": "zh",
+  "to": "en",
+
+  // 译文的语气：natural（原本语气）、cute、flirty、happy、angry、sad。
+  "tone": "natural",
+
+  // 留空会自动选麦克风，"windows" 跟随 Windows 默认，也可以填麦克风名字的一部分。用 --list-mics 查看。
+  "microphone": "",
+
+  // 在 VRChat 里静音时不识别、不发送。如果你习惯一直静音、只靠聊天框说话，改成 false。
+  "pauseWhenMuted": true,
+
+  // “绷不住了”、“no cap” 这类网络热梗按意思翻，不照字面翻。
+  "memes": true,
+
+  "speech": {
+    "modelDir": "models",
+    // 停顿多久算一句话说完（秒）。调小更快，但更容易把一句话切断。
+    "minSilence": 0.45,
+    "maxSpeech": 12,
+    "vadThreshold": 0.5,
+    "threads": 4,
+    "partialIntervalMs": 500
+  },
+
+  "translation": {
+    // 任何 OpenAI 兼容接口都可以。这个地址代表翻译器自带的小模型，模型要先下载。
+    // 本机地址请写 127.0.0.1，写 localhost 会在每次重新连接时多等约 2 秒。
+    "baseUrl": "http://127.0.0.1/built-in",
+    "model": "index-translate-2b",
+    // 存放 API key 的环境变量名。在这台电脑上翻译不需要。
+    "apiKeyEnv": "",
+    // 用 Ollama 里会"思考"的模型时改成 "none"，它就直接回答。
+    "reasoningEffort": null,
+    "temperature": 0.3,
+    // 在线翻译用多一点还是省一点："Save"（省着用）、"Normal"（刚刚好）、"Best"（效果最好）。
+    "usage": "Normal",
+    // 在线翻译每天最多花多少（美元，按价格估算），到了就停。0 是不设上限。
+    "dailyLimit": 0.3,
+    // 最多带上几句前面的话。在线翻译时还会按上面的用量再减少。
+    "contextTurns": 6,
+    "contextMinutes": 5
+  },
+
+  // 普通模型容易翻错的 VRChat 用语：原词 -> 含义。
+  "glossary": {
+    "模型": "avatar",
+    "改模": "editing an avatar",
+    "地图": "world",
+    "房间": "instance",
+    "好友": "friend",
+    "萌新": "new player",
+    "面捕": "face tracking",
+    "全身": "full-body tracking (FBT)",
+    "头显": "headset",
+    "手柄": "controller",
+    "基站": "base station",
+    "麦": "mic",
+    "炸麦": "mic is peaking",
+    "闭麦": "muted",
+    "掉线": "disconnected",
+    "掉帧": "dropping frames"
+  },
+
+  "chatbox": {
+    "enabled": true,
+    "host": "127.0.0.1",
+    "port": 9000,
+    // 干净模式：只显示译文，不把你说的原话发到头顶。想连原话一起显示，改成 false。
+    "clean": true,
+    // 头顶的框长什么样。{译文} {原文} {表情} 会自动填进去，\n 是换行，其他字符随便加。
+    "frame": "{译文} {表情}\n{原文}",
+    "minIntervalMs": 1500,
+    "pageHoldMs": 3500
+  }
+}

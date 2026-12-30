@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <!-- The program keeps its file names, so that new versions replace old ones. -->
+    <AssemblyName>VrcTranslator</AssemblyName>
+    <RootNamespace>VrcTranslator</RootNamespace>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationIcon>App.ico</ApplicationIcon>
+    <AssemblyTitle>Linkage VRC Translator</AssemblyTitle>
+    <Product>Linkage VRC Translator</Product>
+    <Company>Linkage VRC Translator</Company>
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Linkage.Core\Linkage.Core.csproj" />
+    <Resource Include="Art\*.png" />
+    <!-- Lets every file write T("…") around a text that the player reads. -->
+    <Using Include="VrcTranslator.Texts" Static="true" />
+    <!-- llama-server of llama.cpp, which runs the translation model on the processor. -->
+    <Content Include="..\..\packaging\engine\**\*" Link="engine\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Always" ExcludeFromSingleFile="true" />
+    <Content Include="..\..\LICENSE" Link="LICENSE.txt" CopyToPublishDirectory="Always" ExcludeFromSingleFile="true" />
+    <Content Include="..\..\packaging\给 AI 看的说明 (for AI agents).md" Link="%(Filename)%(Extension)" CopyToPublishDirectory="Always" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+
+</Project>

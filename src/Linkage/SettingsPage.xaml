@@ -1,0 +1,390 @@
+<UserControl x:Class="VrcTranslator.SettingsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:VrcTranslator"
+             Background="{DynamicResource Field}" Foreground="{StaticResource Ink}">
+    <DockPanel>
+        <WrapPanel x:Name="TabList" DockPanel.Dock="Top" HorizontalAlignment="Center" Margin="17,13,17,4" KeyboardNavigation.TabNavigation="Once"
+                   KeyboardNavigation.DirectionalNavigation="Cycle" AutomationProperties.Name="设置" />
+        <Button x:Name="DoneButton" DockPanel.Dock="Bottom" Style="{StaticResource Main}" Click="Close" Content="完成" Margin="20,12,20,20" MaxWidth="440" />
+        <ScrollViewer x:Name="Scroll" VerticalScrollBarVisibility="Auto" Focusable="False">
+            <!-- One of these is visible at a time; its Tag is the name on its button. -->
+            <Grid x:Name="Tabs" Margin="20,14,20,8">
+                <local:Sections x:Name="GeneralTab" Tag="常用">
+                    <local:Fold>
+                        <!-- At the top and with a globe, for somebody who cannot read the rest. -->
+                        <DockPanel>
+                            <Path DockPanel.Dock="Left" Data="M12,1 A11,11 0 1 0 12,23 A11,11 0 1 0 12,1 Z M12,1 C4,8 4,16 12,23 M12,1 C20,8 20,16 12,23 M1.5,9 L22.5,9 M1.5,15 L22.5,15"
+                                  Stroke="{StaticResource Ink}" StrokeThickness="2" VerticalAlignment="Center" Margin="2,0,12,0" />
+                            <ComboBox x:Name="LanguageBox" SelectionChanged="ChangeInterface" AutomationProperties.Name="界面语言" ToolTip="界面语言" />
+                        </DockPanel>
+                    </local:Fold>
+
+                    <local:Fold Title="麦克风">
+                        <StackPanel>
+                            <ComboBox x:Name="MicrophoneBox" SelectionChanged="ShowMicrophoneHint" AutomationProperties.Name="麦克风" />
+                            <TextBlock x:Name="MicrophoneHint" Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" Margin="0,8,0,0" Visibility="Collapsed" />
+                            <CheckBox x:Name="MuteSwitch" Margin="0,10,0,0">
+                                <TextBlock Text="在 VRChat 里静音时，也暂停翻译" />
+                            </CheckBox>
+                        </StackPanel>
+                    </local:Fold>
+
+                    <local:Fold x:Name="PlaceFold" Title="VRChat 在哪里运行" Folds="True">
+                        <StackPanel>
+                            <ComboBox x:Name="PlaceBox" SelectionChanged="ShowPlace" AutomationProperties.Name="VRChat 在哪里运行" />
+                            <!-- See SettingsPage.Headset.cs. -->
+                            <StackPanel x:Name="HeadsetPanel">
+                                <local:Sticker Source="Art/vr.png" Height="120" HorizontalAlignment="Center" Margin="0,14,0,-4" />
+                                <TextBlock Style="{StaticResource Label}" Text="头显的 IP 地址" />
+                                <TextBox x:Name="HeadsetInput" LostFocus="CheckHeadset" Tag="192.168.1.23" AutomationProperties.Name="头显的 IP 地址" />
+                                <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" Margin="0,8,0,0"
+                                           Text="在头显的设置里打开 Wi-Fi，点开正在用的网络就能看到。电脑和头显要连同一个网络，头显的 VRChat 里也要打开 OSC：圆盘菜单 → Options → OSC。" />
+                                <Button x:Name="HeadsetButton" Click="TryHeadset" Content="发一句到头显看看" HorizontalAlignment="Left" Margin="0,10,0,0" />
+                                <TextBlock x:Name="HeadsetResult" Style="{StaticResource Result}" Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite" />
+                                <TextBlock FontSize="14" LineHeight="22" Margin="0,8,0,0" Text="在头显里静音，电脑不知道，会继续翻译。不想翻译的时候，要点“停止”。" />
+                                <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" Margin="0,8,0,0"
+                                           Text="你说的话由这台电脑的麦克风来听。听别人说话、翻译眼前的字、念译文和 VR 字幕，要 VRChat 在电脑上运行才能用。" />
+                            </StackPanel>
+                        </StackPanel>
+                    </local:Fold>
+
+                    <local:Fold Grid.Column="1" Title="开始和停止的快捷键">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="HotkeyInput" IsReadOnly="True" InputMethod.IsInputMethodEnabled="False" PreviewKeyDown="PickHotkey" AutomationProperties.Name="开始和停止的快捷键"
+                                     Tag="点这里，再按组合键" />
+                            <Button Grid.Column="1" Click="ClearHotkey" Content="清除" Margin="8,0,0,0" />
+                        </Grid>
+                    </local:Fold>
+
+                    <local:Fold Grid.Column="1" Title="窗口和聊天记录">
+                        <StackPanel>
+                            <CheckBox x:Name="TopSwitch">
+                                <TextBlock Text="窗口一直在最前面" />
+                            </CheckBox>
+                            <CheckBox x:Name="HistorySwitch" Margin="0,10,0,0">
+                                <TextBlock Text="把聊天记录存到这台电脑上" />
+                            </CheckBox>
+                            <Button Click="OpenHistory" Content="打开聊天记录" HorizontalAlignment="Left" Margin="0,10,0,0" />
+                        </StackPanel>
+                    </local:Fold>
+
+                    <Button Grid.Column="1" Style="{StaticResource Option}" Click="AskAi" Padding="16,12" AutomationProperties.Name="让 AI 帮你配">
+                        <DockPanel>
+                            <local:Sticker DockPanel.Dock="Right" Source="Art/robot.png" Height="56" Margin="10,-2,0,-2" />
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="让 AI 帮你配" FontSize="16" />
+                                <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" FontWeight="Normal" Margin="0,2,0,0"
+                                           Text="把现在的设置告诉你平时用的 AI，再把它的回答贴回来" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Button>
+                </local:Sections>
+
+                <local:Sections x:Name="TranslationTab" Tag="翻译">
+                    <local:Fold Title="翻译方式">
+                        <StackPanel>
+                            <!-- The way in use, as it looked where it was chosen. -->
+                            <DockPanel>
+                                <local:Sticker x:Name="NowPicture" DockPanel.Dock="Left" Height="60" Margin="0,0,14,0" />
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock x:Name="NowName" FontSize="17" FontWeight="Bold" />
+                                    <TextBlock x:Name="NowText" Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" Margin="0,2,0,0" />
+                                </StackPanel>
+                            </DockPanel>
+                            <WrapPanel Margin="0,12,0,0">
+                                <Button x:Name="ModeButton" Click="ChangeMode" Content="换一种翻译方式" Margin="0,0,8,8" />
+                                <Button x:Name="TestButton" Click="TestTranslation" Content="试翻一句" Margin="0,0,8,8" />
+                            </WrapPanel>
+                            <local:Fold x:Name="ServiceFold" Style="{StaticResource InnerFold}" Title="服务、key 和模型" Margin="0,0,0,-14">
+                                <StackPanel>
+                                    <ComboBox x:Name="ServiceBox" SelectionChanged="ChangeService" AutomationProperties.Name="翻译服务" />
+                                    <TextBlock x:Name="ServiceHint" Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" Margin="0,8,0,0" />
+
+                                    <StackPanel x:Name="AddressPanel">
+                                        <TextBlock Style="{StaticResource Label}" Text="接口地址" />
+                                        <TextBox x:Name="AddressInput" LostFocus="ChangeAddress" AutomationProperties.Name="接口地址" />
+                                    </StackPanel>
+                                    <StackPanel x:Name="KeyPanel">
+                                        <TextBlock Style="{StaticResource Label}" Text="API key" />
+                                        <PasswordBox x:Name="KeyInput" LostFocus="ChangeKey" AutomationProperties.Name="API key" />
+                                        <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" Margin="0,6,0,0" Text="由 Windows 加密，只存在这台电脑上，只发给你选的服务。" />
+                                        <Button x:Name="ForgetKeyButton" Style="{StaticResource Aside}" Click="ForgetKey" Content="删掉这个 key" HorizontalAlignment="Left" Margin="0,8,0,0" Visibility="Collapsed" />
+                                    </StackPanel>
+                                    <StackPanel x:Name="ModelPanel">
+                                        <TextBlock Style="{StaticResource Label}" Text="模型" />
+                                        <local:ModelPicker x:Name="ModelChoices" Picked="PickModel" Margin="0,0,0,10" />
+                                        <ComboBox x:Name="ModelBox" IsEditable="True" TextBoxBase.TextChanged="MarkModel" AutomationProperties.Name="模型" />
+                                    </StackPanel>
+                                    <StackPanel x:Name="LocalModelPanel" Visibility="Collapsed">
+                                        <TextBlock Style="{StaticResource Label}" Text="模型" />
+                                        <StackPanel x:Name="LocalModelList" />
+                                    </StackPanel>
+                                    <Button x:Name="DownloadButton" Click="DownloadModel" HorizontalAlignment="Left" Margin="0,12,0,0" Visibility="Collapsed" />
+                                    <Button x:Name="DeleteModelButton" Style="{StaticResource Aside}" Click="DeleteModel" HorizontalAlignment="Left" Margin="0,8,0,0" Visibility="Collapsed" />
+                                    <Button x:Name="HelpButton" Click="HelpWithService" HorizontalAlignment="Left" Margin="0,12,0,0" />
+                                </StackPanel>
+                            </local:Fold>
+                            <TextBlock x:Name="TestResult" Style="{StaticResource Result}" Margin="0,14,0,0" AutomationProperties.LiveSetting="Polite" />
+                        </StackPanel>
+                    </local:Fold>
+
+                    <local:Fold x:Name="UsageSection" Title="用量">
+                        <local:UsagePanel x:Name="Usage" />
+                    </local:Fold>
+
+                    <local:Fold Grid.Column="1">
+                        <StackPanel>
+                            <CheckBox x:Name="MemesSwitch">
+                                <TextBlock Text="懂网络热梗" />
+                            </CheckBox>
+                            <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" Margin="0,2,0,0" Text="“绷不住了”、“no cap” 这类话按意思翻，不照字面翻。" />
+                        </StackPanel>
+                    </local:Fold>
+
+                    <local:Fold x:Name="MoreLanguagesFold" Grid.Column="1" Title="同时翻译成" Folds="True">
+                        <StackPanel>
+                            <UniformGrid x:Name="MoreLanguages" Columns="2" Margin="-4,0">
+                                <ComboBox x:Name="SecondBox" Margin="4,0,4,8" AutomationProperties.Name="第二种语言" />
+                                <ComboBox x:Name="ThirdBox" Margin="4,0,4,8" AutomationProperties.Name="第三种语言" />
+                            </UniformGrid>
+                            <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" Margin="0,0,0,0" Text="房间里有不同国家的人时用。每多一种语言，本机翻译会慢一点点。" />
+                        </StackPanel>
+                    </local:Fold>
+
+                    <local:Fold x:Name="GlossaryFold" Grid.Column="1" Title="我的词典" Folds="True">
+                        <StackPanel>
+                            <TextBox x:Name="GlossaryInput" AcceptsReturn="True" MinHeight="120" MaxHeight="200" VerticalContentAlignment="Top"
+                                     VerticalScrollBarVisibility="Auto" AutomationProperties.Name="我的词典" />
+                            <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" Margin="0,8,0,0" Text="每行一个。朋友的名字直接写就行，圈子里的梗写成“词 = 意思”。听错成同音字时也会往这里靠。" />
+                        </StackPanel>
+                    </local:Fold>
+
+                    <local:Fold x:Name="BlockedFold" Grid.Column="1" Title="屏蔽词" Folds="True">
+                        <StackPanel>
+                            <TextBox x:Name="BlockedInput" AcceptsReturn="True" MinHeight="64" MaxHeight="140" VerticalContentAlignment="Top"
+                                     VerticalScrollBarVisibility="Auto" AutomationProperties.Name="屏蔽词" />
+                            <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" Margin="0,8,0,0" Text="每行一个。译文里出现这些词时，这句话不会发到游戏里。" />
+                        </StackPanel>
+                    </local:Fold>
+                </local:Sections>
+
+                <local:Sections x:Name="ChatboxTab" Tag="聊天框">
+                    <local:Fold x:Name="ChatboxFold" Title="头顶的聊天框">
+                        <StackPanel>
+                            <!-- Looks like the chatbox in the game. -->
+                            <Border Background="#E6181C24" CornerRadius="12" Padding="18,14" MinHeight="96">
+                                <TextBlock x:Name="Preview" Foreground="White" FontSize="17" LineHeight="26" TextAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <WrapPanel x:Name="PresetList" Margin="-3,10,-3,6" KeyboardNavigation.TabNavigation="Once"
+                                       KeyboardNavigation.DirectionalNavigation="Cycle" />
+                            <CheckBox x:Name="OriginalSwitch" Click="ToggleOriginal" Margin="0,4,0,0">
+                                <TextBlock Text="原文也显示" />
+                            </CheckBox>
+                            <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" Margin="0,2,0,0"
+                                       Text="打开后，头顶会同时显示译文和你说的原话。" />
+                            <local:Fold x:Name="FrameFold" Style="{StaticResource InnerFold}" Title="自己写样子" Margin="0,4,0,0">
+                                <StackPanel>
+                                    <TextBox x:Name="FrameInput" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="92" VerticalContentAlignment="Top"
+                                             TextChanged="ShowPreview" AutomationProperties.Name="聊天框的样子" />
+                                    <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" Margin="0,8,0,0"
+                                               Text="随便加你喜欢的符号。{译文}、{原文}、{表情} 会自动换成真正的内容，表情跟着语气变。" />
+                                </StackPanel>
+                            </local:Fold>
+                            <WrapPanel>
+                                <Button x:Name="SendButton" Click="SendPreview" Content="发到 VRChat 看看" Margin="0,0,8,8" />
+                            </WrapPanel>
+                            <TextBlock x:Name="SendResult" Style="{StaticResource Hint}" Foreground="{StaticResource Ink}"
+                                       Text="有些符号 VRChat 可能显示不出来，发过去看一眼最保险。" />
+                        </StackPanel>
+                    </local:Fold>
+
+                    <!-- See SettingsPage.Music.cs. -->
+                    <local:Fold Grid.Column="1" Title="音乐">
+                        <StackPanel>
+                            <CheckBox x:Name="MusicSwitch" Click="ToggleMusic">
+                                <TextBlock Text="没人说话时，头顶显示我在听的歌" />
+                            </CheckBox>
+                            <TextBlock x:Name="MusicNow" Style="{StaticResource Result}" Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite" />
+                            <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" Margin="0,8,0,0"
+                                       Text="点“开始翻译”以后，没人说话时才会显示在头顶。" />
+                        </StackPanel>
+                    </local:Fold>
+
+                    <local:Fold x:Name="IdleFold" Grid.Column="1" Title="没人说话的时候显示" Folds="True">
+                        <StackPanel>
+                            <WrapPanel x:Name="IdleList" Margin="-3,0,-3,6" KeyboardNavigation.TabNavigation="Once"
+                                       KeyboardNavigation.DirectionalNavigation="Cycle" />
+                            <TextBox x:Name="IdleInput" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="64" VerticalContentAlignment="Top"
+                                     TextChanged="IdleChanged" AutomationProperties.Name="没人说话的时候显示" />
+                            <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" Margin="0,8,0,0" Text="{}{时间} 是现在几点，{心率} 要先在“好玩的”里打开。留空就什么都不显示。" />
+                        </StackPanel>
+                    </local:Fold>
+                </local:Sections>
+
+                <local:Sections x:Name="OthersTab" Tag="听和看">
+                    <local:Fold x:Name="OthersBlock" Title="听别人说话">
+                        <StackPanel>
+                            <TextBlock x:Name="SpeakerHint" FontSize="14" LineHeight="22" />
+                            <Button x:Name="SpeakerButton" Click="DownloadForOthers" HorizontalAlignment="Left" Margin="0,10,0,0" />
+                            <CheckBox x:Name="NamesSwitch" Margin="0,12,0,0">
+                                <TextBlock Text="显示名字" />
+                            </CheckBox>
+                            <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" Margin="0,8,0,0" Text="名字从 VRChat 存在这台电脑上的日志里读，只用来显示，不会发给翻译服务。对不上是谁时先显示编号，点一下编号就能选。" />
+                        </StackPanel>
+                    </local:Fold>
+
+                    <local:Fold x:Name="OverlayBlock" Title="浮窗字幕">
+                        <StackPanel>
+                            <CheckBox x:Name="OverlaySwitch" Click="ToggleOverlay">
+                                <TextBlock Text="在 VRChat 画面上显示字幕" />
+                            </CheckBox>
+                            <Border x:Name="OverlayOthersNotice" Background="{StaticResource Glow}" BorderBrush="{StaticResource Ink}" BorderThickness="2"
+                                    CornerRadius="14" Padding="12,8" Margin="0,8,0,0" Visibility="Collapsed">
+                                <WrapPanel VerticalAlignment="Center">
+                                    <TextBlock FontSize="13" VerticalAlignment="Center" Margin="0,2,8,2" Text="还没打开“听别人说话”，别人说的话还不会显示。" />
+                                    <Button x:Name="EnableOthersButton" Click="EnableOthersFromOverlay" Content="现在打开" FontSize="13" Padding="12,4" />
+                                </WrapPanel>
+                            </Border>
+                            <StackPanel x:Name="OverlayPanel">
+                                <TextBlock Style="{StaticResource Label}" Text="样式" />
+                                <WrapPanel x:Name="OverlayStyleList" Margin="-3,0" KeyboardNavigation.TabNavigation="Once"
+                                           KeyboardNavigation.DirectionalNavigation="Cycle" />
+                                <WrapPanel Margin="0,12,0,0">
+                                    <Button x:Name="ArrangeOverlayButton" Click="ArrangeOverlay" Content="自己摆位置" Margin="0,0,8,8" />
+                                    <Button x:Name="PreviewOverlayButton" Click="PreviewOverlay" Content="看看效果" Margin="0,0,8,8" />
+                                </WrapPanel>
+                                <local:Fold x:Name="OverlayMoreFold" Style="{StaticResource InnerFold}" Title="位置、字号和内容" Margin="0,0,0,-6">
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource Label}" Margin="0,0,0,6" Text="位置" />
+                                        <WrapPanel x:Name="OverlayPlaceList" Margin="-3,0" KeyboardNavigation.TabNavigation="Once"
+                                                   KeyboardNavigation.DirectionalNavigation="Cycle" />
+                                        <TextBlock Style="{StaticResource Label}" Text="字号" />
+                                        <WrapPanel x:Name="OverlaySizeList" Margin="-3,0" KeyboardNavigation.TabNavigation="Once"
+                                                   KeyboardNavigation.DirectionalNavigation="Cycle" />
+                                        <CheckBox x:Name="OverlayOriginalSwitch" Click="ToggleOverlayOption" Margin="0,12,0,0">
+                                            <TextBlock Text="也显示原文" />
+                                        </CheckBox>
+                                        <CheckBox x:Name="OverlayOwnSwitch" Click="ToggleOverlayOption" Margin="0,8,0,0">
+                                            <TextBlock Text="也显示我自己的译文" />
+                                        </CheckBox>
+                                    </StackPanel>
+                                </local:Fold>
+                                <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" Margin="0,8,0,0"
+                                           Text="鼠标点得穿，不挡操作。看不到的话，在 VRChat 里把画面设成窗口或无边框全屏。" />
+                            </StackPanel>
+                        </StackPanel>
+                    </local:Fold>
+
+                    <local:Fold x:Name="SignsBlock" Grid.Column="1" Title="翻译眼前的字">
+                        <StackPanel>
+                            <TextBlock FontSize="14" LineHeight="22" Text="在游戏里看着牌子、菜单或海报，按快捷键，或者点主窗口里的“翻译眼前的字”。" />
+                            <TextBlock Style="{StaticResource Label}" Text="快捷键" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="SignHotkeyInput" IsReadOnly="True" InputMethod.IsInputMethodEnabled="False" PreviewKeyDown="PickHotkey" AutomationProperties.Name="翻译眼前的字的快捷键"
+                                         Tag="点这里，再按组合键" />
+                                <Button x:Name="ClearSignsButton" Grid.Column="1" Click="ClearHotkey" Content="清除" Margin="8,0,0,0" />
+                            </Grid>
+                            <TextBlock x:Name="SignLanguagesText" Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" Margin="0,8,0,0" />
+                            <Button x:Name="SignLanguagesButton" Click="OpenLanguageSettings" Content="打开 Windows 语言设置" HorizontalAlignment="Left" Margin="0,8,0,0" />
+                            <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" Margin="0,8,0,0" Text="画面只在这台电脑上看一眼，不保存也不外传。只有认出来的字会发给翻译服务。" />
+                        </StackPanel>
+                    </local:Fold>
+
+                    <local:Fold x:Name="VrFold" Grid.Column="1" Title="VR 里的字幕" Folds="True">
+                        <StackPanel>
+                            <ComboBox x:Name="VrBox" SelectionChanged="ExplainVr" AutomationProperties.Name="VR 里的字幕" />
+                            <TextBlock x:Name="VrHint" Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" Margin="0,8,0,0" />
+                        </StackPanel>
+                    </local:Fold>
+
+                    <local:Fold x:Name="StreamFold" Grid.Column="1" Title="直播" Folds="True">
+                        <StackPanel>
+                            <CheckBox x:Name="StreamSwitch" Checked="ShowStream" Unchecked="ShowStream">
+                                <TextBlock Text="给 OBS 直播显示字幕" />
+                            </CheckBox>
+                            <StackPanel x:Name="StreamPanel">
+                                <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" Margin="0,8,0,0" Text="在 OBS 里添加“浏览器”来源，地址填 http://localhost:8791" />
+                                <Button x:Name="CopyStreamButton" Click="CopyStreamAddress" Content="复制地址" HorizontalAlignment="Left" Margin="0,8,0,0" />
+                            </StackPanel>
+                        </StackPanel>
+                    </local:Fold>
+                </local:Sections>
+
+                <local:Sections x:Name="FunTab" Tag="好玩的">
+                    <local:Fold x:Name="VoiceBlock" Title="把译文念出来">
+                        <StackPanel>
+                            <CheckBox x:Name="VoiceSwitch" Click="ShowVoice">
+                                <TextBlock Text="用电脑的声音念，让别人听到" />
+                            </CheckBox>
+                            <StackPanel x:Name="VoicePanel">
+                                <TextBlock Style="{StaticResource Label}" Text="声音" />
+                                <ComboBox x:Name="VoiceBox" AutomationProperties.Name="声音" />
+                                <!-- Natural voices, see SettingsPage.Voices.cs. -->
+                                <TextBlock x:Name="NaturalHint" Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" Margin="0,8,0,0"
+                                           AutomationProperties.LiveSetting="Polite" />
+                                <Button x:Name="NaturalButton" Click="DownloadNaturalVoices" HorizontalAlignment="Left" Margin="0,8,0,0" />
+                                <TextBlock Style="{StaticResource Label}" Text="放到哪个设备" />
+                                <ComboBox x:Name="VoiceDeviceBox" SelectionChanged="ShowVoiceHint" AutomationProperties.Name="放到哪个设备" />
+                                <TextBlock x:Name="VoiceHint" Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" Margin="0,8,0,8" />
+                                <Button x:Name="VoiceTestButton" Click="TestVoice" Content="试听一句" HorizontalAlignment="Left" />
+                            </StackPanel>
+                        </StackPanel>
+                    </local:Fold>
+
+                    <local:Fold Title="心率">
+                        <StackPanel>
+                            <CheckBox x:Name="HeartSwitch" Click="ShowAvatar">
+                                <TextBlock Text="显示我的心率" />
+                            </CheckBox>
+                            <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" Margin="0,8,0,0"
+                                       Text="要有手表或心率带，用手机应用 Pulsoid 连好，还要开通 Pulsoid 收费的 BRO 会员，可以先试用。" />
+                            <StackPanel x:Name="HeartPanel">
+                                <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" Margin="0,8,0,0"
+                                           Text="在“聊天框”那一页，把 {心率} 写进“头顶的聊天框”，或者写进“没人说话的时候显示”。最好单独放一行：没有心率时，这一行会自己消失。" />
+                                <TextBlock Style="{StaticResource Label}" Text="Pulsoid 的 token" />
+                                <PasswordBox x:Name="HeartTokenInput" AutomationProperties.Name="Pulsoid 的 token" />
+                                <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" Margin="0,6,0,0"
+                                           Text="只存在这台电脑上，由 Windows 加密。在中国大陆可能需要代理。" />
+                                <WrapPanel Margin="0,12,0,0">
+                                    <Button x:Name="HeartTestButton" Click="TestHeartRate" Content="试一下" Margin="0,0,8,8" />
+                                    <Button Click="GetHeartToken" Content="去官网领 token" Margin="0,0,8,8" />
+                                </WrapPanel>
+                                <TextBlock x:Name="HeartResult" Style="{StaticResource Result}" AutomationProperties.LiveSetting="Polite" />
+                            </StackPanel>
+                        </StackPanel>
+                    </local:Fold>
+
+                    <local:Fold Grid.Column="1" Title="让角色跟着动">
+                        <StackPanel>
+                            <CheckBox x:Name="AvatarSwitch" Click="ShowAvatar">
+                                <TextBlock Text="把翻译器的状态告诉你的角色" />
+                            </CheckBox>
+                            <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" Margin="0,8,0,0"
+                                       Text="你说话、换语气的时候，角色可以亮灯、换表情。角色里要做好对应的参数，没做的角色不受影响。" />
+                            <StackPanel x:Name="ParameterPanel">
+                                <local:Fold x:Name="ParameterFold" Style="{StaticResource InnerFold}" Title="给做角色的人：参数表">
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" Margin="0,0,0,10" Text="点名字就能复制。" />
+                                        <StackPanel x:Name="ParameterList" />
+                                        <Button x:Name="CopyParametersButton" Click="CopyParameters" Content="复制整张表" HorizontalAlignment="Left" Margin="0,6,0,0" />
+                                        <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" Margin="0,8,0,0"
+                                                   Text="给上传过的角色加了参数却没反应时，在圆盘菜单的 Options → OSC 里点 Reset Config。" />
+                                    </StackPanel>
+                                </local:Fold>
+                            </StackPanel>
+                        </StackPanel>
+                    </local:Fold>
+                </local:Sections>
+            </Grid>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

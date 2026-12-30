@@ -1,0 +1,9 @@
+<Project>
+
+  <!-- What is given to players says nothing about the PC it was built on. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebugType>none</DebugType>
+    <PathMap>$(MSBuildThisFileDirectory)=/_/</PathMap>
+  </PropertyGroup>
+
+</Project>

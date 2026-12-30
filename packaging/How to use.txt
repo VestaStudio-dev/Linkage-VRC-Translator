@@ -1,0 +1,209 @@
+﻿Linkage VRC Translator
+
+A voice translator for VRChat. Speak into your microphone, and the translation
+shows up in the chatbox above your avatar's head. Free and open-source. Your
+voice never leaves your PC.
+
+Needs Windows 10 or 11 (64-bit).
+
+
+Getting started
+
+1. Double-click Linkage-VRC-Translator-Setup.exe and click "Install". It takes seconds.
+   It needs no administrator rights and installs only for your Windows account
+   (into %LOCALAPPDATA%\Programs\Linkage VRC Translator), with a Start menu entry and a
+   desktop icon (you can turn that one off). To update later, run the new setup file again;
+   your settings and keys stay. (Prefer not to install anything? Unzip the zip
+   file and double-click VrcTranslator.exe.)
+   If Windows says "Windows protected your PC", click "More info" and then
+   "Run anyway". The file is not digitally signed yet. With Smart App Control
+   turned on, Windows 11 does not offer this choice, and there is no way around
+   it yet.
+2. Click "Download model". 240 MB or more, only once.
+   If it does not get anywhere, turn off your VPN, proxy or game booster and try
+   again, or click "Use my browser instead": when your browser has the file, it
+   installs by itself. If nothing happens, drag the file into the window.
+3. On the next page, press "Use this" on the big card ("Free online") and you
+   are done. It uses Bilibili's free public translation service ("Bilibili
+   Index", model Index-Translate-35B-A3B, opened to the public on 2026-10-04;
+   https://index-translate.bilibili.com/ and
+   https://github.com/bilibili/Index-Translate): no key, no account, no extra
+   download and no money. Quality is good — clearly better than the small
+   models on the PC, a little below the best paid ones; slang from the list is
+   understood, tones work only a little, and an answer takes about 1.3 seconds.
+   What you say goes as text to Bilibili's server; Bilibili does not say
+   whether it keeps the texts, how many requests a day are allowed, or how long
+   it stays free. When it cannot be used, the program says so and offers a
+   "Pick another way" button.
+
+   Below the card, "Compare all ways" opens the table with all six ways (later:
+   Settings → "Translate" → "Pick another way"). Besides "Free online", they are:
+   - Best: your own paid API key that costs a little (DeepSeek, Doubao, OpenAI,
+     Claude and others) — best quality, full tones, no daily limit. Outside
+     mainland China, 5 dollars on OpenRouter pay for well over ten thousand
+     sentences with a cheap DeepSeek model, or you can use DeepSeek's own site.
+     In mainland China, use DeepSeek.
+   - Free key: register on a service's site and paste a free key (a line of
+     letters that works like a password); better translations than on this PC,
+     tones work, and you get a free allowance each day. Outside mainland China,
+     it starts with Groq (a few dozen sentences a day, 18 or older; Gemini and
+     others work too). In mainland China, use Zhipu (recommended there).
+   - Standard: Index-Translate-2B on this PC. 1.3 GB download, about 1.4 GB of
+     memory. Most everyday chat comes out right; on one test PC a sentence takes
+     about a second (slower PCs take longer).
+   - Light: LMT-60-0.6B on this PC. 485 MB download, about 1.2 GB of memory.
+     Faster; gets the gist, about one sentence in three is wrong.
+   - Ultra light: Firefox's own translation models on this PC. About 120–260 MB
+     depending on the languages (Chinese↔English 123 MB, English↔Japanese
+     120 MB, English↔Korean 138 MB, Chinese↔Japanese 242 MB, Japanese↔Korean
+     258 MB, Chinese↔Korean 260 MB), about 0.6 GB of memory and more when
+     several languages are in use. Only Chinese (also Cantonese and
+     Traditional), English, Japanese and Korean; the fastest, but nearly half of
+     the sentences come out wrong — only for getting the gist.
+   Whoever does not want to send texts to anybody picks one of the three models
+   on this PC (Standard, Light, Ultra light): all three are free, need no
+   account or key, work offline after the download, use only your processor and
+   never your graphics card, and have no tones (Cute, Flirty...). Whoever wants
+   the best quality and tones uses a key of their own ("Best" or "Free key").
+   - Already have a key from somewhere else? Doubao, OpenAI, Claude, Gemini,
+     Qwen and SiliconFlow work too: Settings, "Translate", "Service, key and
+     model". (OpenAI, Claude and Doubao (BytePlus) are not offered in mainland
+     China.)
+   Getting a key at OpenRouter (18 or older): sign in with your email or Google
+   account, press "Create", copy the key, and go back to the translator — it
+   recognises the key and tries a sentence by itself. About 50 sentences a day
+   are free there; add 5 dollars under "Credits" for the better paid model. (In mainland China, Zhipu and
+   DeepSeek need a parent's consent under 18.)
+   Not sure? Click "Not sure? Let your AI set it up" below the table, see below.
+4. In VRChat, press R on the keyboard to open the Action Menu (in a headset,
+   click the joystick; on Vive wands, hold the menu button) and choose Options,
+   OSC, Enabled. This lets the game receive the translations and changes nothing
+   else. You can do it while the speech model downloads. Later, "How to connect"
+   at the bottom of the main page shows the steps again.
+5. Click "Start translating" and just talk.
+
+
+What it costs
+
+- "Free online" and the three models on your PC cost nothing (with "Free
+  online", the bar below the start button simply counts today's translations;
+  Bilibili does not state a daily request limit or how long it stays free).
+- With your own API key, the bar below the start button shows about how much
+  you have used today. Click it to choose:
+  - Saver: the cheapest; may sometimes mix up who "they" are.
+  - Balanced: the usual one; accurate without wasting money.
+  - Best: answers fastest, for about twice the price.
+- The most to spend a day is set there too, usually $0.30. At the limit it stops
+  and goes on by itself the next day; you can also allow more for today, or
+  switch to a free service.
+- The amounts are estimates; what counts is the bill on the service's website.
+  While you are on free use, you aren't really paying.
+- "Listen to others" uses a lot more, because everyone in the room is translated.
+
+
+Good to know
+
+- To follow what others say, turn on "Listen to others" in the main window. You
+  don't have to click "Start translating" for that.
+- Who is speaking: with "Show names" on (it is by default) you see a name as soon
+  as it is known. VRChat only tells who is in the room, not who is speaking, so a
+  name comes by itself only when nobody else can have been it. Others get a
+  number first: click it and pick somebody from the room. Switch it off to see
+  numbers only. The more it hears, the better it tells people apart, and earlier
+  mistakes correct themselves. After switching "Listen to others" off and on or restarting the
+  game, the numbers start again and names have to be picked again.
+- Game overlay (a switch in the main window): shows what other people say,
+  translated, over VRChat on your monitor. Switching it on shows a sample for a
+  few seconds; press "Move" next to it to drag it anywhere and resize it with
+  the mouse or keys (arrows and +/-). Five styles and the letter size are in
+  Settings, "Hear & read". Clicks pass right through,
+  and it hides itself when another window is in front. Needs VRChat in Windowed
+  or Borderless Fullscreen mode (exclusive fullscreen hides it). In a headset
+  with SteamVR, "Subtitles in VR" is used instead.
+- The chatbox shows only the translation. To show what you said in your own
+  language as well, turn on "My words too" at the top left of the speech bubble.
+- Said something wrong? Within half a minute, click the × on the speech bubble
+  or press Esc to wipe it off your head, or click the pencil to correct it.
+- Always muted, chatting only through the chatbox? Start translating, then click
+  "Translate anyway" at the bottom of the window.
+
+
+Let an AI set it up
+
+- A chat AI you already use (ChatGPT, Gemini, Claude...): click "Let an AI set
+  it up", then "Copy what to ask". Paste that into the chat and answer its
+  questions. Then paste the short setup block it gives you back into the
+  translator. You see what will change before anything does.
+- If you use an AI that can work on your PC (Claude Code, Codex, Cursor...),
+  give it the file "给 AI 看的说明 (for AI agents).md". If not, skip this.
+- Never give your key to an AI. Paste it into the translator only.
+
+
+Playing on a Quest or PICO without a PC?
+
+On the "Basics" page of the settings, under "Where VRChat runs", choose
+"Standalone (Quest, PICO)" and enter the IP address of the headset. You find it
+in the headset's Wi-Fi settings, in the details of the network. Both must be on
+the same network. The translator can't tell when you mute yourself in the
+headset, so press "Stop" when you don't want to be translated.
+
+The window follows the language of Windows. You can change it at the very top
+of the "Basics" page of the settings.
+
+
+Where files are kept and how to uninstall
+
+The installed program is in %LOCALAPPDATA%\Programs\Linkage VRC Translator,
+or in Programs\VrcTranslator if you have had it since an early version.
+Settings, keys and models are in %LOCALAPPDATA%\VrcTranslator (press Win + R,
+type that path and press Enter).
+To uninstall, open Windows' "Installed apps" and uninstall it there; it asks
+whether your settings, keys and models should go too. If you used the zip file
+without installing, delete the unzipped folder, %LOCALAPPDATA%\VrcTranslator,
+and the few dozen MB in %TEMP%\.net\VrcTranslator.
+
+
+Privacy
+
+Recordings never leave your PC. If you do not want to send texts to anybody,
+pick Standard, Light or Ultra light — what you say does not leave your PC at
+all: Ultra light runs inside the program itself, and the engine for Standard
+and Light runs without a window, listens only on this PC with a password that
+changes at every start, and ends with the program.
+With "Free online", what you say is sent as text to Bilibili's server
+(https://index-translate.bilibili.com/v1) without an account or key; Bilibili
+does not say whether it keeps the texts. With another cloud service, what you
+say is sent as text to the service you picked. With "Listen to others" on, so
+is what others say. "Translate signs" never saves or sends the picture, only
+the text it found when you use an online service.
+With "Show names" on, the program reads the log that VRChat keeps on your PC,
+only to find who is in the room. Names are never sent to the translation
+service, but they do appear in stream subtitles and in the chat history if you
+have turned those on.
+The translator has no server of its own and collects nothing.
+
+
+How your API key is kept safe
+
+"Free online" and the models on this PC need no key. If you use a key of your
+own, whoever has it can spend your credit, so treat it like a password.
+
+- It is kept only on this PC, encrypted by Windows and tied to your Windows
+  account. Somebody who gets hold of the settings file, or copies it to another
+  PC, cannot read it.
+- It is sent only to the translation service you picked, over an encrypted
+  connection. It never passes through us. (Only an address of your own on this
+  PC or your home network may be unencrypted.)
+- The window shows only dots. Your key is not in stream subtitles, the chat
+  history or the question you copy for an AI.
+- Once a new key works and is stored, it is removed from the clipboard. If you
+  use the clipboard history (Win + V), delete it there yourself.
+- To remove it: Settings, "Translate", "Service, key and model", "Delete this
+  key". Then delete it on the website of the service as well.
+- What this cannot stop: malware that is already on your PC, or somebody who can
+  use your Windows account.
+- Our advice: get a separate key for the translator and set a spending limit on
+  the website. Never give the key to anybody or show it on a stream. If it may
+  have leaked, delete it on the website at once and get a new one.
+- The service charges you directly. The translator never handles your money and
+  cannot see your bill.
