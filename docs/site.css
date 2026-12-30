@@ -82,6 +82,7 @@ footer :focus-visible, .night :focus-visible { outline-color: var(--white) }
 @media (max-width: 860px) {
   .hero { grid-template-columns: 1fr; gap: 44px; padding-block: 20px 60px }
   .band { padding-block: 54px }
+  .button.big { padding-inline: 20px }
   .support { flex-direction: column; align-items: flex-start; gap: 20px }
   .support > img { width: 170px; height: 170px }
   #cat { width: 190px; height: 190px }
