@@ -243,6 +243,26 @@
                         </StackPanel>
                     </Button>
                 </Grid>
+                <!-- A newer version, for as long as nobody has closed the card. -->
+                <Border x:Name="UpdateCard" Visibility="Collapsed" Background="{StaticResource Paper}" BorderBrush="{StaticResource Ink}" BorderThickness="2"
+                        CornerRadius="16" Padding="14,8,8,8" Margin="0,0,0,10">
+                    <DockPanel>
+                        <Button x:Name="UpdateClose" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Click="SkipUpdate" Padding="8" Margin="4,0,0,0"
+                                VerticalAlignment="Center" ToolTip="关掉" AutomationProperties.Name="关掉">
+                            <Path Data="M0,0 L10,10 M10,0 L0,10" Stroke="{StaticResource Ink}" StrokeThickness="2.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                        </Button>
+                        <Button x:Name="UpdateButton" DockPanel.Dock="Right" Click="UseUpdate" Background="#FFD63F" FontSize="14" Padding="14,6" Margin="10,0,0,0"
+                                VerticalAlignment="Center" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock x:Name="UpdateTitle" FontSize="14" FontWeight="Bold" AutomationProperties.LiveSetting="Polite" />
+                            <TextBlock x:Name="UpdateText" FontSize="13" MaxHeight="72" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                            <ProgressBar x:Name="UpdateBar" Style="{StaticResource SlimBar}" Margin="0,5,4,2" Visibility="Collapsed" AutomationProperties.Name="下载进度" />
+                            <Button x:Name="UpdatePageButton" Style="{StaticResource Quiet}" Click="OpenUpdatePage" Padding="0,2" Margin="0,1,0,0" HorizontalAlignment="Left">
+                                <TextBlock x:Name="UpdatePageText" FontSize="13" TextDecorations="Underline" />
+                            </Button>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
                 <Border x:Name="Notice" Visibility="Collapsed" Background="{StaticResource Glow}" BorderBrush="{StaticResource Ink}" BorderThickness="2"
                         CornerRadius="16" Padding="14,10,8,10" Margin="0,0,0,10">
                     <DockPanel>

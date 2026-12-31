@@ -78,6 +78,7 @@ public partial class MainWindow : Window, ISessionObserver
         Settings.StreamChanged += ApplyStreamPage;
         ConnectHelpers();
         ConnectUsage();
+        ConnectUpdates();
         TalkPanel.SizeChanged += (_, _) => ShowTalkHint();
         SetupPage.IsVisibleChanged += (_, _) => ShowFirstLanguage();
         ServicePage.IsVisibleChanged += (_, _) => ShowFirstLanguage();
@@ -117,6 +118,7 @@ public partial class MainWindow : Window, ISessionObserver
         {
             CloseGameOverlay();
             _download?.Cancel();
+            _updateFetch?.Cancel();
             // Many people close the program right after entering their key, without going back first.
             if (Settings.Visibility == Visibility.Visible ||
                 (ServicePage.Visibility == Visibility.Visible || SetupPage.Visibility == Visibility.Visible && _setupModel != null) && _beforeService == Settings)
@@ -689,6 +691,7 @@ public partial class MainWindow : Window, ISessionObserver
         var tones = Tone.Supported(_config) ? (UIElement)ToneList : ToneUpgradeButton;
         var spare = new Queue<Action>(
         [
+            () => UpdateCard.Visibility = Visibility.Collapsed,
             () => { if (!_editing) TypeInput.Visibility = Visibility.Collapsed; },
             () => ShowTiles(small: true),
             () => tones.Visibility = Visibility.Collapsed,
@@ -733,6 +736,9 @@ public partial class MainWindow : Window, ISessionObserver
         Tiles.Visibility = !_config.Chatbox.OnHeadset && height >= 440 ? Visibility.Visible : Visibility.Collapsed;
         ShowTiles(small: height < (wide ? 520 : 600));
         ArrangeUsage(width);
+        // Trouble comes first.
+        UpdateCard.Visibility = _showsUpdate && Notice.Visibility != Visibility.Visible && LimitCard.Visibility != Visibility.Visible && height >= 440
+            ? Visibility.Visible : Visibility.Collapsed;
         Header.Visibility = height >= 360 ? Visibility.Visible : Visibility.Collapsed;
 
         // The cat gets what the bubble can spare, and what the others say then leaves more room for both.

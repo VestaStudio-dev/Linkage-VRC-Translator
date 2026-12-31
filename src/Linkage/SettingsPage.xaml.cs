@@ -198,7 +198,10 @@ public partial class SettingsPage : UserControl
 
         TopSwitch.IsChecked = _config.Extras.OnTop;
         HistorySwitch.IsChecked = _config.Extras.KeepHistory;
-        VersionText.Text = T($"版本 {typeof(SettingsPage).Assembly.GetName().Version?.ToString(3)}");
+        VersionText.Text = T($"版本 {OwnVersion}");
+        NewestButton.Content = T("看看有没有新版");
+        _newest = null;
+        UpdateSwitch.IsChecked = _config.Interface.LookForUpdates;
         StreamSwitch.IsChecked = _config.Extras.StreamPage;
         ShowStream(this, null);
         HotkeyInput.Text = _config.Extras.Hotkey;
@@ -311,6 +314,7 @@ public partial class SettingsPage : UserControl
     public void Store()
     {
         _config.Microphone = (MicrophoneBox.SelectedItem as Choice)?.Value ?? "";
+        _config.Interface.LookForUpdates = UpdateSwitch.IsChecked == true;
         _config.PauseWhenMuted = MuteSwitch.IsChecked == true;
         _config.ShowNames = NamesSwitch.IsChecked == true;
         StorePlace();
@@ -395,7 +399,40 @@ public partial class SettingsPage : UserControl
 
     private void ReportProblem(object sender, RoutedEventArgs e) => OpenPage(Product.ProblemPage);
 
-    private void OpenNewest(object sender, RoutedEventArgs e) => OpenPage(Product.NewestPage);
+    // ---- A newer version ----
+
+    /// <summary>Asks for a newer version. The main page then shows it as well.</summary>
+    public Func<Task<Update?>>? LookForUpdate { get; set; }
+
+    /// <summary>Raised after the page has closed, when the player wants the newer version.</summary>
+    public event Action? UpdateChosen;
+
+    private Update? _newest;
+
+    private static string OwnVersion => typeof(SettingsPage).Assembly.GetName().Version!.ToString(3);
+
+    private async void LookForNewest(object sender, RoutedEventArgs e)
+    {
+        if (_newest != null)
+        {
+            Close(sender, e);
+            UpdateChosen?.Invoke();
+            return;
+        }
+        if (LookForUpdate == null) return;
+        NewestButton.IsEnabled = false;
+        try
+        {
+            _newest = await LookForUpdate();
+            VersionText.Text = _newest != null ? T($"有新版本 {_newest.Name}") : T($"版本 {OwnVersion}，已经是最新的");
+            if (_newest != null) NewestButton.Content = Updates.CanInstall(AppContext.BaseDirectory) ? T("更新") : T("去下载");
+        }
+        catch (UserFacingException error)
+        {
+            VersionText.Text = error.Message;
+        }
+        NewestButton.IsEnabled = true;
+    }
 
     /// <summary>Leaves more room for the settings in a low window, and for long names in a narrow one.</summary>
     private void Arrange()

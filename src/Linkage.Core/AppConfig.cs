@@ -455,6 +455,12 @@ public sealed class InterfaceConfig
 {
     /// <summary>One of <see cref="Texts.Choices"/>; empty follows Windows.</summary>
     public string Language { get; set; } = "";
+
+    /// <summary>Asks GitHub for a newer version, see <see cref="Updates"/>. Nothing is downloaded before the player says so.</summary>
+    public bool LookForUpdates { get; set; } = true;
+
+    /// <summary>The version whose card on the main page was closed; the next one is shown again.</summary>
+    public string SkippedVersion { get; set; } = "";
 }
 
 public sealed class ExtrasConfig

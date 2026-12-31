@@ -10,7 +10,7 @@ public static class Product
 
     public const string ProblemPage = Home + "/issues/new/choose";
 
-    /// <summary>What is new and the files for it. The program itself never asks there, so nobody hears who uses it.</summary>
+    /// <summary>What is new and the files for it.</summary>
     public const string NewestPage = Home + "/releases/latest";
 
     /// <summary>

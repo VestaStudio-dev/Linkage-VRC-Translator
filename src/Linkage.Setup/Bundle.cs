@@ -22,6 +22,19 @@ public sealed class BundleFooter(long offset, long length, byte[] sha256, int ve
 /// </summary>
 public static class Bundle
 {
+    /// <summary>What installed copies read to find out about this version. It belongs to every release on GitHub.</summary>
+    public const string NewestName = "latest.json";
+
+    /// <summary>Writes <see cref="NewestName"/> beside a finished setup file.</summary>
+    public static void Announce(string setup, string version)
+    {
+        using var file = File.OpenRead(setup);
+        using var sha256 = SHA256.Create();
+        var hash = string.Concat(sha256.ComputeHash(file).Select(part => part.ToString("x2")));
+        File.WriteAllText(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(setup))!, NewestName),
+            $"{{ \"version\": \"{version}\", \"size\": {file.Length}, \"sha256\": \"{hash}\" }}\n");
+    }
+
     public const int FormatVersion = 1;
     public const long LargestStub = 4_000_000;
     public const int FooterSize = 8 + 8 + 32 + 4 + 8;

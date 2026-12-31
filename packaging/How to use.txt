@@ -12,11 +12,11 @@ Getting started
 1. Double-click Linkage-VRC-Translator-Setup.exe and click "Install". It takes seconds.
    It needs no administrator rights and installs only for your Windows account
    (into %LOCALAPPDATA%\Programs\Linkage VRC Translator), with a Start menu entry and a
-   desktop icon (you can turn that one off). To update later, run the new setup file;
-   your settings, keys and models stay. "Look for a new version" on the "Basics"
-   page of the settings opens the download page; the program never looks by
-   itself. (Prefer not to install anything? Unzip the zip file and double-click
-   VrcTranslator.exe.)
+   desktop icon (you can turn that one off). When there is a new version, the main
+   page tells you: click "Update", and it downloads, installs and opens again by
+   itself. Your settings, keys and models stay. (Prefer not to install anything?
+   Unzip the zip file and double-click VrcTranslator.exe. The button then opens the
+   download page.)
    If your browser holds the file back: in Edge, choose "Keep", then "Show more"
    and "Keep anyway".
    If Windows says "Windows protected your PC", click "More info" and then
@@ -202,6 +202,10 @@ With "Show names" on, the program reads the log that VRChat keeps on your PC,
 only to find who is in the room. Names from this log are never sent to the
 translation service, but they do appear in stream subtitles and in the chat
 history if you have turned those on.
+While it is open, the translator asks GitHub whether there is a new version. This
+sends nothing about you; GitHub sees your internet address, as with any website, and
+we only see how often everybody together has asked. You can turn it off under
+"Updates" in the settings.
 The translator has no server of its own and collects nothing.
 
 

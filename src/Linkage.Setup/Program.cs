@@ -71,6 +71,7 @@ public static class Program
         try
         {
             Bundle.Pack(args.PackStub!, args.PackZip!, args.PackOutput!);
+            Bundle.Announce(args.PackOutput!, InstallPaths.CurrentVersion);
             return ExitCodes.Success;
         }
         catch (Exception e)

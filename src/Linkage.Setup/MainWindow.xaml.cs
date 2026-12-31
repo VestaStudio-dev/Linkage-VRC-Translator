@@ -95,6 +95,14 @@ public partial class MainWindow : Window
             return;
         }
 
+        if (_args.FromProgram && _isInstall)
+        {
+            // The icons that are there stay as they are.
+            _desktopChoice = false;
+            ShowWorking(SetupTexts.T("正在关闭翻译器…"), fraction: null, canCancel: false);
+            Loaded += async (_, _) => await StartOrAskCloseAsync(closeApproved: true);
+            return;
+        }
         ShowReady();
         if (_canOfferDataDelete) _ = LoadDataSizeAsync();
     }
@@ -220,6 +228,7 @@ public partial class MainWindow : Window
             SecondaryButton.Visibility = Visibility.Collapsed;
         }
         PrimaryButton.Focus();
+        if (_args.FromProgram && _isInstall) LaunchTranslator();
     }
 
     private void ShowError(string message, int exitCode, bool canRetry)
@@ -262,7 +271,7 @@ public partial class MainWindow : Window
                 break;
 
             case Stage.Error:
-                if (_canRetry) await StartOrAskCloseAsync(closeApproved: false);
+                if (_canRetry) await StartOrAskCloseAsync(closeApproved: _args.FromProgram);
                 else Close();
                 break;
         }

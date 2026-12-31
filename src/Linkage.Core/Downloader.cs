@@ -31,6 +31,9 @@ public sealed class Downloader(HttpMessageHandler? handler = null, HttpMessageHa
     /// <summary>A site slower than this many bytes per second is left for the next one, if there is one.</summary>
     public double SlowLimit { get; init; } = 150_000;
 
+    /// <summary>What to do when no site has worked.</summary>
+    public string Advice { get; init; } = T("下载没有成功。开着加速器或代理的话，先关掉再试一次。");
+
     /// <param name="onProgress">Called with the number of bytes that are there so far.</param>
     /// <param name="size">How long the file has to be, if that is known.</param>
     public async Task FetchAsync(
@@ -82,7 +85,7 @@ public sealed class Downloader(HttpMessageHandler? handler = null, HttpMessageHa
         }
         // What the last round found out says the most.
         var perSite = problems.GroupBy(problem => problem.Split(':')[0]).Select(site => site.Last());
-        throw new UserFacingException(T("下载没有成功。开着加速器或代理的话，先关掉再试一次。") + "\n" + string.Join('\n', perSite));
+        throw new UserFacingException(Advice + "\n" + string.Join('\n', perSite));
     }
 
     private static SocketsHttpHandler NewHandler(bool direct)
@@ -113,7 +116,7 @@ public sealed class Downloader(HttpMessageHandler? handler = null, HttpMessageHa
     {
         (HttpRequestException or HttpIOException, _) => null,
         (IOException, 0x70 or 0x27) => T("磁盘满了，腾出一点空间再继续下载。"),
-        (IOException, 0x20 or 0x21) or (UnauthorizedAccessException, _) => T("模型文件写不进去，可能正被别的程序占用。重启翻译器再试一次。"),
+        (IOException, 0x20 or 0x21) or (UnauthorizedAccessException, _) => T("文件写不进去，可能正被别的程序占用。重启翻译器再试一次。"),
         _ => null,
     };
 
@@ -162,7 +165,7 @@ public sealed class Downloader(HttpMessageHandler? handler = null, HttpMessageHa
         }
     }
 
-    private static async Task<string> HashAsync(string path, CancellationToken cancel)
+    internal static async Task<string> HashAsync(string path, CancellationToken cancel)
     {
         await using var file = File.OpenRead(path);
         return Convert.ToHexString(await SHA256.HashDataAsync(file, cancel)).ToLowerInvariant();

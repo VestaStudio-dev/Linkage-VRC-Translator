@@ -97,12 +97,22 @@
                                     <Button x:Name="SupportButton" Click="OpenSupport" Content="支持我们" Margin="0,0,8,8" />
                                     <Button Click="ReportProblem" Content="反馈问题" Margin="0,0,8,8" />
                                 </WrapPanel>
-                                <WrapPanel>
-                                    <TextBlock x:Name="VersionText" Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" VerticalAlignment="Center" Margin="0,0,10,0" />
-                                    <Button Click="OpenNewest" Content="看看有没有新版" FontSize="13" Padding="12,4" />
-                                </WrapPanel>
                             </StackPanel>
                         </DockPanel>
+                    </local:Fold>
+
+                    <local:Fold Title="更新">
+                        <StackPanel>
+                            <WrapPanel>
+                                <TextBlock x:Name="VersionText" FontSize="14" VerticalAlignment="Center" Margin="0,0,12,8" AutomationProperties.LiveSetting="Polite" />
+                                <Button x:Name="NewestButton" Click="LookForNewest" Content="看看有没有新版" Margin="0,0,0,8" />
+                            </WrapPanel>
+                            <CheckBox x:Name="UpdateSwitch" Margin="0,4,0,0">
+                                <TextBlock Text="有新版时在首页告诉我" />
+                            </CheckBox>
+                            <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" Margin="0,8,0,0"
+                                       Text="打开翻译器时会问一下 GitHub，不发送你的任何内容。你点了更新才会下载。" />
+                        </StackPanel>
                     </local:Fold>
                 </local:Sections>
 

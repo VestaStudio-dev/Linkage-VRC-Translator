@@ -1,5 +1,13 @@
 # What is new
 
+## 0.1.3 (2026-12-31)
+
+**Updates with one click**
+- When there is a new version, the main page tells you. Click **Update**: it downloads, installs and opens again by itself, and your settings stay.
+- While you are translating, it waits until you say so.
+- For this, the program now asks GitHub for a new version while it is open. It sends nothing about you, downloads nothing before you click, and can be turned off in the settings.
+- With the zip file, the button opens the download page.
+
 ## 0.1.2 (2026-12-31)
 
 We looked through the whole program once more, for everything we had missed.

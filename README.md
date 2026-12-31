@@ -80,6 +80,7 @@ Moods work fully with your own key, a little with Free online, and not with the 
 - **Translate signs sends all the text in view** to that translation. This can include names above heads and other people's chat bubbles. The picture stays on your PC.
 - **Nothing is saved** unless you turn on the chat history. It then stays on your PC.
 - **Your API key is encrypted by Windows** and goes only to the service you chose.
+- **It asks GitHub for a new version** while it is open. This sends nothing about you, and you can turn it off in the settings.
 - **We have no server** and collect nothing.
 
 ## Good to know
@@ -89,7 +90,7 @@ Moods work fully with your own key, a little with Free online, and not with the 
 - It does not change VRChat. It uses OSC, an interface that VRChat itself offers.
 - **Connected, but nothing shows up?** In VRChat's chatbox settings, turn on **Show Own Chatbox**. Friends who want to read you need **Local Chatbox Visibility** on **Everyone**. Close other chatbox programs such as MagicChatbox.
 - Listen to others needs Windows 10 version 2004 or later. Wear headphones, or your microphone picks up their voices too.
-- **To update,** run the new setup file. Your settings and models stay. **Look for a new version** on the first page of the settings opens the download page; the program never looks by itself.
+- **To update,** click **Update** when the main page tells you about a new version. It downloads, installs and opens again by itself, and your settings and models stay. With the zip file, or before 0.1.3, download the new version here.
 - Not tried for real yet: subtitles inside a headset, a heart rate from a real watch, moving a real avatar along, and real keys of OpenAI, Claude and Doubao. Tell us how it goes!
 
 <a name="support"></a>

@@ -34,7 +34,7 @@ dotnet test tests/Linkage.Tests
 
 The window and the command line version share `config.json` and `models` in the project folder. Players have theirs in `%LOCALAPPDATA%\VrcTranslator`. The program file is still called `VrcTranslator.exe`, so that updates replace earlier versions.
 
-This makes the setup file and the zip file in `dist`. It also needs the .NET Framework 4.7.1 Developer Pack:
+This makes the setup file, the zip file and `latest.json` in `dist`. All three belong to every release: installed copies read `latest.json` to find out about it. It also needs the .NET Framework 4.7.1 Developer Pack:
 
 ```powershell
 dotnet publish src/Linkage -p:PublishProfile=Player

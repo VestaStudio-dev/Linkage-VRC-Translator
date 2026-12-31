@@ -9,6 +9,10 @@ public sealed class SetupArgs
     public bool NoShortcuts { get; private set; }
     public bool NoRegistry { get; private set; }
     public bool ForceUninstall { get; private set; }
+
+    /// <summary>Started by the program after the player has agreed there: asks nothing, and opens the new version at the end.</summary>
+    public bool FromProgram { get; private set; }
+
     public string? CustomDirectory { get; private set; }
 
     public string? PackStub { get; private set; }
@@ -20,8 +24,8 @@ public sealed class SetupArgs
     /// <summary>With /D= the user's data folder in %LOCALAPPDATA%\VrcTranslator is never touched.</summary>
     public bool AllowsTouchingDataFolder => CustomDirectory == null;
 
-    /// <summary>For the same reason, null with /D=.</summary>
-    public string? UnpackedDir => CustomDirectory == null ? InstallPaths.UnpackedDir : null;
+    /// <summary>For the same reason, null with /D= and a folder that the setup would not choose itself.</summary>
+    public string? UnpackedDir => CustomDirectory == null || InstallPaths.IsDefaultInstallDir(CustomDirectory) ? InstallPaths.UnpackedDir : null;
 
     public static SetupArgs Parse(string[] args)
     {
@@ -58,6 +62,11 @@ public sealed class SetupArgs
             if (arg.Equals("/UNINSTALL", StringComparison.OrdinalIgnoreCase))
             {
                 parsed.ForceUninstall = true;
+                continue;
+            }
+            if (arg.Equals("/UPDATE", StringComparison.OrdinalIgnoreCase))
+            {
+                parsed.FromProgram = true;
                 continue;
             }
             if (arg.StartsWith("/D=", StringComparison.OrdinalIgnoreCase))
