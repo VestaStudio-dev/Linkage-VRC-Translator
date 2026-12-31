@@ -50,15 +50,18 @@
                     </local:Fold>
 
                     <local:Fold Grid.Column="1" Title="开始和停止的快捷键">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <TextBox x:Name="HotkeyInput" IsReadOnly="True" InputMethod.IsInputMethodEnabled="False" PreviewKeyDown="PickHotkey" AutomationProperties.Name="开始和停止的快捷键"
-                                     Tag="点这里，再按组合键" />
-                            <Button Grid.Column="1" Click="ClearHotkey" Content="清除" Margin="8,0,0,0" />
-                        </Grid>
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="HotkeyInput" IsReadOnly="True" InputMethod.IsInputMethodEnabled="False" PreviewKeyDown="PickHotkey" AutomationProperties.Name="开始和停止的快捷键"
+                                         Tag="点这里，再按组合键" />
+                                <Button Grid.Column="1" Click="ClearHotkey" Content="清除" Margin="8,0,0,0" />
+                            </Grid>
+                            <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" Margin="0,8,0,0" Text="点“完成”以后才能用。" />
+                        </StackPanel>
                     </local:Fold>
 
                     <local:Fold Grid.Column="1" Title="窗口和聊天记录">
@@ -94,7 +97,10 @@
                                     <Button x:Name="SupportButton" Click="OpenSupport" Content="支持我们" Margin="0,0,8,8" />
                                     <Button Click="ReportProblem" Content="反馈问题" Margin="0,0,8,8" />
                                 </WrapPanel>
-                                <TextBlock x:Name="VersionText" Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" />
+                                <WrapPanel>
+                                    <TextBlock x:Name="VersionText" Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                    <Button Click="OpenNewest" Content="看看有没有新版" FontSize="13" Padding="12,4" />
+                                </WrapPanel>
                             </StackPanel>
                         </DockPanel>
                     </local:Fold>
@@ -175,7 +181,7 @@
                         <StackPanel>
                             <TextBox x:Name="GlossaryInput" AcceptsReturn="True" MinHeight="120" MaxHeight="200" VerticalContentAlignment="Top"
                                      VerticalScrollBarVisibility="Auto" AutomationProperties.Name="我的词典" />
-                            <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" Margin="0,8,0,0" Text="每行一个。朋友的名字直接写就行，圈子里的梗写成“词 = 意思”。听错成同音字时也会往这里靠。" />
+                            <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" Margin="0,8,0,0" Text="每行一个。朋友的名字直接写就行，圈子里的梗写成“词 = 意思”。听错成同音字时也会往这里靠。用 key 翻译时，这些词会跟着每句话一起发给翻译服务。" />
                         </StackPanel>
                     </local:Fold>
 
@@ -183,7 +189,7 @@
                         <StackPanel>
                             <TextBox x:Name="BlockedInput" AcceptsReturn="True" MinHeight="64" MaxHeight="140" VerticalContentAlignment="Top"
                                      VerticalScrollBarVisibility="Auto" AutomationProperties.Name="屏蔽词" />
-                            <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" Margin="0,8,0,0" Text="每行一个。译文里出现这些词时，这句话不会发到游戏里。" />
+                            <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" Margin="0,8,0,0" Text="每行一个。一句话里有这些词，就不发到游戏里，直播字幕和记录里也没有。" />
                         </StackPanel>
                     </local:Fold>
                 </local:Sections>
@@ -226,7 +232,7 @@
                             </CheckBox>
                             <TextBlock x:Name="MusicNow" Style="{StaticResource Result}" Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite" />
                             <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" Margin="0,8,0,0"
-                                       Text="点“开始翻译”以后，没人说话时才会显示在头顶。" />
+                                       Text="点“开始翻译”以后，没人说话时才会显示在头顶。浏览器里正在放的视频，标题也会显示。" />
                         </StackPanel>
                     </local:Fold>
 
@@ -244,6 +250,13 @@
                 <local:Sections x:Name="OthersTab" Tag="听和看">
                     <local:Fold x:Name="OthersBlock" Title="听别人说话">
                         <StackPanel>
+                            <Border x:Name="OthersOffNotice" Background="{StaticResource Glow}" BorderBrush="{StaticResource Ink}" BorderThickness="2"
+                                    CornerRadius="14" Padding="12,8" Margin="0,0,0,10" Visibility="Collapsed">
+                                <WrapPanel VerticalAlignment="Center">
+                                    <TextBlock FontSize="13" VerticalAlignment="Center" Margin="0,2,8,2" Text="“听别人说话”现在没开。" />
+                                    <Button Click="EnableOthersFromOverlay" Content="现在打开" FontSize="13" Padding="12,4" />
+                                </WrapPanel>
+                            </Border>
                             <TextBlock x:Name="SpeakerHint" FontSize="14" LineHeight="22" />
                             <Button x:Name="SpeakerButton" Click="DownloadForOthers" HorizontalAlignment="Left" Margin="0,10,0,0" />
                             <CheckBox x:Name="NamesSwitch" Margin="0,12,0,0">
@@ -290,7 +303,7 @@
                                     </StackPanel>
                                 </local:Fold>
                                 <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" Margin="0,8,0,0"
-                                           Text="鼠标点得穿，不挡操作。看不到的话，在 VRChat 里把画面设成窗口或无边框全屏。" />
+                                           Text="鼠标会直接点到游戏里，不挡操作。看不到的话，在 VRChat 里把画面设成窗口或无边框全屏。" />
                             </StackPanel>
                         </StackPanel>
                     </local:Fold>
@@ -308,9 +321,10 @@
                                          Tag="点这里，再按组合键" />
                                 <Button x:Name="ClearSignsButton" Grid.Column="1" Click="ClearHotkey" Content="清除" Margin="8,0,0,0" />
                             </Grid>
+                            <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" Margin="0,8,0,0" Text="点“完成”以后才能用。" />
                             <TextBlock x:Name="SignLanguagesText" Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" Margin="0,8,0,0" />
                             <Button x:Name="SignLanguagesButton" Click="OpenLanguageSettings" Content="打开 Windows 语言设置" HorizontalAlignment="Left" Margin="0,8,0,0" />
-                            <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" Margin="0,8,0,0" Text="画面只在这台电脑上看一眼，不保存也不外传。只有认出来的字会发给翻译服务。" />
+                            <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" Margin="0,8,0,0" Text="画面只在这台电脑上看一眼，不保存也不外传。只有认出来的字会发给翻译服务，里面可能有别人头顶的名字。" />
                         </StackPanel>
                     </local:Fold>
 

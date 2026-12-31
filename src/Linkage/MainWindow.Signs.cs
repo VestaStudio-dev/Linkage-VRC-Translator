@@ -96,7 +96,10 @@ public partial class MainWindow
     {
         if (_fetchingSigns != null) return;
         using var fetching = _fetchingSigns = new CancellationTokenSource();
-        Signs.Closed = fetching.Cancel;
+        Signs.Closed = () =>
+        {
+            if (_fetchingSigns == fetching) fetching.Cancel();
+        };
         Signs.ShowDownload(0);
         string? problem = null;
         try

@@ -467,17 +467,14 @@ public partial class SettingsPage
         DeleteModelButton.IsEnabled = false;
         try
         {
-            if (wasInUse)
+            if (wasInUse && ActiveModelDeleting != null) await ActiveModelDeleting();
+            await Task.Run(() =>
             {
-                if (ActiveModelDeleting != null) await ActiveModelDeleting();
-                LocalEngine.End();
-            }
-            else if (active == null)
-            {
-                // The engine may still be lingering from an earlier local model.
-                LocalEngine.End();
-            }
-            await Task.Run(() => new ModelFiles(_config.Speech.ModelDir).Delete(model));
+                // It stays loaded for a while after it was last used.
+                if (model == LocalModel.Tiny) FirefoxEngine.End();
+                else LocalEngine.End(model);
+                new ModelFiles(_config.Speech.ModelDir).Delete(model);
+            });
             if (wasInUse)
             {
                 ModelBox.Text = Translation.Model = Translation.SavedFor(Service.BuiltIn.BaseUrl).Model = "";

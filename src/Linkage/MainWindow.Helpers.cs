@@ -9,6 +9,9 @@ public partial class MainWindow
     private UIElement? _beforeAi;
     private string _serviceBeforeAi = "";
     private bool _undecidedBeforeAi;
+    private string _modelBeforeAi = "";
+    /// <summary>What goes on translating when the player does not get the key for what the AI has suggested.</summary>
+    private (string BaseUrl, string Model)? _worksWithoutKey;
 
     private void ConnectHelpers()
     {
@@ -47,6 +50,7 @@ public partial class MainWindow
     {
         _beforeGuide = from;
         _beforeService = null;
+        _worksWithoutKey = null;
         ServicePage.Visibility = Settings.Visibility = MainPage.Visibility = Visibility.Collapsed;
         Guide.Open(_config, service);
         Guide.Visibility = Visibility.Visible;
@@ -80,6 +84,12 @@ public partial class MainWindow
             FinishGuide(Service.Find(_config.Translation.BaseUrl)!);
             return;
         }
+        if (_worksWithoutKey is { } old)
+        {
+            _worksWithoutKey = null;
+            _config.Translation.SwitchTo(old.BaseUrl, old.Model);
+            Save();
+        }
         var back = _beforeGuide;
         var reverted = _revertOnServiceBack;
         _beforeGuide = null;
@@ -108,7 +118,7 @@ public partial class MainWindow
 
     private void OpenAi(UIElement from, string? problem = null, Service? trying = null)
     {
-        (_beforeAi, _serviceBeforeAi, _undecidedBeforeAi) = (from, _config.Translation.BaseUrl, Undecided);
+        (_beforeAi, _serviceBeforeAi, _undecidedBeforeAi, _modelBeforeAi) = (from, _config.Translation.BaseUrl, Undecided, _config.Translation.Model);
         from.Visibility = Visibility.Collapsed;
         Ai.Open(_config, problem, Undecided, trying);
         Ai.Visibility = Visibility.Visible;
@@ -155,7 +165,11 @@ public partial class MainWindow
             if ((needsBuiltIn || unsupportedTiny) && _undecidedBeforeAi)
                 _config.Translation.Model = _config.Translation.SavedFor(service!.BaseUrl).Model = "";
             Save();
-            if (setup.NeedsKey != null) OpenGuide(setup.NeedsKey);
+            if (setup.NeedsKey != null)
+            {
+                OpenGuide(setup.NeedsKey);
+                if (!_undecidedBeforeAi) _worksWithoutKey = (_serviceBeforeAi, _modelBeforeAi);
+            }
             else if (unsupportedTiny) ShowServicePage(prompt: ServicePrompt.UnsupportedLanguage);
             else if (needsBuiltIn) ShowTranslationSetup(local!);
             else SetUp(service!);

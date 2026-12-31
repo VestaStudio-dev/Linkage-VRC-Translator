@@ -9,10 +9,10 @@ public static partial class Redaction
     {
         foreach (var secret in Secrets(config)) text = text.Replace(secret, "[redacted]", StringComparison.Ordinal);
         if (Service.Find(config.Translation.BaseUrl) == null && config.Translation.BaseUrl.Length >= 4)
-            text = text.Replace(config.Translation.BaseUrl, "[address]", StringComparison.OrdinalIgnoreCase);
+            text = HideAddress(text, config.Translation.BaseUrl);
         if (config.Chatbox.Host.Length >= 4) text = text.Replace(config.Chatbox.Host, "[ip]", StringComparison.OrdinalIgnoreCase);
         if (config.Chatbox.LastHeadset.Length >= 4) text = text.Replace(config.Chatbox.LastHeadset, "[ip]", StringComparison.OrdinalIgnoreCase);
-        if (config.HeartRate.Address.Length >= 4) text = text.Replace(config.HeartRate.Address, "[address]", StringComparison.OrdinalIgnoreCase);
+        if (config.HeartRate.Address.Length >= 4) text = HideAddress(text, config.HeartRate.Address);
         if (config.Speech.ModelDir.IndexOfAny(['\\', '/', ':']) >= 0)
             text = text.Replace(config.Speech.ModelDir, "[path]", StringComparison.OrdinalIgnoreCase);
         // The name of the account may have spaces and signs in it that would end a path for the patterns below.
@@ -30,6 +30,15 @@ public static partial class Redaction
         if (Environment.UserName is { Length: >= 2 } user && (user.Length > 2 || user.Any(c => c > '~')))
             text = Regex.Replace(text, $@"(?<![A-Za-z0-9_]){Regex.Escape(user)}(?![A-Za-z0-9_])", "[user]", RegexOptions.IgnoreCase);
         return text;
+    }
+
+    /// <summary>Also where only the name of the server is mentioned, as in most messages about a failed connection.</summary>
+    private static string HideAddress(string text, string address)
+    {
+        text = text.Replace(address, "[address]", StringComparison.OrdinalIgnoreCase);
+        return Uri.TryCreate(address, UriKind.Absolute, out var parts) && parts is { IsLoopback: false, Host.Length: >= 4 }
+            ? text.Replace(parts.Host, "[address]", StringComparison.OrdinalIgnoreCase)
+            : text;
     }
 
     /// <summary>Takes out everything that looks like a key, whoever it belongs to.</summary>

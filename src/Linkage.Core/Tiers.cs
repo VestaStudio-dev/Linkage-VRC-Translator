@@ -86,12 +86,13 @@ public static class Tiers
         Tier Local(TierKind kind, LocalModel model, int dots, string speed)
         {
             var package = model.Package(config);
-            var available = package != null;
+            var runs = model != LocalModel.Tiny || FirefoxEngine.RunsHere;
+            var available = package != null && runs;
             var downloaded = available && isDownloaded(model);
             return new Tier(
                 kind, model, NameOf(model), "Art/parcel.png",
                 available ? FormatSize(package!.Megabytes) : "—",
-                dots, available ? QualityOf(model) : T("只会中、英、日、韩"), speed,
+                dots, available ? QualityOf(model) : runs ? T("只会中、英、日、韩") : T("这台电脑的处理器跑不了"), speed,
                 HasTone: false, NeedsKey: false, T("免费"),
                 available, downloaded, IsInUse: active == kind, IsRecommended: recommended == kind);
         }

@@ -38,6 +38,10 @@ public static class InstallPaths
     public static string DefaultDataDir =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VrcTranslator");
 
+    /// <summary>Where .NET unpacks the libraries inside the program, into a new folder for every version.</summary>
+    public static string UnpackedDir =>
+        Path.Combine(Path.GetTempPath(), ".net", Path.GetFileNameWithoutExtension(AppExeName));
+
     /// <summary>Version string written to Windows' installed apps list.</summary>
     public static string CurrentVersion
     {

@@ -148,6 +148,19 @@ public sealed class VoicesTests : IDisposable
     }
 
     [Fact]
+    public void With_music_only_voices_that_were_heard_before_count()
+    {
+        var voices = new Voices();
+        Assert.Null(voices.AddIfKnown([1, 0], 2));
+        var talking = voices.Add([1, 0], 2);
+        Assert.Same(talking.Voice, voices.AddIfKnown([0.9f, 0.3f], 2)!.Voice);
+        Assert.Null(voices.AddIfKnown([0, 1], 2));
+        Assert.Null(voices.AddIfKnown([0, 0], 2));
+        // The singer has not become somebody by that.
+        Assert.Equal(2, voices.Add([0, 1], 2).Voice!.Number);
+    }
+
+    [Fact]
     public void What_was_heard_while_nobody_looked_proves_nothing()
     {
         var voices = new Voices();

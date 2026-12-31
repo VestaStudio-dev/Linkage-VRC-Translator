@@ -178,6 +178,12 @@
     "ja": "VRChatにつながっていません",
     "ko": "VRChat에 연결되지 않았어요"
   },
+  "VRChat 断开了，先暂停翻译": {
+    "zh-tw": "VRChat 斷開了，先暫停翻譯",
+    "en": "VRChat closed, so translating is paused",
+    "ja": "VRChatとの接続が切れたので、翻訳を止めています",
+    "ko": "VRChat 연결이 끊겨서 번역을 잠시 멈췄어요"
+  },
   "怎么连？": {
     "zh-tw": "怎麼連？",
     "en": "How to connect",
@@ -237,6 +243,12 @@
     "en": "What you say shows up here.",
     "ja": "話したことはここに残ります。",
     "ko": "말한 내용이 여기에 남아요."
+  },
+  "要先下载语音模型，才听得懂别人说话。点“开始翻译”就能下载。": {
+    "zh-tw": "要先下載語音模型，才聽得懂別人說話。點「開始翻譯」就能下載。",
+    "en": "Understanding others takes the speech model. Click “Start translating” to download it.",
+    "ja": "ほかの人の声を聞き取るには、音声モデルが必要です。「翻訳スタート」を押すとダウンロードできます。",
+    "ko": "다른 사람 말을 알아들으려면 음성 모델이 필요해요. ‘번역 시작’을 누르면 받을 수 있어요."
   },
   "点一下复制": {
     "zh-tw": "點一下複製",
@@ -542,11 +554,11 @@
     "ja": "Windowsの言語設定を開く",
     "ko": "Windows 언어 설정 열기"
   },
-  "画面只在这台电脑上看一眼，不保存也不外传。只有认出来的字会发给翻译服务。": {
-    "zh-tw": "畫面只在這台電腦上看一眼，不儲存也不外傳。只有認出來的字會送給翻譯服務。",
-    "en": "Your screen is only checked on this PC, never saved or sent. Only the text found in it goes to the translation service.",
-    "ja": "画面はこのPCの中で見るだけで、保存も送信もしません。読み取った文字だけを翻訳サービスに送ります。",
-    "ko": "화면은 이 PC에서만 보고, 저장하거나 보내지 않아요. 알아본 글자만 번역 서비스로 보내요."
+  "画面只在这台电脑上看一眼，不保存也不外传。只有认出来的字会发给翻译服务，里面可能有别人头顶的名字。": {
+    "zh-tw": "畫面只在這台電腦上看一眼，不儲存也不外傳。只有認出來的字會傳給翻譯服務，裡面可能有別人頭頂的名字。",
+    "en": "The picture is only looked at on this PC, never saved or sent. Only the words found in it go to the translation service, which can include names above heads.",
+    "ja": "画面はこのPCの中で一度見るだけで、保存も送信もしません。読み取った文字だけを翻訳サービスに送ります。頭の上の名前が入ることもあります。",
+    "ko": "화면은 이 PC에서 한 번 보기만 하고 저장하거나 보내지 않아요. 읽어 낸 글자만 번역 서비스로 보내요. 머리 위 이름이 들어갈 수도 있어요."
   },
   "关掉": {
     "zh-tw": "關掉",
@@ -644,11 +656,11 @@
     "ja": "はじめて使うときに、文字を読むモデル（{0} MB）をダウンロードするか確認します。",
     "ko": "처음 쓸 때 글자를 읽는 모델({0} MB)을 받을지 먼저 물어봐요."
   },
-  "Windows 还认不出{0}的字：打开 Windows 设置里的“时间和语言 → 语言”，点“添加语言”，加上{1}就行。": {
-    "zh-tw": "Windows 還認不出{0}的字：開啟 Windows 設定裡的「時間與語言 → 語言」，點「新增語言」，加上{1}就行。",
-    "en": "Windows can't read {0} text yet. In Windows Settings, open Time & language → Language, click “Add a language” and add {1}.",
-    "ja": "Windowsはまだ{0}の文字を読めません。Windowsの設定の「時刻と言語」→「言語」で「言語の追加」を押して、{1}を追加してください。",
-    "ko": "Windows가 아직 {0} 글자를 읽지 못해요. Windows 설정의 ‘시간 및 언어 → 언어’에서 ‘언어 추가’를 눌러 {1}를 추가해 주세요."
+  "Windows 还认不出{0}的字：打开 Windows 的语言设置，点“添加语言”，加上{1}就行。": {
+    "zh-tw": "Windows 還認不出{0}的字：開啟 Windows 的語言設定，點「新增語言」，加上{1}就行。",
+    "en": "Windows can't read {0} text yet. Open the Windows language settings, click “Add a language” and add {1}.",
+    "ja": "Windowsはまだ{0}の文字を読めません。Windowsの言語設定で「言語の追加」を押して、{1}を追加してください。",
+    "ko": "Windows가 아직 {0} 글자를 읽지 못해요. Windows 언어 설정에서 ‘언어 추가’를 눌러 {1}를 추가해 주세요."
   },
   "中文、英语、日语、韩语和用拉丁字母写的语言都能认。还认不出：{0}。": {
     "zh-tw": "中文、英語、日語、韓語和用拉丁字母寫的語言都能認。還認不出：{0}。",
@@ -750,7 +762,7 @@
   },
   "自然的声音用不了：{0}先用 Windows 的声音念。": {
     "zh-tw": "自然的聲音無法使用：{0}先用 Windows 的聲音唸。",
-    "en": "The natural voice isn't working: {0} A Windows voice reads for now.",
+    "en": "The natural voice isn't working: {0} Using a Windows voice for now.",
     "ja": "自然な声を使えません：{0}いったんWindowsの声で読みます。",
     "ko": "자연스러운 목소리를 쓸 수 없어요: {0} 일단 Windows 목소리로 읽을게요."
   },
@@ -816,11 +828,11 @@
     "ja": "90日の無料枠・本人確認",
     "ko": "90일 무료 사용량, 본인 인증"
   },
-  "每天免费几句": {
-    "zh-tw": "每天免費幾句",
-    "en": "a few free lines a day",
-    "ja": "毎日すこし無料",
-    "ko": "하루 몇 마디 무료"
+  "每天免费 100 句": {
+    "zh-tw": "每天免費 100 句",
+    "en": "100 free lines a day",
+    "ja": "1日100文まで無料",
+    "ko": "하루 100문장 무료"
   },
   "有免费额度": {
     "zh-tw": "有免費額度",
@@ -864,17 +876,17 @@
     "ja": "とても安く、5ドルのチャージで10万文以上翻訳できます。1日50文ほど無料でおためしもできます。18歳以上が対象です。",
     "ko": "아주 저렴해서 5달러만 충전해도 10만 문장 넘게 번역할 수 있어요. 하루 50문장 정도 무료로 먼저 써 볼 수도 있어요. 만 18세 이상만 쓸 수 있어요. "
   },
-  "要满 18 岁。免费的话每天大约只能翻 100 句。": {
-    "zh-tw": "要滿 18 歲。免費的話每天大約只能翻 100 句。",
-    "en": "You must be 18 or older. For free you get about 100 sentences a day. ",
-    "ja": "18歳以上が対象です。無料だと1日およそ100文までです。",
-    "ko": "만 18세 이상만 쓸 수 있어요. 무료로는 하루 약 100문장까지예요. "
+  "要满 18 岁。免费的话每天大约能翻 100 句，每分钟最多 10 句。": {
+    "zh-tw": "要滿 18 歲。免費的話每天大約能翻 100 句，每分鐘最多 10 句。",
+    "en": "You must be 18 or older. For free you get about 100 sentences a day, and at most 10 a minute. ",
+    "ja": "18歳以上が対象です。無料だと1日およそ100文、1分に10文までです。",
+    "ko": "만 18세 이상만 쓸 수 있어요. 무료로는 하루 약 100문장, 1분에 10문장까지예요. "
   },
-  "Google 要求满 18 岁才能用。有免费额度，但免费时你说的话会被用来改进 Google 的产品。": {
-    "zh-tw": "Google 要求滿 18 歲才能用。有免費額度，但免費時你說的話會被用來改進 Google 的產品。",
-    "en": "Google requires you to be 18 or older. There is a free tier, but on it Google uses what you say to improve its products. ",
-    "ja": "Googleの決まりで、18歳以上でないと使えません。無料枠がありますが、無料で使うと話した内容がGoogleの製品改善に使われます。",
-    "ko": "Google 규정상 18세 이상만 쓸 수 있어요. 무료 사용량이 있지만, 무료로 쓰면 말한 내용이 Google 제품 개선에 쓰여요. "
+  "Google 要求满 18 岁才能用。有免费额度，但免费时你说的话会被用来改进 Google 的产品。中国大陆和香港不能用。": {
+    "zh-tw": "Google 要求滿 18 歲才能用。有免費額度，但免費時你說的話會被用來改進 Google 的產品。中國大陸和香港不能用。",
+    "en": "Google requires you to be 18 or older. There is a free tier, but on it Google uses what you say to improve its products. Not offered in mainland China or Hong Kong. ",
+    "ja": "Googleの決まりで、18歳以上でないと使えません。無料枠がありますが、無料で使うと話した内容がGoogleの製品改善に使われます。中国本土と香港では使えません。",
+    "ko": "Google 규정상 18세 이상만 쓸 수 있어요. 무료 사용량이 있지만, 무료로 쓰면 말한 내용이 Google 제품 개선에 쓰여요. 중국 본토와 홍콩에서는 쓸 수 없어요. "
   },
   "不用下载东西，中国大陆可以直接连。{0}先去官网领一个 API key，再贴到下面。": {
     "zh-tw": "不用下載東西，在中國大陸也能直接連線。{0}先去官網申請一個 API key，再貼到下面。",
@@ -930,11 +942,17 @@
     "ja": "API keyに空白か全角文字が混ざっています。もう一度コピーして貼り付けてください。",
     "ko": "API key에 공백이나 한글 같은 글자가 섞여 있어요. 다시 복사해서 붙여넣어 주세요."
   },
-  "翻译服务不接受这个 API key，在“设置”里重新贴一次。（{0}）": {
-    "zh-tw": "翻譯服務不接受這個 API key，在「設定」裡重新貼一次。（{0}）",
-    "en": "The translation service doesn't accept this API key. Paste it again in Settings. ({0})",
-    "ja": "翻訳サービスがこのAPI keyを受け付けません。「設定」でもう一度貼り付けてください。（{0}）",
-    "ko": "번역 서비스가 이 API key를 받아들이지 않아요. ‘설정’에서 다시 붙여넣어 주세요. ({0})"
+  "翻译服务不接受这个 API key。去它的官网新建一个 key，贴到“设置”里。（{0}）": {
+    "zh-tw": "翻譯服務不接受這個 API key。去它的官網新建一個 key，貼到「設定」裡。（{0}）",
+    "en": "The translation service doesn't accept this API key. Make a new key on its website and paste that one in Settings. ({0})",
+    "ja": "翻訳サービスがこのAPI keyを受け付けません。公式サイトで新しいkeyを作って、「設定」に貼り付けてください。（{0}）",
+    "ko": "번역 서비스가 이 API key를 받아들이지 않아요. 공식 사이트에서 새 key를 만들어 ‘설정’에 붙여넣어 주세요. ({0})"
+  },
+  "2026 年 12 月 9 日晚上 8 点以前领的旧 key，从 2027 年 1 月 1 日起都不能用了。": {
+    "zh-tw": "2026 年 12 月 9 日晚上 8 點以前申請的舊 key，從 2027 年 1 月 1 日起都不能用了。",
+    "en": "Old keys, made before 8 p.m. (Beijing time) on December 9, 2026, stop working on January 1, 2027.",
+    "ja": "2026年12月9日20時（北京時間）より前に作った古いkeyは、2027年1月1日から使えません。",
+    "ko": "2026년 12월 9일 오후 8시(베이징 시간) 전에 만든 예전 key는 2027년 1월 1일부터 쓸 수 없어요."
   },
   "翻译服务的账户余额用完了，去它的官网充值，或者换一个服务。（{0}）": {
     "zh-tw": "翻譯服務的帳戶餘額用完了，去它的官網儲值，或者換一個服務。（{0}）",
@@ -943,8 +961,8 @@
     "ko": "번역 서비스 잔액을 다 썼어요. 공식 사이트에서 충전하거나 다른 서비스로 바꿔 주세요. ({0})"
   },
   "这个翻译服务在你所在的地区用不了。换一个服务，或者打开代理再试。（{0}）": {
-    "zh-tw": "這個翻譯服務在你所在的地區用不了。換一個服務，或者打開代理再試。（{0}）",
-    "en": "This translation service is not available where you are. Choose another one, or try again with a proxy. ({0})",
+    "zh-tw": "這個翻譯服務在你所在的地區無法使用。換一個服務，或者打開代理再試。（{0}）",
+    "en": "This translation service is not available where you are. Choose another one, or try again with a VPN or proxy. ({0})",
     "ja": "この翻訳サービスはお住まいの地域では使えません。別のサービスに変えるか、プロキシを使って試してください。（{0}）",
     "ko": "이 번역 서비스는 지금 계신 지역에서 쓸 수 없어요. 다른 서비스로 바꾸거나 프록시를 켜고 다시 해 보세요. ({0})"
   },
@@ -955,7 +973,7 @@
     "ko": "번역 서비스에 ‘{0}’ 모델이 없거나 API 주소가 맞지 않아요. ‘설정’에서 확인해 주세요. ({1})"
   },
   "B 站的免费翻译现在用不了，先换一种翻译方式。（{0}）": {
-    "zh-tw": "B 站的免費翻譯現在用不了，先換一種翻譯方式。（{0}）",
+    "zh-tw": "B 站的免費翻譯現在無法使用，先換一種翻譯方式。（{0}）",
     "en": "Bilibili's free translation isn't working right now. Pick another way to translate for now. ({0})",
     "ja": "ビリビリの無料翻訳がいま使えません。とりあえず別の翻訳方法を選んでください。（{0}）",
     "ko": "빌리빌리 무료 번역이 지금 안 돼요. 우선 다른 번역 방법을 골라 주세요. ({0})"
@@ -985,6 +1003,18 @@
     "en": "The speech model is damaged and has to be downloaded again.",
     "ja": "音声モデルが壊れているので、もう一度ダウンロードが必要です。",
     "ko": "음성 모델이 손상돼서 다시 받아야 해요."
+  },
+  "翻译模型不完整，需要重新下载。": {
+    "zh-tw": "翻譯模型不完整，需要重新下載。",
+    "en": "The translation model is incomplete and has to be downloaded again.",
+    "ja": "翻訳モデルが揃っていないので、もう一度ダウンロードが必要です。",
+    "ko": "번역 모델이 온전하지 않아서 다시 받아야 해요."
+  },
+  "“听别人说话”要 Windows 10 2004 或更新的版本。先更新 Windows。": {
+    "zh-tw": "「聽別人說話」要 Windows 10 2004 或更新的版本。先更新 Windows。",
+    "en": "“Listen to others” needs Windows 10 version 2004 or later. Update Windows first.",
+    "ja": "「ほかの人の声も翻訳」にはWindows 10 バージョン2004以降が必要です。先にWindowsを更新してください。",
+    "ko": "‘다른 사람 말도 번역’은 Windows 10 버전 2004 이상이 필요해요. 먼저 Windows를 업데이트하세요."
   },
   "磁盘满了，腾出一点空间再继续下载。": {
     "zh-tw": "磁碟滿了，騰出一點空間再繼續下載。",
@@ -1046,11 +1076,11 @@
     "ja": "だれも話していないとき、聞いている曲を頭の上に表示",
     "ko": "아무도 말하지 않을 때 듣고 있는 노래를 머리 위에 표시"
   },
-  "点“开始翻译”以后，没人说话时才会显示在头顶。": {
-    "zh-tw": "點「開始翻譯」以後，沒人說話時才會顯示在頭頂。",
-    "en": "Shows up above your head while nobody is talking, after you click “Start translating”.",
-    "ja": "「翻訳スタート」を押したあと、だれも話していないときに頭の上に出ます。",
-    "ko": "‘번역 시작’을 누른 뒤 아무도 말하지 않을 때 머리 위에 나타나요."
+  "点“开始翻译”以后，没人说话时才会显示在头顶。浏览器里正在放的视频，标题也会显示。": {
+    "zh-tw": "點「開始翻譯」以後，沒人說話時才會顯示在頭頂。瀏覽器裡正在播的影片，標題也會顯示。",
+    "en": "Shows up above your head while nobody is talking, after you click “Start translating”. The title of a video playing in your browser shows up too.",
+    "ja": "「翻訳スタート」を押したあと、だれも話していないときに頭の上に出ます。ブラウザで再生中の動画のタイトルも表示されます。",
+    "ko": "‘번역 시작’을 누른 뒤 아무도 말하지 않을 때 머리 위에 나타나요. 브라우저에서 재생 중인 영상 제목도 표시돼요."
   },
   "现在在放：{0}（{1}）": {
     "zh-tw": "正在播放：{0}（{1}）",
@@ -1103,7 +1133,7 @@
     "ko": "설정 파일 config.json 형식이 잘못돼서 읽을 수 없어요."
   },
   "设置文件 config.json 打不开，可能正被别的程序占用。": {
-    "zh-tw": "設定檔 config.json 打不開，可能正被別的程式占用。",
+    "zh-tw": "設定檔 config.json 打不開，可能正被別的程式佔用。",
     "en": "The settings file config.json can't be opened. Another program may be using it.",
     "ja": "設定ファイル config.json を開けません。ほかのプログラムが使っているかもしれません。",
     "ko": "설정 파일 config.json을 열 수 없어요. 다른 프로그램이 쓰고 있을 수 있어요."
@@ -1179,6 +1209,12 @@
     "en": "Plug in a microphone and check that it is enabled in Windows sound settings.",
     "ja": "マイクをつないで、Windowsのサウンド設定で有効になっているか確認してください。",
     "ko": "마이크를 연결하고 Windows 소리 설정에서 켜져 있는지 확인해 주세요."
+  },
+  "打开那里的“让桌面应用访问你的麦克风”。": {
+    "zh-tw": "打開那裡的「讓傳統型應用程式存取您的麥克風」。",
+    "en": "Turn on “Let desktop apps access your microphone” there.",
+    "ja": "そこで「デスクトップ アプリがマイクにアクセスできるようにする」をオンにしてください。",
+    "ko": "거기에서 ‘데스크톱 앱이 마이크에 액세스하도록 허용’을 켜 주세요."
   },
   "会自动使用麦克风（{0}）。": {
     "zh-tw": "會自動使用麥克風（{0}）。",
@@ -1276,11 +1312,11 @@
     "ja": "APIのアドレスが正しくないため、API keyの確認を飛ばしました。",
     "ko": "API 주소가 맞지 않아서 API key 확인을 건너뛰었어요."
   },
-  "让玩家在“设置”→“翻译服务”→“API key”里重新贴一次，或者检查 apiKeyEnv 指向的环境变量。": {
-    "zh-tw": "讓玩家在「設定」→「翻譯服務」→「API key」裡重新貼一次，或者檢查 apiKeyEnv 指向的環境變數。",
-    "en": "Have the player paste it again in “Settings” → “Translation service” → “API key”, or check the environment variable named in apiKeyEnv.",
-    "ja": "プレイヤーに「設定」→「翻訳サービス」→「API key」で貼り直してもらうか、apiKeyEnv で指定した環境変数を確認してください。",
-    "ko": "플레이어가 ‘설정’ → ‘번역 서비스’ → ‘API key’에 다시 붙여넣게 하거나 apiKeyEnv 환경 변수를 확인하세요."
+  "让玩家在官网新建一个 key，贴到“设置”→“翻译”→“服务、key 和模型”里，或者检查 apiKeyEnv 指向的环境变量。": {
+    "zh-tw": "讓玩家在官網新建一個 key，貼到「設定」→「翻譯」→「服務、key 和模型」裡，或者檢查 apiKeyEnv 指向的環境變數。",
+    "en": "Have the player make a new key on the service’s website and paste it in “Settings” → “Translate” → “Service, key and model”, or check the environment variable named in apiKeyEnv.",
+    "ja": "プレイヤーに公式サイトで新しいkeyを作ってもらい、「設定」→「翻訳」→「サービス・key・モデル」に貼り付けてもらうか、apiKeyEnv で指定した環境変数を確認してください。",
+    "ko": "플레이어가 공식 사이트에서 새 key를 만들어 ‘설정’ → ‘번역’ → ‘서비스, key, 모델’에 붙여넣게 하거나 apiKeyEnv 환경 변수를 확인하세요."
   },
   "已从 apiKeyEnv 指向的环境变量读取到 API key。": {
     "zh-tw": "已從 apiKeyEnv 指向的環境變數讀取到 API key。",
@@ -1294,17 +1330,17 @@
     "ja": "API keyは設定されています。",
     "ko": "API key가 설정돼 있어요."
   },
-  "apiKeyEnv 要填环境变量的名字，不是 key 本身，而那个变量现在是空的。让玩家设置它，或在“设置”→“翻译服务”→“API key”里贴入 key。": {
-    "zh-tw": "apiKeyEnv 要填環境變數的名字，不是 key 本身，而那個變數現在是空的。讓玩家設定它，或在「設定」→「翻譯服務」→「API key」裡貼入 key。",
-    "en": "apiKeyEnv takes the name of an environment variable, not the key itself, and that variable is empty. Have the player set it, or paste the key in “Settings” → “Translation service” → “API key”.",
-    "ja": "apiKeyEnv には key そのものではなく環境変数の名前を入れます。今その変数は空です。プレイヤーに設定してもらうか、「設定」→「翻訳サービス」→「API key」に貼り付けてもらってください。",
-    "ko": "apiKeyEnv에는 key가 아니라 환경 변수의 이름을 적어요. 지금 그 변수는 비어 있어요. 플레이어가 설정하거나 ‘설정’ → ‘번역 서비스’ → ‘API key’에 붙여넣게 하세요."
+  "apiKeyEnv 要填环境变量的名字，不是 key 本身，而那个变量现在是空的。让玩家设置它，或在“设置”→“翻译”→“服务、key 和模型”里贴入 key。": {
+    "zh-tw": "apiKeyEnv 要填環境變數的名字，不是 key 本身，而那個變數現在是空的。讓玩家設定它，或在「設定」→「翻譯」→「服務、key 和模型」裡貼入 key。",
+    "en": "apiKeyEnv takes the name of an environment variable, not the key itself, and that variable is empty. Have the player set it, or paste the key in “Settings” → “Translate” → “Service, key and model”.",
+    "ja": "apiKeyEnv には key そのものではなく環境変数の名前を入れます。今その変数は空です。プレイヤーに設定してもらうか、「設定」→「翻訳」→「サービス・key・モデル」に貼り付けてもらってください。",
+    "ko": "apiKeyEnv에는 key가 아니라 환경 변수의 이름을 적어요. 지금 그 변수는 비어 있어요. 플레이어가 설정하거나 ‘설정’ → ‘번역’ → ‘서비스, key, 모델’에 붙여넣게 하세요."
   },
-  "让玩家在“设置”→“翻译服务”→“API key”里贴入 key，或者把 apiKeyEnv 指向已有环境变量。": {
-    "zh-tw": "讓玩家在「設定」→「翻譯服務」→「API key」裡貼入 key，或者把 apiKeyEnv 指向已有的環境變數。",
-    "en": "Have the player paste the key in “Settings” → “Translation service” → “API key”, or set apiKeyEnv to an existing environment variable.",
-    "ja": "プレイヤーに「設定」→「翻訳サービス」→「API key」へ貼り付けてもらうか、apiKeyEnv に既存の環境変数を指定してください。",
-    "ko": "플레이어가 ‘설정’ → ‘번역 서비스’ → ‘API key’에 key를 붙여넣게 하거나 apiKeyEnv에 기존 환경 변수를 지정하세요."
+  "让玩家在“设置”→“翻译”→“服务、key 和模型”里贴入 key，或者把 apiKeyEnv 指向已有环境变量。": {
+    "zh-tw": "讓玩家在「設定」→「翻譯」→「服務、key 和模型」裡貼入 key，或者把 apiKeyEnv 指向已有的環境變數。",
+    "en": "Have the player paste the key in “Settings” → “Translate” → “Service, key and model”, or set apiKeyEnv to an existing environment variable.",
+    "ja": "プレイヤーに「設定」→「翻訳」→「サービス・key・モデル」へ貼り付けてもらうか、apiKeyEnv に既存の環境変数を指定してください。",
+    "ko": "플레이어가 ‘설정’ → ‘번역’ → ‘서비스, key, 모델’에 key를 붙여넣게 하거나 apiKeyEnv에 기존 환경 변수를 지정하세요."
   },
   "这个服务不用 API key。": {
     "zh-tw": "這個服務不用 API key。",
@@ -1470,11 +1506,11 @@
     "ja": "{0} MBの音声モデルをダウンロードします。1回だけです。",
     "ko": "{0} MB 음성 모델을 받아요. 한 번만 받으면 돼요."
   },
-  "听懂{0}要下载大一点的语音模型，{1} MB，只要一次。": {
-    "zh-tw": "要聽懂{0}，得下載大一點的語音模型，{1} MB，只要一次。",
-    "en": "Understanding {0} takes a bigger speech model: {1} MB, just once.",
-    "ja": "{0}を聞き取るには、大きめの音声モデル（{1} MB）が必要です。ダウンロードは1回だけです。",
-    "ko": "{0}를 알아들으려면 더 큰 음성 모델이 필요해요. {1} MB, 한 번만 받으면 돼요."
+  "听懂{0}要下载大一点的语音模型，{1} MB，只要一次。用的时候大约占 1.6 GB 内存。": {
+    "zh-tw": "要聽懂{0}，得下載大一點的語音模型，{1} MB，只要一次。使用時大約占 1.6 GB 記憶體。",
+    "en": "Understanding {0} takes a bigger speech model: {1} MB, just once. It uses about 1.6 GB of memory while running.",
+    "ja": "{0}を聞き取るには、大きめの音声モデル（{1} MB）が必要です。ダウンロードは1回だけです。使用中は約1.6 GBのメモリを使います。",
+    "ko": "{0}를 알아들으려면 더 큰 음성 모델이 필요해요. {1} MB, 한 번만 받으면 돼요. 쓰는 동안 메모리를 약 1.6 GB 써요."
   },
   "你的录音不会离开这台电脑。": {
     "zh-tw": "你的錄音不會離開這台電腦。",
@@ -1494,11 +1530,17 @@
     "ja": "ダウンロード中…",
     "ko": "다운로드 중…"
   },
-  "正在下载… {0:P0}": {
-    "zh-tw": "下載中… {0:P0}",
-    "en": "Downloading… {0:P0}",
-    "ja": "ダウンロード中… {0:P0}",
-    "ko": "다운로드 중… {0:P0}"
+  "正在下载… {0:P0}，再点停下": {
+    "zh-tw": "正在下載… {0:P0}，再點一下停止",
+    "en": "Downloading… {0:P0}, press to stop",
+    "ja": "ダウンロード中… {0:P0}（押すと停止）",
+    "ko": "내려받는 중… {0:P0} (누르면 멈춤)"
+  },
+  "等另一个下载完成，再点停下": {
+    "zh-tw": "等另一個下載完成，再點一下停止",
+    "en": "Waiting for the other download, press to stop",
+    "ja": "ほかのダウンロードを待っています（押すと停止）",
+    "ko": "다른 다운로드를 기다리는 중 (누르면 멈춤)"
   },
   "继续下载": {
     "zh-tw": "繼續下載",
@@ -1553,6 +1595,18 @@
     "en": "Pick another way",
     "ja": "別の方法を選ぶ",
     "ko": "다른 방법 고르기"
+  },
+  "先不下载，进去看看": {
+    "zh-tw": "先不下載，進去看看",
+    "en": "Not now, look around first",
+    "ja": "今はダウンロードせずに見てみる",
+    "ko": "나중에 받고 먼저 둘러보기"
+  },
+  "这个装好了，还有别的文件要下载。": {
+    "zh-tw": "這個裝好了，還有別的檔案要下載。",
+    "en": "That one is in. There is another file to get.",
+    "ja": "これは入りました。まだ別のファイルがあります。",
+    "ko": "이건 됐어요. 받을 파일이 더 있어요."
   },
   "想用什么来翻译？": {
     "zh-tw": "想用什麼來翻譯？",
@@ -1620,6 +1674,18 @@
     "ja": "超軽量",
     "ko": "초경량"
   },
+  "这台电脑的处理器跑不了": {
+    "zh-tw": "這台電腦的處理器跑不了",
+    "en": "This PC's processor can't run it",
+    "ja": "このPCのプロセッサでは動きません",
+    "ko": "이 PC의 프로세서로는 쓸 수 없어요"
+  },
+  "这台电脑的处理器跑不了“超轻量”。换一种翻译方式。": {
+    "zh-tw": "這台電腦的處理器跑不了「超輕量」。換一種翻譯方式。",
+    "en": "This PC's processor can't run “Ultra light”. Choose another way to translate.",
+    "ja": "このPCのプロセッサでは「超軽量」は動きません。別の翻訳方法を選んでください。",
+    "ko": "이 PC의 프로세서로는 ‘초경량’을 쓸 수 없어요. 다른 번역 방식을 골라 주세요."
+  },
   "轻量": {
     "zh-tw": "輕量",
     "en": "Light",
@@ -1675,10 +1741,10 @@
     "ko": "무료"
   },
   "你说的话会变成文字发给 B 站来翻译，录音不会传出去。": {
-    "zh-tw": "你說的話會變成文字傳給 B 站來翻譯，錄音不會傳出去。",
-    "en": "What you say goes to Bilibili as text to be translated. Recordings of your voice don't.",
-    "ja": "話した内容は文字になってビリビリに送られ、翻訳されます。録音は送られません。",
-    "ko": "말한 내용은 글자로 바뀌어 빌리빌리로 보내져 번역돼요. 녹음은 보내지 않아요."
+    "zh-tw": "你說的話會變成文字傳給 B 站（bilibili，中國大陸的影片網站）來翻譯，錄音不會傳出去。",
+    "en": "What you say goes as text to Bilibili, a Chinese video site, to be translated. Recordings of your voice don't.",
+    "ja": "話した内容は文字になってビリビリ（中国の動画サイト）に送られ、翻訳されます。録音は送られません。",
+    "ko": "말한 내용은 글자로 바뀌어 빌리빌리(중국 동영상 사이트)로 보내져 번역돼요. 녹음은 보내지 않아요."
   },
   "最好的": {
     "zh-tw": "最好的",
@@ -1832,13 +1898,13 @@
   },
   "充几块钱用很久": {
     "zh-tw": "儲值幾塊錢用很久",
-    "en": "A few yuan lasts long",
+    "en": "A few yuan goes a long way",
     "ja": "数元チャージで長く使える",
     "ko": "몇 위안 충전으로 오래 씀"
   },
   "充几美元用很久": {
     "zh-tw": "儲值幾美元用很久",
-    "en": "A few dollars last long",
+    "en": "A few dollars go a long way",
     "ja": "数ドルチャージで長く使える",
     "ko": "몇 달러 충전으로 오래 씀"
   },
@@ -2006,11 +2072,11 @@
     "ja": "{0:0.0}秒かかりました。",
     "ko": "{0:0.0}초 걸렸어요."
   },
-  "现在用的是免费模型，每天大约能翻 20 句。充几美元就能解锁很便宜的模型，几乎用不完。": {
-    "zh-tw": "現在用的是免費模型，每天大約能翻 20 句。儲值幾美元就能解鎖很便宜的模型，幾乎用不完。",
-    "en": "You're on the free model for now—about 20 sentences a day. Adding a few dollars unlocks a cheap model that practically never runs out.",
+  "现在用的是免费模型，每天大约能翻 50 句。充几美元就能解锁很便宜的模型，几乎用不完。": {
+    "zh-tw": "現在用的是免費模型，每天大約能翻 50 句。儲值幾美元就能解鎖很便宜的模型，幾乎用不完。",
+    "en": "You're on the free model for now—about 50 sentences a day. Adding a few dollars unlocks a cheap model that practically never runs out.",
     "ja": "今は無料モデルです（1日20文ほど）。数ドルチャージすると、とても安くてほとんどなくならないモデルが使えるようになります。",
-    "ko": "지금은 무료 모델이라 하루 20문장 정도 쓸 수 있어요. 몇 달러만 충전하면 아주 저렴해서 거의 다 쓸 일 없는 모델이 열려요."
+    "ko": "지금은 무료 모델이라 하루 50문장 정도 쓸 수 있어요. 몇 달러만 충전하면 아주 저렴해서 거의 다 쓸 일 없는 모델이 열려요."
   },
   "开始用": {
     "zh-tw": "開始用",
@@ -2042,11 +2108,11 @@
     "ja": "{0}に切り替える",
     "ko": "{0}(으)로 바꾸기"
   },
-  "服务不认这个 key。可能没复制完整，也可能刚领的还没生效，那就等一分钟再试。": {
-    "zh-tw": "服務不接受這個 key。可能沒複製完整，也可能剛申請的還沒生效，那就等一分鐘再試。",
-    "en": "The service didn't accept this key. Part of it may be missing, or it is brand new and needs a minute before it works.",
-    "ja": "サービスがこのkeyを受け付けませんでした。コピーが途中で切れたか、作ったばかりでまだ使えないのかもしれません。その場合は1分ほど待ってください。",
-    "ko": "서비스가 이 key를 받아들이지 않았어요. 일부만 복사됐거나, 방금 만들어서 아직 안 되는 걸 수 있어요. 그럴 땐 1분 뒤에 다시 해 보세요."
+  "服务不认这个 key。可能没复制完整，也可能刚领的还没生效，那就等一分钟再试。还是不行，就在官网新建一个，贴新的。": {
+    "zh-tw": "服務不接受這個 key。可能沒複製完整，也可能剛申請的還沒生效，那就等一分鐘再試。還是不行，就在官網新建一個，貼新的。",
+    "en": "The service didn't accept this key. Part of it may be missing, or it is brand new and needs a minute before it works. If that doesn't help, make a new key on the website and paste that one.",
+    "ja": "サービスがこのkeyを受け付けませんでした。コピーが途中で切れたか、作ったばかりでまだ使えないのかもしれません。その場合は1分ほど待ってください。それでもだめなら、公式サイトで新しいkeyを作って貼り付けてください。",
+    "ko": "서비스가 이 key를 받아들이지 않았어요. 일부만 복사됐거나, 방금 만들어서 아직 안 되는 걸 수 있어요. 그럴 땐 1분 뒤에 다시 해 보세요. 그래도 안 되면 공식 사이트에서 새 key를 만들어 붙여넣으세요."
   },
   "重新复制": {
     "zh-tw": "重新複製",
@@ -2344,9 +2410,9 @@
   },
   "字节跳动的火山方舟。每个模型送 50 万 token 的免费额度，要实名认证。开通模型时打开“安心体验模式”，额度用完会自动停，不会扣钱。": {
     "zh-tw": "字節跳動的火山方舟。每個模型送 50 萬 token 的免費額度，要實名認證。開通模型時開啟「安心体验模式」，額度用完會自動停，不會扣錢。",
-    "en": "ByteDance's Volcano Ark. You have to prove your identity. Every model comes with 500,000 free tokens. Turn on “安心体验模式” (free only) when you activate a model, and it stops by itself instead of charging you. ",
+    "en": "ByteDance's Volcengine Ark. You have to prove your identity. Every model comes with 500,000 free tokens. Turn on “安心体验模式” (free only) when you activate a model, and it stops by itself instead of charging you. ",
     "ja": "ByteDanceの火山方舟です。本人確認が必要です。モデルごとに50万トークンの無料枠があります。モデルを有効にするとき「安心体验模式」（無料分だけ使う）をオンにすると、使い切ったら自動で止まり、課金されません。",
-    "ko": "ByteDance의 화산방주예요. 본인 인증이 필요해요. 모델마다 50만 토큰을 무료로 줘요. 모델을 켤 때 ‘安心体验模式’(무료분만 사용)을 켜면 다 썼을 때 저절로 멈추고 돈이 나가지 않아요. "
+    "ko": "ByteDance의 Volcengine Ark예요. 본인 인증이 필요해요. 모델마다 50만 토큰을 무료로 줘요. 모델을 켤 때 ‘安心体验模式’(무료분만 사용)을 켜면 다 썼을 때 저절로 멈추고 돈이 나가지 않아요. "
   },
   "送免费额度，要实名": {
     "zh-tw": "送免費額度，要實名",
@@ -2591,7 +2657,7 @@
   "设置文件现在写不进去，key 还在里面。重启翻译器，再删一次。": {
     "zh-tw": "設定檔現在寫不進去，key 還在裡面。重新啟動翻譯器，再刪一次。",
     "en": "The settings file can't be changed right now, so the key is still in it. Restart the translator and delete it again.",
-    "ja": "設定ファイルに書き込めず、keyがまだ残っています。翻訳ツールを再起動して、もう一度削除してください。",
+    "ja": "設定ファイルに書き込めず、keyがまだ残っています。翻訳アプリを再起動して、もう一度削除してください。",
     "ko": "설정 파일을 지금 바꿀 수 없어서 key가 아직 남아 있어요. 번역기를 다시 켜고 한 번 더 삭제해 주세요."
   },
   "删掉这个 key": {
@@ -2795,7 +2861,7 @@
     "ko": "평소에 쓰는 AI에게 지금 설정을 알려 주고 답을 여기에 붙여넣으세요"
   },
   "让 AI 帮你配": {
-    "zh-tw": "讓 AI 幫你配",
+    "zh-tw": "讓 AI 幫你設定",
     "en": "Let an AI set it up",
     "ja": "AIに設定をまかせる",
     "ko": "AI에게 설정 맡기기"
@@ -3036,11 +3102,11 @@
     "ja": "マイ辞書",
     "ko": "내 사전"
   },
-  "每行一个。朋友的名字直接写就行，圈子里的梗写成“词 = 意思”。听错成同音字时也会往这里靠。": {
-    "zh-tw": "每行一個。朋友的名字直接寫就行，圈子裡的梗寫成「詞 = 意思」。聽錯成同音字時也會往這裡靠。",
-    "en": "One per line. A friend's name can go on its own; write slang or jokes as “word = meaning”. It also helps when a word is misheard.",
-    "ja": "1行に1つ。フレンドの名前はそのまま書くだけでOK、内輪ネタは「言葉 = 意味」の形で書いてください。聞き間違いも直しやすくなります。",
-    "ko": "한 줄에 하나씩. 친구 이름은 그대로 적으면 되고, 우리끼리 쓰는 말은 ‘단어 = 뜻’으로 적어 주세요. 잘못 알아들은 말을 바로잡는 데도 도움이 돼요."
+  "每行一个。朋友的名字直接写就行，圈子里的梗写成“词 = 意思”。听错成同音字时也会往这里靠。用 key 翻译时，这些词会跟着每句话一起发给翻译服务。": {
+    "zh-tw": "每行一個。朋友的名字直接寫就行，圈子裡的梗寫成「詞 = 意思」。聽錯成同音字時也會往這裡靠。用 key 翻譯時，這些詞會跟著每句話一起傳給翻譯服務。",
+    "en": "One per line. A friend's name can go on its own; write slang or jokes as “word = meaning”. It also helps when a word is misheard. If you translate with a key, these words go to the translation service along with every sentence.",
+    "ja": "1行に1つ。フレンドの名前はそのまま書くだけでOK、内輪ネタは「言葉 = 意味」の形で書いてください。聞き間違いも直しやすくなります。keyで翻訳するときは、これらの言葉も毎回一緒に翻訳サービスへ送られます。",
+    "ko": "한 줄에 하나씩. 친구 이름은 그대로 적으면 되고, 우리끼리 쓰는 말은 ‘단어 = 뜻’으로 적어 주세요. 잘못 알아들은 말을 바로잡는 데도 도움이 돼요. key로 번역할 때는 이 단어들도 문장마다 번역 서비스로 함께 보내져요."
   },
   "懂网络热梗": {
     "zh-tw": "懂網路熱梗",
@@ -3060,11 +3126,11 @@
     "ja": "NGワード",
     "ko": "금지어"
   },
-  "每行一个。译文里出现这些词时，这句话不会发到游戏里。": {
-    "zh-tw": "每行一個。譯文裡出現這些字詞時，這句話不會送到遊戲裡。",
-    "en": "One per line. If one shows up in a translation, that sentence isn't sent to the game.",
-    "ja": "1行に1つ。訳文に入っていたら、その文はゲームに送りません。",
-    "ko": "한 줄에 하나씩. 번역에 들어 있으면 그 문장은 게임에 보내지 않아요."
+  "每行一个。一句话里有这些词，就不发到游戏里，直播字幕和记录里也没有。": {
+    "zh-tw": "每行一個。一句話裡有這些字詞，就不會送到遊戲裡，直播字幕和紀錄裡也不會有。",
+    "en": "One per line. A sentence with one of these isn't sent to the game, and doesn't show up in stream subtitles or the history either.",
+    "ja": "1行に1つ。入っている文はゲームに送らず、配信の字幕や履歴にも出しません。",
+    "ko": "한 줄에 하나씩. 들어 있는 문장은 게임에 보내지 않고, 방송 자막과 기록에도 남기지 않아요."
   },
 
   // ---- Settings: chatbox. The names in curly brackets can be used in templates ----
@@ -3438,8 +3504,8 @@
     "ja": "自分の訳文も表示",
     "ko": "내 번역도 같이 표시"
   },
-  "鼠标点得穿，不挡操作。看不到的话，在 VRChat 里把画面设成窗口或无边框全屏。": {
-    "zh-tw": "滑鼠點得穿，不擋操作。看不到的話，在 VRChat 裡把畫面設成視窗或無邊框全螢幕。",
+  "鼠标会直接点到游戏里，不挡操作。看不到的话，在 VRChat 里把画面设成窗口或无边框全屏。": {
+    "zh-tw": "滑鼠會直接點到遊戲裡，不擋操作。看不到的話，在 VRChat 裡把畫面設成視窗或無邊框全螢幕。",
     "en": "Clicks pass right through, so it never gets in the way. If you can't see it, set VRChat to Windowed or Borderless Fullscreen.",
     "ja": "マウスはすり抜けるので操作のじゃまになりません。見えないときは、VRChatの画面をウィンドウかボーダーレス全画面にしてください。",
     "ko": "마우스 클릭이 그대로 통과해서 조작을 방해하지 않아요. 안 보이면 VRChat 화면을 창 모드나 테두리 없는 전체 화면으로 바꿔 보세요."
@@ -3483,7 +3549,7 @@
   "你好呀": {
     "zh-tw": "你好呀",
     "en": "Hello!",
-    "ja": "やっほー",
+    "ja": "やあ！",
     "ko": "안녕!"
   },
   "字幕样式": {
@@ -3658,6 +3724,36 @@
     "ja": "VRChatでミュートを解除すると、翻訳が続きます",
     "ko": "VRChat에서 음소거를 풀면 번역이 계속돼요"
   },
+  "VRChat 断开了": {
+    "zh-tw": "VRChat 斷開了",
+    "en": "VRChat closed",
+    "ja": "VRChatとの接続が切れました",
+    "ko": "VRChat 연결이 끊겼어요"
+  },
+  "先不听你说话，连上后自动继续": {
+    "zh-tw": "先不聽你說話，連上後自動繼續",
+    "en": "Not listening to you now. It goes on once VRChat is back",
+    "ja": "今は声を聞いていません。つながると自動で再開します",
+    "ko": "지금은 듣지 않아요. 다시 연결되면 자동으로 이어져요"
+  },
+  "打字试试吧": {
+    "zh-tw": "打字試試吧",
+    "en": "Type something",
+    "ja": "文字を打ってみよう",
+    "ko": "글자로 써 보세요"
+  },
+  "在下面打一句话，按回车就翻译": {
+    "zh-tw": "在下面打一句話，按 Enter 就翻譯",
+    "en": "Write below and press Enter to translate it",
+    "ja": "下に入力してEnterを押すと翻訳します",
+    "ko": "아래에 쓰고 Enter를 누르면 번역돼요"
+  },
+  "只翻译你打的字": {
+    "zh-tw": "只翻譯你打的字",
+    "en": "Translating only what you type",
+    "ja": "入力した文字だけを翻訳中",
+    "ko": "입력한 글자만 번역하는 중"
+  },
   "先打开 VRChat 的 OSC，译文才会出现在你头顶": {
     "zh-tw": "先開啟 VRChat 的 OSC，譯文才會出現在你頭頂",
     "en": "Turn on OSC in VRChat first, or nothing shows up above your head",
@@ -3743,7 +3839,7 @@
     "ko": "추천"
   },
   "窗口和聊天记录": {
-    "zh-tw": "視窗和聊天記錄",
+    "zh-tw": "視窗和聊天紀錄",
     "en": "Window and chat history",
     "ja": "ウィンドウと会話の記録",
     "ko": "창과 대화 기록"
@@ -3856,17 +3952,35 @@
     "ja": "問題を報告",
     "ko": "문제 알리기"
   },
+  "看看有没有新版": {
+    "zh-tw": "看看有沒有新版",
+    "en": "Look for a new version",
+    "ja": "更新を確認",
+    "ko": "새 버전 확인"
+  },
+  "点“完成”以后才能用。": {
+    "zh-tw": "點「完成」以後才能用。",
+    "en": "Works after you press “Done”.",
+    "ja": "「完了」を押すと使えるようになります。",
+    "ko": "‘완료’를 누르면 쓸 수 있어요."
+  },
+  "“听别人说话”现在没开。": {
+    "zh-tw": "「聽別人說話」現在沒開。",
+    "en": "“Listen to others” is off right now.",
+    "ja": "「ほかの人の声も翻訳」は今オフです。",
+    "ko": "‘다른 사람 말도 번역’이 지금 꺼져 있어요."
+  },
   "版本 {0}": {
     "zh-tw": "版本 {0}",
     "en": "Version {0}",
     "ja": "バージョン {0}",
     "ko": "버전 {0}"
   },
-  "别用它冒充或骚扰别人。": {
-    "zh-tw": "別用它冒充或騷擾別人。",
-    "en": "Do not use them to pretend to be somebody else or to harass anyone.",
-    "ja": "他人のなりすましや嫌がらせには使わないでください。",
-    "ko": "다른 사람을 사칭하거나 괴롭히는 데 쓰지 마세요."
+  "别用它冒充或骚扰别人，也要告诉听的人，这是电脑念的。": {
+    "zh-tw": "別用它冒充或騷擾別人，也要告訴聽的人，這是電腦唸的。",
+    "en": "Do not use them to pretend to be somebody else or to harass anyone, and tell whoever hears them that it is a computer voice.",
+    "ja": "他人のなりすましや嫌がらせには使わないでください。聞く人には、コンピューターの声だと伝えてください。",
+    "ko": "다른 사람을 사칭하거나 괴롭히는 데 쓰지 말고, 듣는 사람에게 컴퓨터 목소리라고 알려 주세요."
   },
   "打开聊天记录": {
     "zh-tw": "開啟聊天紀錄",
@@ -3938,11 +4052,29 @@
     "ja": "Windowsに使えるマイクがありません",
     "ko": "Windows에서 쓸 수 있는 마이크가 없어요"
   },
+  "它正被别的程序独占": {
+    "zh-tw": "它正被別的程式獨占",
+    "en": "another program keeps it for itself",
+    "ja": "ほかのアプリが独占しています",
+    "ko": "다른 프로그램이 혼자 쓰고 있어요"
+  },
+  "Windows 不让桌面应用用麦克风，要在 Windows 设置的“隐私和安全性 > 麦克风”里打开": {
+    "zh-tw": "Windows 不讓傳統型應用程式用麥克風，要在 Windows 設定的「隱私權與安全性 > 麥克風」裡打開",
+    "en": "Windows keeps desktop apps away from it. Allow it in the Windows settings under “Privacy & security > Microphone”",
+    "ja": "Windowsがデスクトップアプリのマイク使用を止めています。Windowsの設定の「プライバシーとセキュリティ > マイク」でオンにしてください",
+    "ko": "Windows가 데스크톱 앱의 마이크 사용을 막고 있어요. Windows 설정의 ‘개인 정보 및 보안 > 마이크’에서 켜 주세요"
+  },
   "麦克风断开：{0}。恢复后会自动继续。": {
     "zh-tw": "麥克風斷線：{0}。恢復後會自動繼續。",
     "en": "Lost the microphone: {0}. It carries on by itself once it's back.",
     "ja": "マイクが切れました：{0}。戻ったら自動で続けます。",
     "ko": "마이크가 끊겼어요: {0}. 다시 연결되면 자동으로 이어 가요."
+  },
+  "现在用不了麦克风：{0}。能用以后会自动开始，也可以先打字。": {
+    "zh-tw": "現在用不了麥克風：{0}。能用以後會自動開始，也可以先打字。",
+    "en": "The microphone can't be used now: {0}. It starts by itself as soon as it works. You can type meanwhile.",
+    "ja": "今はマイクを使えません：{0}。使えるようになると自動で始まります。文字入力はもう使えます。",
+    "ko": "지금은 마이크를 쓸 수 없어요: {0}. 쓸 수 있게 되면 자동으로 시작돼요. 그동안 글자로 입력할 수 있어요."
   },
   "麦克风一分钟没有任何声音，可能被静音了，或者选错了麦克风。": {
     "zh-tw": "麥克風一分鐘沒有任何聲音，可能被靜音了，或是選錯了麥克風。",
@@ -4082,7 +4214,7 @@
   },
   "这个超轻量的翻译模型只会中、英、日、韩。换一档，或者换个语言。": {
     "zh-tw": "這個超輕量的翻譯模型只會中、英、日、韓。換一檔，或者換個語言。",
-    "en": "This extra-light translation model only knows Chinese, English, Japanese and Korean. Pick a larger one, or change the language.",
+    "en": "This ultra light translation model only knows Chinese, English, Japanese and Korean. Pick a larger one, or change the language.",
     "ja": "この超軽量な翻訳モデルは中国語・英語・日本語・韓国語だけ対応しています。別のモデルにするか、言語を変えてください。",
     "ko": "이 초경량 번역 모델은 중국어·영어·일본어·한국어만 알아요. 다른 모델로 바꾸거나 언어를 바꿔 주세요."
   },
@@ -4092,11 +4224,17 @@
     "ja": "「{0}」を翻訳できませんでした：{1}",
     "ko": "‘{0}’을(를) 번역하지 못했어요: {1}"
   },
-  "译文里有你屏蔽的词“{0}”，这句没有发到游戏里。": {
-    "zh-tw": "譯文裡有你封鎖的字詞「{0}」，這句沒有送到遊戲裡。",
-    "en": "The translation has your blocked word “{0}” in it, so it wasn't sent to the game.",
-    "ja": "訳文にNGワード「{0}」が入っていたので、ゲームには送りませんでした。",
-    "ko": "번역에 금지어 ‘{0}’이(가) 있어서 게임에 보내지 않았어요."
+  "这句里有你屏蔽的词“{0}”，没有发出去。": {
+    "zh-tw": "這句裡有你過濾的字詞「{0}」，沒有送出去。",
+    "en": "This sentence has your blocked word “{0}” in it, so it wasn't sent.",
+    "ja": "NGワード「{0}」が入っていたので、この文は送りませんでした。",
+    "ko": "금지어 ‘{0}’가 들어 있어서 이 문장은 보내지 않았어요."
+  },
+  "“超轻量”一次只能翻成一种语言。想同时发几种语言，换一种翻译方式。": {
+    "zh-tw": "「超輕量」一次只能翻成一種語言。想同時送出幾種語言，請換一種翻譯方式。",
+    "en": "“Ultra light” can only translate into one language at a time. To send several, pick another way to translate.",
+    "ja": "「超軽量」は一度に1つの言語にしか訳せません。複数の言語で送るには、別の翻訳方法を選んでください。",
+    "ko": "‘초경량’은 한 번에 한 언어로만 번역해요. 여러 언어로 보내려면 다른 번역 방식을 골라 주세요."
   },
   "等待太久，已跳过。": {
     "zh-tw": "等太久了，已跳過。",
@@ -4231,7 +4369,7 @@
   "撩人": {
     "zh-tw": "撩人",
     "en": "Flirty",
-    "ja": "色っぽい",
+    "ja": "思わせぶり",
     "ko": "플러팅"
   },
   "开心": {
@@ -4488,6 +4626,12 @@
     "ja": "今日の利用額が、設定した上限に達したので止めました。",
     "ko": "오늘 쓴 돈이 정해 둔 한도에 닿아서 번역을 멈췄어요."
   },
+  "今天的额度快用完了，剩下的留给你自己说话。别人说的话先不翻译。": {
+    "zh-tw": "今天的額度快用完了，剩下的留給你自己說話。別人說的話先不翻譯。",
+    "en": "Today's limit is almost used up. What's left is kept for what you say, so what others say isn't translated for now.",
+    "ja": "今日の上限まであと少しです。残りは自分の発言用に残すため、ほかの人の発言は訳さずに表示します。",
+    "ko": "오늘 한도가 거의 찼어요. 남은 건 내가 하는 말에 쓰고, 다른 사람 말은 번역하지 않고 보여 줘요."
+  },
   "省着用": {
     "zh-tw": "省著用",
     "en": "Saver",
@@ -4519,10 +4663,10 @@
     "ko": "최고 품질"
   },
   "带上更多前面的话和整本词典，反应也最快。大约多花一倍。": {
-    "zh-tw": "帶上更多前面的話和整本詞典，反應也最快。大約多花一倍。",
-    "en": "Remembers more of the talk and your whole word list, and answers fastest. Costs about twice as much. ",
+    "zh-tw": "帶上更多前面的話和整本字典，反應也最快。大約多花一倍。",
+    "en": "Remembers more of the talk and your whole dictionary, and answers fastest. Costs about twice as much. ",
     "ja": "会話をもっと長く覚え、辞書も全部使い、反応も最速です。料金は約2倍です。",
-    "ko": "대화를 더 많이 기억하고 단어장도 전부 쓰고, 반응도 제일 빨라요. 비용은 약 두 배예요. "
+    "ko": "대화를 더 많이 기억하고 사전도 전부 쓰고, 반응도 제일 빨라요. 비용은 약 두 배예요. "
   },
   "今天 {0} / {1} 次，免费": {
     "zh-tw": "今天 {0} / {1} 次，免費",
@@ -4626,8 +4770,8 @@
     "ja": "今日の上限に達しました",
     "ko": "오늘 한도에 닿아서 멈췄어요"
   },
-  "今天一共问了 {0} 次。": {
-    "zh-tw": "今天一共問了 {0} 次。",
+  "今天一共用了 {0} 次。": {
+    "zh-tw": "今天一共用了 {0} 次。",
     "en": "{0} requests today. ",
     "ja": "今日は合計{0}回使いました。",
     "ko": "오늘 모두 {0}번 썼어요. "

@@ -276,11 +276,11 @@ public static class SetupTexts
             "This setup file looks damaged. Please download it again.",
             "セットアップファイルが壊れているようです。もう一度ダウンロードしてください。",
             "설치 파일이 손상된 것 같아요. 다시 내려받아 주세요."),
-        ["磁盘空间不够，至少还需要大约 {0}。腾出一点空间再试一次。"] = Entry(
-            "磁碟空間不夠，至少還需要大約 {0}。清出一點空間再試一次。",
+        ["磁盘空间不够，一共需要大约 {0}。腾出一点空间再试一次。"] = Entry(
+            "磁碟空間不夠，一共需要大約 {0}。清出一點空間再試一次。",
             "Not enough disk space — needs about {0}. Free up a little room and try again.",
-            "空き容量が足りません（あと {0} ほど必要です）。少し空けてからもう一度試してください。",
-            "디스크 공간이 부족해요. 약 {0} 정도 더 필요해요. 공간을 조금 비운 뒤 다시 시도해 주세요."),
+            "空き容量が足りません（全部で {0} ほど必要です）。少し空けてからもう一度試してください。",
+            "디스크 공간이 부족해요. 모두 약 {0} 정도 필요해요. 공간을 조금 비운 뒤 다시 시도해 주세요."),
         ["安装位置无效，请换一个文件夹。"] = Entry(
             "安裝位置無效，請換一個資料夾。",
             "That folder can't be used for installing. Please pick another one.",
@@ -311,6 +311,11 @@ public static class SetupTexts
             "Setup was cancelled. Nothing was changed.",
             "インストールを中止しました。元のバージョンはそのままです。",
             "설치를 취소했어요. 원래 버전은 그대로예요."),
+        ["卸载已经取消，程序还在。"] = Entry(
+            "解除安裝已經取消，程式還在。",
+            "Uninstalling was cancelled. The program is still there.",
+            "アンインストールを中止しました。プログラムはそのままです。",
+            "제거를 취소했어요. 프로그램은 그대로 있어요."),
         ["没法打开翻译器：{0}"] = Entry(
             "沒法開啟翻譯器：{0}",
             "Couldn't open the translator: {0}",

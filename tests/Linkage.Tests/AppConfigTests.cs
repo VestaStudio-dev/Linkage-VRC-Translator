@@ -18,6 +18,31 @@ public class AppConfigTests
         Assert.InRange(config.Speech.MinSilence, 0.1f, 2f);
     }
 
+    /// <summary>Written by hand, by an AI or by a later version. The whole file would count as broken otherwise, and every key in it be gone.</summary>
+    [Fact]
+    public void One_strange_value_does_not_throw_the_other_settings_away()
+    {
+        var path = Path.GetTempFileName();
+        try
+        {
+            File.WriteAllText(path, """
+                { "from": "ja", "translation": { "usage": "Saver", "dailyLimit": "0.5" }, "chatbox": { "port": "9010" }, "extras": { "vrSubtitles": "ceiling" }, "later": { "a": 1 } }
+                """);
+            var config = AppConfig.Load(path);
+            Assert.Equal("ja", config.From);
+            Assert.Equal(UsageMode.Normal, config.Translation.Usage);
+            Assert.Equal(0.5, config.Translation.DailyLimit);
+            Assert.Equal(9010, config.Chatbox.Port);
+            Assert.Equal(VrPlace.Off, config.Extras.VrSubtitles);
+
+            (config.Translation.Usage, config.Extras.VrSubtitles) = (UsageMode.Best, VrPlace.Wrist);
+            config.Save(path);
+            config = AppConfig.Load(path);
+            Assert.Equal((UsageMode.Best, VrPlace.Wrist), (config.Translation.Usage, config.Extras.VrSubtitles));
+        }
+        finally { File.Delete(path); }
+    }
+
     [Fact]
     public void What_makes_no_sense_in_the_file_does_not_stop_the_translator()
     {

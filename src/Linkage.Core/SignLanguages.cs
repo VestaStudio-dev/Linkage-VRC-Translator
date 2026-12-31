@@ -34,7 +34,7 @@ public static class SignLanguages
     /// <summary>One sentence about what is missing for the language the player translates into, or null.</summary>
     public static string? Advice(IReadOnlyList<string> installed, AppConfig config) =>
         !OfWindows.Contains(config.To) || Covers(installed, config.To) ? null
-            : T($"Windows 还认不出{Languages.Name(config.To)}的字：打开 Windows 设置里的“时间和语言 → 语言”，点“添加语言”，加上{Languages.Name(config.To)}就行。");
+            : T($"Windows 还认不出{Languages.Name(config.To)}的字：打开 Windows 的语言设置，点“添加语言”，加上{Languages.Name(config.To)}就行。");
 
     /// <summary>What cannot be read right now, for the settings, such as “泰语、印地语”.</summary>
     public static string Missing(IReadOnlyList<string> installed) =>

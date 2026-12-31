@@ -1,6 +1,8 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using System.Security;
 using System.Text.RegularExpressions;
+using Microsoft.Win32;
 using NAudio.CoreAudioApi;
 using NAudio.CoreAudioApi.Interfaces;
 using NAudio.Wave;
@@ -37,6 +39,8 @@ public static partial class AudioDevices
     {
         var real = microphones.Where(device => !IsVirtual(device)).ToList();
         return real.Find(device => device.UsedByGame)
+            // With Steam Link, the microphone of the headset arrives through such a program.
+            ?? microphones.FirstOrDefault(device => device.UsedByGame && Remote().IsMatch(device.Adapter))
             ?? real.Find(device => device.Id == usual)
             ?? real.Find(device => device.Id == calls)
             ?? real.OrderBy(device => Streamed().IsMatch(device.Adapter) ? 3 : Camera().IsMatch(device.Name) ? 2 : device.OnHead || Worn().IsMatch(device.Name) ? 0 : 1).FirstOrDefault()
@@ -57,6 +61,29 @@ public static partial class AudioDevices
     /// <summary>The other end of a cable: what has to be VRChat's microphone.</summary>
     public static SoundDevice? OtherEnd(SoundDevice cable, IReadOnlyList<SoundDevice> microphones) =>
         microphones.FirstOrDefault(device => device.Adapter == cable.Adapter);
+
+    /// <summary>
+    /// Whether the privacy settings of Windows keep programs like this one away from every microphone. Then opening
+    /// one fails with a message that explains nothing, or it only delivers silence.
+    /// </summary>
+    public static bool AreMicrophonesForbidden()
+    {
+        const string path = @"SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone";
+        try
+        {
+            return IsDenied(Registry.LocalMachine, path) || IsDenied(Registry.CurrentUser, path) || IsDenied(Registry.CurrentUser, path + @"\NonPackaged");
+        }
+        catch (Exception e) when (e is SecurityException or UnauthorizedAccessException or IOException)
+        {
+            return false;
+        }
+
+        static bool IsDenied(RegistryKey root, string path)
+        {
+            using var key = root.OpenSubKey(path);
+            return key?.GetValue("Value") as string == "Deny";
+        }
+    }
 
     /// <summary>All devices that are connected. Takes a moment while the game runs, so not on the window's own thread.</summary>
     public static (IReadOnlyList<SoundDevice> Devices, string? Usual, string? Calls) Read(DataFlow flow)

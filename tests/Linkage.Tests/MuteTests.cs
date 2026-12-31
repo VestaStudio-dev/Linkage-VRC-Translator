@@ -7,6 +7,7 @@ public sealed class MuteWatcherTests : IDisposable
 {
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(10);
     private readonly CancellationTokenSource _stop = new();
+    private volatile bool _isOpen;
     private readonly List<int> _ports = [];
     private bool? _state;
 
@@ -47,13 +48,17 @@ public sealed class MuteWatcherTests : IDisposable
         using var watcher = Watch(game.Port);
         await UntilAsync(() => _state == true);
 
+        Assert.False(watcher.IsGone);
         lock (_ports) _ports.Clear();
         game.Stop();
         await UntilAsync(() => _state != true);
+        // Nothing that is said in the room after the game was closed may be translated.
+        Assert.True(watcher.IsGone);
 
         using var restarted = new FakeVrchat { Muted = "true" };
         lock (_ports) _ports.Add(restarted.Port);
         await UntilAsync(() => _state == true);
+        Assert.False(watcher.IsGone);
     }
 
     [Fact]
@@ -81,12 +86,30 @@ public sealed class MuteWatcherTests : IDisposable
         using var watcher = Watch();
         await UntilAsync(() => !watcher.IsMuted);
         Assert.Null(_state);
+        // Some use it without the game, for example only with the subtitles for a stream.
+        Assert.False(watcher.IsGone);
+    }
+
+    [Fact]
+    public async Task A_game_without_its_OSC_is_not_gone()
+    {
+        using var game = new FakeVrchat { Muted = "true" };
+        _isOpen = true;
+        using var watcher = Watch(game.Port);
+        await UntilAsync(() => _state == true);
+        lock (_ports) _ports.Clear();
+        game.Stop();
+        await UntilAsync(() => _state == false);
+        Assert.False(watcher.IsMuted || watcher.IsGone);
+        _isOpen = false;
+        await UntilAsync(() => watcher.IsGone);
+        Assert.Null(_state);
     }
 
     private MuteWatcher Watch(params int[] ports)
     {
         _ports.AddRange(ports);
-        var watcher = new MuteWatcher(() => { lock (_ports) return _ports.ToArray(); });
+        var watcher = new MuteWatcher(() => { lock (_ports) return _ports.ToArray(); }, () => _isOpen);
         watcher.Changed += state => _state = state;
         _ = watcher.RunAsync(_stop.Token);
         return watcher;

@@ -37,19 +37,23 @@ Menus, posters, signs: click **Translate signs** or press a hotkey, and you can 
 
 ![A Japanese café sign, read by the cat and translated](docs/img/signs.en.webp)
 
-**There is more:** the translation read aloud, subtitles inside a SteamVR headset, subtitles for your stream, your heart rate or the song you are playing in the chatbox, and it works with VRChat on a Quest or PICO too.
+**There is more:** the translation read aloud, subtitles inside a SteamVR headset, subtitles for your stream, and your heart rate or the song you are playing in the chatbox. With VRChat on a Quest or PICO it works too, but only for your own words: talk near the PC, or type.
 
 <p align="center"><img src="docs/img/comic.en.webp" alt="Comic: two cats without a common language. The white cat thinks it is a dance lesson, the translator says “You’re on my tail!”, and they become friends." width="540"></p>
 
 ## Get started
 
 1. [Download the setup file](https://github.com/VestaStudio-dev/Linkage-VRC-Translator/releases/latest/download/Linkage-VRC-Translator-Setup.exe) and open it. It takes a few seconds and needs no administrator rights. (Rather not install anything? Take the [zip file](https://github.com/VestaStudio-dev/Linkage-VRC-Translator/releases/latest/download/Linkage-VRC-Translator-win-x64.zip).)
-2. Click **Download model** (240 MB or more, only once).
+2. Click **Download model** (240 MB or more, only once). Or click **Not now, look around first**: typing works without it.
 3. Press **Use this** on the big card. Done: that is the free online translation.
 4. In VRChat, press **R** and choose **Options → OSC → Enabled**.
 5. Click **Start translating** and talk!
 
+> **The browser holds the file back?** In Edge, choose **Keep**, then **Show more** and **Keep anyway**.
+>
 > **Windows says "Windows protected your PC"?** Click **More info**, then **Run anyway**. The file has no paid digital signature yet. With Smart App Control turned on, Windows 11 does not offer this choice, and the program cannot be installed.
+>
+> **Your antivirus program complains?** That can happen because the file is not signed. Download it only from our GitHub page, leave the scanner on, and [tell us](https://github.com/VestaStudio-dev/Linkage-VRC-Translator/issues/new/choose) what the alarm is called.
 
 Everything in detail: [How to use.txt](packaging/How%20to%20use.txt). Want an AI to set it up for you? Give it [this file](packaging/给%20AI%20看的说明%20%28for%20AI%20agents%29.md).
 
@@ -72,7 +76,8 @@ Moods work fully with your own key, a little with Free online, and not with the 
 
 - **Your voice stays on your PC.** It is turned into text right there.
 - **The text goes to the translation you chose.** Free online sends it to a server of Bilibili, which does not say whether it keeps it. Standard, Light and Ultra light send nothing at all.
-- **The same goes for what others say** while Listen to others is on. Their names are never sent.
+- **The same goes for what others say** while Listen to others is on. Names that the program reads from VRChat's log are never sent.
+- **Translate signs sends all the text in view** to that translation. This can include names above heads and other people's chat bubbles. The picture stays on your PC.
 - **Nothing is saved** unless you turn on the chat history. It then stays on your PC.
 - **Your API key is encrypted by Windows** and goes only to the service you chose.
 - **We have no server** and collect nothing.
@@ -81,6 +86,10 @@ Moods work fully with your own key, a little with Free online, and not with the 
 
 - It never uses your graphics card, so your game keeps it to itself.
 - When several people talk at once, it can mix them up.
+- It does not change VRChat. It uses OSC, an interface that VRChat itself offers.
+- **Connected, but nothing shows up?** In VRChat's chatbox settings, turn on **Show Own Chatbox**. Friends who want to read you need **Local Chatbox Visibility** on **Everyone**. Close other chatbox programs such as MagicChatbox.
+- Listen to others needs Windows 10 version 2004 or later. Wear headphones, or your microphone picks up their voices too.
+- **To update,** run the new setup file. Your settings and models stay. **Look for a new version** on the first page of the settings opens the download page; the program never looks by itself.
 - Not tried for real yet: subtitles inside a headset, a heart rate from a real watch, moving a real avatar along, and real keys of OpenAI, Claude and Doubao. Tell us how it goes!
 
 <a name="support"></a>

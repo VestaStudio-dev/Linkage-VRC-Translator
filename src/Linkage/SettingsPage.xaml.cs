@@ -373,8 +373,14 @@ public partial class SettingsPage : UserControl
 
     private void ClearHotkey(object sender, RoutedEventArgs e) => (sender == ClearSignsButton ? SignHotkeyInput : HotkeyInput).Text = "";
 
-    private void ShowStream(object sender, RoutedEventArgs? e) =>
-        StreamPanel.Visibility = StreamSwitch.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+    private void ShowStream(object sender, RoutedEventArgs? e)
+    {
+        var on = StreamSwitch.IsChecked == true;
+        StreamPanel.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
+        if (_filling || on == _config.Extras.StreamPage) return;
+        _config.Extras.StreamPage = on;
+        StreamChanged?.Invoke();
+    }
 
     private void CopyStreamAddress(object sender, RoutedEventArgs e) =>
         CopyFrom(CopyStreamButton, StreamPage.Address.TrimEnd('/'));
@@ -388,6 +394,8 @@ public partial class SettingsPage : UserControl
     private void OpenSupport(object sender, RoutedEventArgs e) => OpenPage(Product.SupportPage(Texts.Language));
 
     private void ReportProblem(object sender, RoutedEventArgs e) => OpenPage(Product.ProblemPage);
+
+    private void OpenNewest(object sender, RoutedEventArgs e) => OpenPage(Product.NewestPage);
 
     /// <summary>Leaves more room for the settings in a low window, and for long names in a narrow one.</summary>
     private void Arrange()

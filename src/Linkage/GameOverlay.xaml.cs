@@ -107,6 +107,13 @@ public partial class GameOverlay : Window
         _growing.Tick += (_, _) => Refresh();
         SourceInitialized += OnSourceInitialized;
         PreviewKeyDown += OnArrangeKeyDown;
+        // Alt+F4 while it is being moved only ends that. A closed window could never be shown again.
+        Closing += (_, e) =>
+        {
+            if (_closing) return;
+            e.Cancel = true;
+            EndArrange();
+        };
         PreviewMouseWheel += OnArrangeMouseWheel;
     }
 
@@ -250,6 +257,8 @@ public partial class GameOverlay : Window
         {
             // Fade out only when subtitles naturally expired; hide at once if focus left VRChat.
             HideOverlay(fade: !hasContent && state.Enabled && !state.OnHeadset && state.GameOrAppInForeground);
+            // Whoever comes back to the game in time still wants to read it.
+            if (hasContent && state is { Enabled: true, OnHeadset: false, VrOverlayConnected: false }) _tick.Start();
             return;
         }
 

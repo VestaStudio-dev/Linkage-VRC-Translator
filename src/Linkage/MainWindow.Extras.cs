@@ -58,13 +58,19 @@ public partial class MainWindow
     }
 
     /// <summary>
+    /// The model for the player's own language, which is asked for at the start, is enough. Whoever has put that off
+    /// may have fetched another one in the settings.
+    /// </summary>
+    private bool CanHearOthers() => CanHear(_config.From) || _speechPutOff && OthersListener.Usable(_config, new ModelFiles(_config.Speech.ModelDir)) != null;
+
+    /// <summary>
     /// Listens as long as the switch is on, also for somebody who does not say anything themselves. It waits
     /// for the game before it loads anything.
     /// </summary>
     /// <param name="again">Whether something has changed that is only read at the start.</param>
     private void ApplyOthers(bool again = false)
     {
-        var wanted = HearsOthers && !_closing && CanHear(_config.From) && CanTranslate() && _config.Translation.FindMissing() == null;
+        var wanted = HearsOthers && !_closing && CanHearOthers() && CanTranslate() && _config.Translation.FindMissing() == null;
         if (_others != null && (again || !wanted))
         {
             _othersEnd = _others.StopAsync();
@@ -134,14 +140,7 @@ public partial class MainWindow
         var extras = _config.Extras;
         Topmost = extras.OnTop;
         ApplyHotkeys();
-
-        // One that has failed gets another chance.
-        if (extras.StreamPage != (_page is { Work.IsCompleted: false }))
-        {
-            if (_page != null) _pageEnd = _page.StopAsync();
-            _streamPage = extras.StreamPage ? new StreamPage() : null;
-            _page = _streamPage == null ? null : StartExtra(_pageEnd, _streamPage.RunAsync, T("OBS 字幕页面打不开"));
-        }
+        ApplyStreamPage();
         // SteamVR has nothing to do with a game that runs in the headset itself.
         var vrPlace = _config.Chatbox.OnHeadset ? VrPlace.Off : extras.VrSubtitles;
         if (vrPlace != _vrPlace)
@@ -156,6 +155,15 @@ public partial class MainWindow
             _overlay = overlay == null ? null : StartExtra(_overlayEnd, overlay.RunAsync, T("VR 字幕出了问题"));
         }
         ApplyGameOverlay();
+    }
+
+    private void ApplyStreamPage()
+    {
+        // One that has failed gets another chance.
+        if (_config.Extras.StreamPage == (_page is { Work.IsCompleted: false })) return;
+        if (_page != null) _pageEnd = _page.StopAsync();
+        _streamPage = _config.Extras.StreamPage ? new StreamPage() : null;
+        _page = _streamPage == null ? null : StartExtra(_pageEnd, _streamPage.RunAsync, T("OBS 字幕页面打不开"));
     }
 
     // ---- Desktop subtitles over VRChat ----

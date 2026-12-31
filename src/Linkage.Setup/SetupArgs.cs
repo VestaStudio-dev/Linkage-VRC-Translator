@@ -20,6 +20,9 @@ public sealed class SetupArgs
     /// <summary>With /D= the user's data folder in %LOCALAPPDATA%\VrcTranslator is never touched.</summary>
     public bool AllowsTouchingDataFolder => CustomDirectory == null;
 
+    /// <summary>For the same reason, null with /D=.</summary>
+    public string? UnpackedDir => CustomDirectory == null ? InstallPaths.UnpackedDir : null;
+
     public static SetupArgs Parse(string[] args)
     {
         var parsed = new SetupArgs();

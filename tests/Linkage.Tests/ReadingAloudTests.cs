@@ -145,6 +145,46 @@ public class ReadingAloudTests
     }
 
     [Fact]
+    public async Task A_natural_voice_gets_another_chance_when_Windows_cannot_speak_either()
+    {
+        var tries = 0;
+        using var voice = new VoiceOutput(
+            () => ++tries < 3 ? throw new UserFacingException("内存不够。") : new NaturalSpeaker(new VoiceConfig(), "ja", () => new FakeEngine(_log), _ => new FakeOutput(_log)),
+            () => throw new UserFacingException("Windows 里还没有日语的声音。"), _problems.Add) { TryAgainAfter = TimeSpan.Zero };
+        voice.Say("いち");
+        voice.Say("に");
+        await voice.FinishAsync().WaitAsync(Limit);
+        Assert.Equal(["speak に"], _log.Where(entry => entry.StartsWith("speak")));
+        Assert.Equal(["自然的声音用不了：内存不够。Windows 里还没有日语的声音。"], _problems);
+    }
+
+    [Fact]
+    public async Task It_also_gets_one_when_the_voice_of_Windows_fails_while_speaking()
+    {
+        var tries = 0;
+        using var voice = new VoiceOutput(
+            () => ++tries < 2 ? throw new UserFacingException("内存不够。") : new NaturalSpeaker(new VoiceConfig(), "ja", () => new FakeEngine(_log), _ => new FakeOutput(_log)),
+            () => new FakeWindows(_log) { Failure = new InvalidOperationException("broken") }, _problems.Add) { TryAgainAfter = TimeSpan.Zero };
+        voice.Say("いち");
+        voice.Say("に");
+        await voice.FinishAsync().WaitAsync(Limit);
+        Assert.Equal(["speak に"], _log.Where(entry => entry.StartsWith("speak")));
+        Assert.Contains("windows gone", _log);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Only_what_comes_out_of_a_loudspeaker_can_come_back(bool isHeardHere)
+    {
+        using var voice = new VoiceOutput(null, Windows, _problems.Add, () => isHeardHere);
+        voice.Say("Hello everyone.");
+        await voice.FinishAsync().WaitAsync(Limit);
+        Assert.Equal(isHeardHere, voice.IsEcho(new Utterance("hello everyone", Stopwatch.GetTimestamp(), default)));
+        Assert.False(voice.IsEcho(new Utterance("something else", Stopwatch.GetTimestamp(), default)));
+    }
+
+    [Fact]
     public async Task A_missing_device_is_reported_once_and_never_replaced_by_the_speakers()
     {
         const string reason = "找不到用来念译文的声音设备“CABLE Input”。";
@@ -463,7 +503,14 @@ public class ReadingAloudTests
 
     private sealed class FakeWindows(ConcurrentQueue<string> log) : ISpeaker
     {
-        public void Say(string text) => log.Enqueue("windows " + text);
+        public Exception? Failure { get; init; }
+
+        public void Say(string text)
+        {
+            if (Failure != null) throw Failure;
+            log.Enqueue("windows " + text);
+        }
+
         public void Stop() => log.Enqueue("windows stop");
         public void Dispose() => log.Enqueue("windows gone");
     }

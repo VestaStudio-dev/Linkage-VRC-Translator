@@ -238,7 +238,7 @@ public sealed class TiersLanguageTests : IDisposable
         if (language == "en")
         {
             Assert.Equal(["Free online", "Best", "Free key", "Standard", "Light", "Ultra light"], rows.Select(t => t.Name));
-            Assert.Equal("A few dollars last long", rows[1].Cost);
+            Assert.Equal("A few dollars go a long way", rows[1].Cost);
         }
     }
 }

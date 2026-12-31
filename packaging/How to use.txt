@@ -12,14 +12,23 @@ Getting started
 1. Double-click Linkage-VRC-Translator-Setup.exe and click "Install". It takes seconds.
    It needs no administrator rights and installs only for your Windows account
    (into %LOCALAPPDATA%\Programs\Linkage VRC Translator), with a Start menu entry and a
-   desktop icon (you can turn that one off). To update later, run the new setup file again;
-   your settings and keys stay. (Prefer not to install anything? Unzip the zip
-   file and double-click VrcTranslator.exe.)
+   desktop icon (you can turn that one off). To update later, run the new setup file;
+   your settings, keys and models stay. "Look for a new version" on the "Basics"
+   page of the settings opens the download page; the program never looks by
+   itself. (Prefer not to install anything? Unzip the zip file and double-click
+   VrcTranslator.exe.)
+   If your browser holds the file back: in Edge, choose "Keep", then "Show more"
+   and "Keep anyway".
    If Windows says "Windows protected your PC", click "More info" and then
    "Run anyway". The file is not digitally signed yet. With Smart App Control
    turned on, Windows 11 does not offer this choice, and there is no way around
    it yet.
-2. Click "Download model". 240 MB or more, only once.
+   If your antivirus program complains: that can happen because the file is not
+   signed. Download it only from our GitHub page
+   (https://github.com/VestaStudio-dev/Linkage-VRC-Translator), leave the
+   scanner on, and tell us there what the alarm is called.
+2. Click "Download model". 240 MB or more, only once. Or click "Not now, look
+   around first": typing works without it.
    If it does not get anywhere, turn off your VPN, proxy or game booster and try
    again, or click "Use my browser instead": when your browser has the file, it
    installs by itself. If nothing happens, drag the file into the window.
@@ -40,14 +49,15 @@ Getting started
    Settings → "Translate" → "Pick another way"). Besides "Free online", they are:
    - Best: your own paid API key that costs a little (DeepSeek, Doubao, OpenAI,
      Claude and others) — best quality, full tones, no daily limit. Outside
-     mainland China, 5 dollars on OpenRouter pay for well over ten thousand
+     mainland China, 5 dollars on OpenRouter pay for more than 100,000
      sentences with a cheap DeepSeek model, or you can use DeepSeek's own site.
      In mainland China, use DeepSeek.
    - Free key: register on a service's site and paste a free key (a line of
      letters that works like a password); better translations than on this PC,
      tones work, and you get a free allowance each day. Outside mainland China,
-     it starts with Groq (a few dozen sentences a day, 18 or older; Gemini and
-     others work too). In mainland China, use Zhipu (recommended there).
+     it starts with Groq (about 100 sentences a day and at most 10 a minute,
+     18 or older; Gemini and others work too). In mainland China, use Zhipu
+     (recommended there).
    - Standard: Index-Translate-2B on this PC. 1.3 GB download, about 1.4 GB of
      memory. Most everyday chat comes out right; on one test PC a sentence takes
      about a second (slower PCs take longer).
@@ -67,8 +77,8 @@ Getting started
    the best quality and tones uses a key of their own ("Best" or "Free key").
    - Already have a key from somewhere else? Doubao, OpenAI, Claude, Gemini,
      Qwen and SiliconFlow work too: Settings, "Translate", "Service, key and
-     model". (OpenAI, Claude and Doubao (BytePlus) are not offered in mainland
-     China.)
+     model". (OpenAI, Claude, Gemini and Doubao (BytePlus) are not offered in
+     mainland China.)
    Getting a key at OpenRouter (18 or older): sign in with your email or Google
    account, press "Create", copy the key, and go back to the translator — it
    recognises the key and tries a sentence by itself. About 50 sentences a day
@@ -80,6 +90,11 @@ Getting started
    OSC, Enabled. This lets the game receive the translations and changes nothing
    else. You can do it while the speech model downloads. Later, "How to connect"
    at the bottom of the main page shows the steps again.
+   The translator does not change VRChat; OSC is an interface that VRChat itself
+   offers.
+   Connected, but nothing shows above your head? In VRChat's chatbox settings,
+   turn on "Show Own Chatbox". Whoever wants to read you needs "Local Chatbox
+   Visibility" on "Everyone". Close other chatbox programs such as MagicChatbox.
 5. Click "Start translating" and just talk.
 
 
@@ -104,7 +119,8 @@ What it costs
 Good to know
 
 - To follow what others say, turn on "Listen to others" in the main window. You
-  don't have to click "Start translating" for that.
+  don't have to click "Start translating" for that. It needs Windows 10 version
+  2004 or later. Wear headphones, or your microphone picks up their voices too.
 - Who is speaking: with "Show names" on (it is by default) you see a name as soon
   as it is known. VRChat only tells who is in the room, not who is speaking, so a
   name comes by itself only when nobody else can have been it. Others get a
@@ -125,7 +141,10 @@ Good to know
 - Said something wrong? Within half a minute, click the × on the speech bubble
   or press Esc to wipe it off your head, or click the pencil to correct it.
 - Always muted, chatting only through the chatbox? Start translating, then click
-  "Translate anyway" at the bottom of the window.
+  "Translate anyway" at the bottom of the window. The translator only knows that
+  you are muted while OSC is on.
+- When you close VRChat, it stops listening to you by itself, and goes on when
+  the game is back.
 
 
 Let an AI set it up
@@ -145,7 +164,9 @@ On the "Basics" page of the settings, under "Where VRChat runs", choose
 "Standalone (Quest, PICO)" and enter the IP address of the headset. You find it
 in the headset's Wi-Fi settings, in the details of the network. Both must be on
 the same network. The translator can't tell when you mute yourself in the
-headset, so press "Stop" when you don't want to be translated.
+headset, so press "Stop" when you don't want to be translated. Only your own
+words are translated this way: hearing others, subtitles, signs and reading
+aloud need VRChat on the PC.
 
 The window follows the language of Windows. You can change it at the very top
 of the "Basics" page of the settings.
@@ -175,11 +196,12 @@ With "Free online", what you say is sent as text to Bilibili's server
 does not say whether it keeps the texts. With another cloud service, what you
 say is sent as text to the service you picked. With "Listen to others" on, so
 is what others say. "Translate signs" never saves or sends the picture, only
-the text it found when you use an online service.
+the text it found when you use an online service. That is all the text in view,
+which can include names above heads and other people's chat bubbles.
 With "Show names" on, the program reads the log that VRChat keeps on your PC,
-only to find who is in the room. Names are never sent to the translation
-service, but they do appear in stream subtitles and in the chat history if you
-have turned those on.
+only to find who is in the room. Names from this log are never sent to the
+translation service, but they do appear in stream subtitles and in the chat
+history if you have turned those on.
 The translator has no server of its own and collects nothing.
 
 

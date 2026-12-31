@@ -235,6 +235,17 @@ public sealed class ChatboxSendingTests : IDisposable
         await running.WaitAsync(Patience);
     }
 
+    [Fact]
+    public async Task Arabic_is_sent_the_way_it_has_to_look()
+    {
+        using var chatbox = Open();
+        chatbox.Show("مرحبا VRChat!", "");
+        chatbox.Complete();
+        await chatbox.RunAsync(CancellationToken.None).WaitAsync(Patience);
+
+        Assert.Equal(Input("!VRChat \uFE8E\uFE92\uFEA3\uFEAE\uFEE3"), await ReceiveAsync());
+    }
+
     private Chatbox Open(int minIntervalMs = 1, int pageHoldMs = 1) => new(new ChatboxConfig
     {
         Port = ((IPEndPoint)_vrchat.Client.LocalEndPoint!).Port,

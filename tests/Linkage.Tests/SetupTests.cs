@@ -1,4 +1,6 @@
+using System.Diagnostics;
 using System.IO.Compression;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
 using VrcTranslator.Setup;
@@ -241,6 +243,60 @@ public sealed partial class SetupTests : IDisposable
     }
 
     [Fact]
+    public void Nothing_happens_to_a_folder_somewhere_else_that_a_link_leads_to()
+    {
+        var (target, elsewhere) = (Path.Combine(_root, "app"), Path.Combine(_root, "elsewhere"));
+        Directory.CreateDirectory(Path.Combine(elsewhere, "empty"));
+        File.WriteAllText(Path.Combine(elsewhere, "mine.txt"), "mine");
+        Installer.Install(OptionsFor(PackBundle("stub-1", ("VrcTranslator.exe", "v1"), ("engine/a.dll", "dll")), target), progress: null, CancellationToken.None);
+        Link(Path.Combine(target, "engine", "link"), elsewhere);
+
+        Installer.Install(OptionsFor(PackBundle("stub-2", ("VrcTranslator.exe", "v2"), ("engine/b.dll", "dll")), target), progress: null, CancellationToken.None);
+        Assert.Equal("mine", File.ReadAllText(Path.Combine(elsewhere, "mine.txt")));
+        Assert.Equal("mine", File.ReadAllText(Path.Combine(target, "engine", "link", "mine.txt")));
+        Assert.True(File.GetAttributes(Path.Combine(target, "engine", "link")).HasFlag(FileAttributes.ReparsePoint));
+        AssertNoTempSiblings(_root);
+
+        Installer.Uninstall(new UninstallOptions { InstallDir = target, NoShortcuts = true, NoRegistry = true }, progress: null, CancellationToken.None);
+        Assert.False(File.Exists(Path.Combine(target, "VrcTranslator.exe")));
+        Assert.True(Directory.Exists(Path.Combine(elsewhere, "empty")));
+        Assert.Equal("mine", File.ReadAllText(Path.Combine(elsewhere, "mine.txt")));
+    }
+
+    [Fact]
+    public void A_file_of_the_player_stays_when_the_new_version_brings_one_with_its_name()
+    {
+        var target = Path.Combine(_root, "app");
+        var v2 = PackBundle("stub-2", ("VrcTranslator.exe", "v2"), ("engine/notes.txt", "ours"));
+        Installer.Install(OptionsFor(PackBundle("stub-1", ("VrcTranslator.exe", "v1"), ("engine/a.dll", "dll")), target), progress: null, CancellationToken.None);
+        File.WriteAllText(Path.Combine(target, "engine", "notes.txt"), "mine");
+        File.WriteAllText(Path.Combine(target, "engine", "notes (2).txt"), "mine too");
+
+        // The second time, the file with this name is ours, and only the others are the player's.
+        for (var i = 0; i < 2; i++)
+        {
+            Installer.Install(OptionsFor(v2, target), progress: null, CancellationToken.None);
+
+            Assert.Equal("ours", File.ReadAllText(Path.Combine(target, "engine", "notes.txt")));
+            Assert.Equal(["mine", "mine too", "ours"], Directory.GetFiles(Path.Combine(target, "engine")).Select(File.ReadAllText).Order());
+            AssertNoTempSiblings(_root);
+        }
+    }
+
+    [Fact]
+    public void Without_a_record_an_earlier_version_of_a_file_is_not_taken_for_one_of_the_player()
+    {
+        var target = Folder("app", "VrcTranslator.exe", "engine/a.dll", "my-notes.txt");
+
+        Installer.Install(OptionsFor(PackBundle("stub", ("VrcTranslator.exe", "v1"), ("engine/a.dll", "dll")), target), progress: null, CancellationToken.None);
+
+        Assert.Equal("v1", File.ReadAllText(Path.Combine(target, "VrcTranslator.exe")));
+        Assert.Equal(["a.dll"], Directory.GetFiles(Path.Combine(target, "engine")).Select(Path.GetFileName));
+        Assert.True(File.Exists(Path.Combine(target, "my-notes.txt")));
+        Assert.False(File.Exists(Path.Combine(target, "VrcTranslator (2).exe")));
+    }
+
+    [Fact]
     public void A_file_of_somebody_else_that_cannot_be_moved_is_not_deleted()
     {
         var target = Path.Combine(_root, "app");
@@ -268,6 +324,25 @@ public sealed partial class SetupTests : IDisposable
     }
 
     [Fact]
+    public void Whoever_comes_back_can_install_again_where_an_uninstall_has_left_something()
+    {
+        var target = Path.Combine(_root, "app");
+        var options = OptionsFor(PackBundle("stub", ("VrcTranslator.exe", "v1")), target);
+        options.IsOwnFolder = true;
+        Installer.Install(options, progress: null, CancellationToken.None);
+        File.WriteAllText(Path.Combine(target, "my-notes.txt"), "keep-me");
+        // As when the uninstaller could not delete itself in the end.
+        Installer.Uninstall(new UninstallOptions { InstallDir = target, CurrentExecutablePath = Path.Combine(target, InstallPaths.UninstallerName), NoShortcuts = true, NoRegistry = true }, progress: null, CancellationToken.None);
+        Assert.False(Installer.IsAlreadyInstalled(target));
+
+        Installer.Install(options, progress: null, CancellationToken.None);
+
+        Assert.Equal("v1", File.ReadAllText(Path.Combine(target, "VrcTranslator.exe")));
+        Assert.Equal("keep-me", File.ReadAllText(Path.Combine(target, "my-notes.txt")));
+        AssertNoTempSiblings(_root);
+    }
+
+    [Fact]
     public void Rolls_back_to_old_version_if_final_swap_fails()
     {
         var target = Path.Combine(_root, "app");
@@ -291,7 +366,143 @@ public sealed partial class SetupTests : IDisposable
         AssertNoTempSiblings(_root);
     }
 
+    // ---- What an interrupted setup and earlier versions leave behind ----
+
+    [Fact]
+    public void An_abandoned_setup_is_cleaned_up_by_the_next_one_and_nothing_else()
+    {
+        var target = Path.Combine(_root, "app");
+        var elsewhere = Folder("elsewhere", "precious.txt");
+        var id = Guid.NewGuid().ToString("N");
+        var abandoned = Folder($".app.new.{id}", "engine/half.dll");
+        string[] others = [Folder(".app.new.notes", "mine.txt"), Folder($".other.new.{id}", "mine.txt"), Folder($".app.old.{id}", "mine.txt"), Folder($"app.new.{id}", "mine.txt")];
+        var link = Path.Combine(_root, $".app.new.{Guid.NewGuid():N}");
+        Link(link, elsewhere);
+
+        // Its room counts, or the next setup would not fit any more.
+        var options = OptionsFor(PackBundle("stub", ("VrcTranslator.exe", "v1")), target);
+        options.GetFreeSpace = _ => Directory.Exists(abandoned) ? 0 : long.MaxValue;
+        Installer.Install(options, progress: null, CancellationToken.None);
+
+        Assert.False(Directory.Exists(abandoned));
+        Assert.All(others, folder => Assert.True(File.Exists(Path.Combine(folder, "mine.txt"))));
+        Assert.True(Directory.Exists(link));
+        Assert.True(File.Exists(Path.Combine(elsewhere, "precious.txt")));
+    }
+
+    [Fact]
+    public void A_setup_leaves_another_one_alone_that_is_still_at_work()
+    {
+        var target = Path.Combine(_root, "app");
+        var second = PackBundle("stub-2", ("VrcTranslator.exe", "second"));
+        var started = false;
+        var progress = new AtOnce(now =>
+        {
+            // Everything is unpacked then, and no file open by chance.
+            if (started || now.CanCancel) return;
+            started = true;
+            Installer.Install(OptionsFor(second, target), progress: null, CancellationToken.None);
+        });
+
+        Installer.Install(OptionsFor(PackBundle("stub-1", ("VrcTranslator.exe", "first"), ("a.txt", "a"), ("b.txt", "b")), target), progress, CancellationToken.None);
+
+        Assert.True(started);
+        Assert.Equal("first", File.ReadAllText(Path.Combine(target, "VrcTranslator.exe")));
+        AssertNoTempSiblings(_root);
+    }
+
+    [Fact]
+    public void Libraries_unpacked_for_earlier_versions_go_with_an_update_and_with_the_program()
+    {
+        var target = Path.Combine(_root, "app");
+        var unpacked = Path.Combine(_root, ".net", "VrcTranslator");
+        var options = OptionsFor(PackBundle("stub", ("VrcTranslator.exe", "v1")), target);
+        options.UnpackedDir = unpacked;
+        var stranger = Folder(".net/VrcTranslator/stranger", "other.dll");
+        var elsewhere = Folder("elsewhere", "sherpa-onnx-c-api.dll");
+        Link(Path.Combine(unpacked, "link"), elsewhere);
+        var changed = Folder(".net/VrcTranslator/changed", "sherpa-onnx-c-api.dll");
+        Link(Path.Combine(changed, "link"), elsewhere);
+
+        foreach (var work in new Action[]
+        {
+            () => Installer.Install(options, progress: null, CancellationToken.None),
+            () => Installer.Uninstall(new UninstallOptions { InstallDir = target, UnpackedDir = unpacked, NoShortcuts = true, NoRegistry = true }, progress: null, CancellationToken.None),
+        })
+        {
+            var earlier = Folder(".net/VrcTranslator/N9j3tiw8Xg9I", "sherpa-onnx-c-api.dll", "onnxruntime.dll", "renamed/linkage-ort.dll");
+            var used = Folder(".net/VrcTranslator/0y7oH7Rg7599", "sherpa-onnx-c-api.dll", "bergamot.dll");
+            // As a running copy has it: loaded, with no file open.
+            var library = Path.Combine(used, "wpfgfx_cor3.dll");
+            File.Copy(Path.Combine(Environment.SystemDirectory, "version.dll"), library, overwrite: true);
+            var loaded = NativeLibrary.Load(library);
+            try
+            {
+                work();
+            }
+            finally
+            {
+                NativeLibrary.Free(loaded);
+            }
+
+            Assert.False(Directory.Exists(earlier));
+            Assert.Equal(3, Directory.GetFiles(used).Length);
+            Assert.True(File.Exists(Path.Combine(stranger, "other.dll")));
+            Assert.True(File.Exists(Path.Combine(elsewhere, "sherpa-onnx-c-api.dll")));
+            Assert.True(File.Exists(Path.Combine(changed, "sherpa-onnx-c-api.dll")));
+            Assert.Equal(["0y7oH7Rg7599", "changed", "link", "stranger"], Directory.GetDirectories(unpacked).Select(Path.GetFileName).Order());
+        }
+    }
+
+    [Fact]
+    public void Unpacked_libraries_behind_a_link_stay_and_so_do_those_of_a_trial_run()
+    {
+        var elsewhere = Folder("elsewhere/N9j3tiw8Xg9I", "sherpa-onnx-c-api.dll");
+        Directory.CreateDirectory(Path.Combine(_root, ".net"));
+        Link(Path.Combine(_root, ".net", "VrcTranslator"), Path.GetDirectoryName(elsewhere)!);
+        var options = OptionsFor(PackBundle("stub", ("VrcTranslator.exe", "v1")), Path.Combine(_root, "app"));
+        options.UnpackedDir = Path.Combine(_root, ".net", "VrcTranslator");
+
+        Installer.Install(options, progress: null, CancellationToken.None);
+
+        Assert.True(File.Exists(Path.Combine(elsewhere, "sherpa-onnx-c-api.dll")));
+        Assert.Equal(InstallPaths.UnpackedDir, SetupArgs.Parse([]).UnpackedDir);
+        Assert.Null(SetupArgs.Parse(["/D=C:\\trial"]).UnpackedDir);
+    }
+
     // ---- Uninstall ----
+
+    [Theory]
+    [InlineData("app/VrcTranslator.exe")]
+    [InlineData("data/models/voice.onnx")]
+    public void A_second_try_finishes_an_uninstall_that_a_file_in_use_has_stopped(string inUse)
+    {
+        var (target, data) = (Path.Combine(_root, "app"), Folder("data", "config.json", "models/voice.onnx"));
+        Installer.Install(OptionsFor(PackBundle("stub", ("LICENSE.txt", "text"), ("VrcTranslator.exe", "app"), ("engine/a.dll", "dll")), target), progress: null, CancellationToken.None);
+        var uninstaller = Path.Combine(target, InstallPaths.UninstallerName);
+        UninstallResult Try() => Installer.Uninstall(new UninstallOptions
+        {
+            InstallDir = target,
+            CurrentExecutablePath = uninstaller,
+            DataDir = data,
+            DeleteDataDir = true,
+            AllowsTouchingDataFolder = true,
+            NoShortcuts = true,
+            NoRegistry = true,
+        }, progress: null, CancellationToken.None);
+
+        using (File.Open(Path.Combine(_root, inUse), FileMode.Open, FileAccess.Read, FileShare.Read))
+            Assert.True(Assert.Throws<SetupException>(Try).CanRetry);
+        // Started from Windows' list of installed programs again, it still knows what it is.
+        Assert.True(File.Exists(uninstaller));
+        Assert.True(Installer.IsAlreadyInstalled(target));
+
+        var result = Try();
+        Assert.Equal(uninstaller, result.SelfDeleteExecutable);
+        Assert.True(result.DeletedDataDir);
+        Assert.False(Directory.Exists(data));
+        Assert.Equal([InstallPaths.UninstallerName], Directory.EnumerateFileSystemEntries(target).Select(Path.GetFileName));
+    }
 
     [Fact]
     public void Uninstall_removes_installed_files_and_empty_folders_while_leaving_foreign_files_alone()
@@ -544,6 +755,31 @@ public sealed partial class SetupTests : IDisposable
         }
         Bundle.Pack(stubPath, zipPath, outPath);
         return outPath;
+    }
+
+    private string Folder(string name, params string[] files)
+    {
+        var folder = Path.Combine(_root, name);
+        foreach (var file in files.Select(file => Path.Combine(folder, file)))
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+            File.WriteAllText(file, "x");
+        }
+        return folder;
+    }
+
+    /// <summary>A junction, which needs no special rights.</summary>
+    private static void Link(string path, string target)
+    {
+        using var process = Process.Start(new ProcessStartInfo("cmd.exe", $"/d /c mklink /J \"{Path.GetFullPath(path)}\" \"{Path.GetFullPath(target)}\"") { CreateNoWindow = true, UseShellExecute = false, RedirectStandardOutput = true })!;
+        process.StandardOutput.ReadToEnd();
+        process.WaitForExit();
+        Assert.Equal(0, process.ExitCode);
+    }
+
+    private sealed class AtOnce(Action<InstallProgress> report) : IProgress<InstallProgress>
+    {
+        public void Report(InstallProgress value) => report(value);
     }
 
     private static void AssertNoTempSiblings(string parentDir) =>

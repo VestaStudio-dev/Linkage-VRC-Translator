@@ -3,7 +3,11 @@ using System.Threading.Channels;
 
 namespace VrcTranslator;
 
-public sealed record Translated(Utterance Source, string Text, TimeSpan FirstWord, TimeSpan Total);
+public sealed record Translated(Utterance Source, string Text, TimeSpan FirstWord, TimeSpan Total)
+{
+    /// <summary>Whether a blocked word is in it, so that nobody but the player may see it.</summary>
+    public bool IsHeldBack { get; init; }
+}
 
 /// <summary>
 /// Translates sentences strictly one after another, so they can never be shown out of order and each

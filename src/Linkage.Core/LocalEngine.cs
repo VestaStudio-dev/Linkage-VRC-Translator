@@ -26,6 +26,9 @@ public static class LocalEngine
     /// <summary>Ends the engine right away, as before its model is deleted.</summary>
     public static void End() => Host.End();
 
+    /// <summary>Ends it only when it works with <paramref name="model"/>.</summary>
+    public static void End(LocalModel model) => Host.End(model);
+
     private static async Task<IEngine> StartAsync(string modelDir, LocalModel model, CancellationToken cancel)
     {
         var package = model == LocalModel.Light ? ModelFiles.LightTranslation : ModelFiles.Translation;
@@ -160,6 +163,14 @@ internal sealed class EngineHost
         {
             _ = EndWhenFreeAsync(epoch);
         }
+    }
+
+    /// <summary>Only when it works with this model, so that its file can be deleted.</summary>
+    public void End(LocalModel model)
+    {
+        lock (_door)
+            if (_runningKey?.Model != model && _startingKey?.Model != model) return;
+        End();
     }
 
     private async Task<IEngine> RunStartAsync((string Dir, LocalModel Model) key, long epoch, CancellationTokenSource cts)

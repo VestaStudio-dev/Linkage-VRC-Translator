@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://vestastudio-dev.github.io/Linkage-VRC-Translator/sitemap.xml

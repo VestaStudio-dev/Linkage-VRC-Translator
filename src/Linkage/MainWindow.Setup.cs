@@ -16,6 +16,8 @@ public partial class MainWindow
     private static readonly Dictionary<string, ImageSource> TierPictures = [];
 
     private (string From, string To)? _languagesBefore;
+    /// <summary>Whether these are only what most people with this Windows speak, and not what was chosen before.</summary>
+    private bool _languagesGuessed;
     private UIElement? _beforeService;
     private LocalModel? _setupModel;
     private bool _setupFromLanguageChange;
@@ -25,6 +27,8 @@ public partial class MainWindow
     private ServiceLayout? _serviceLayout;
     private bool _comparing;
     private CancellationTokenSource? _download;
+    /// <summary>Set when somebody wants to look around, or only to type, before the speech model is there.</summary>
+    private bool _speechPutOff;
 
     private bool Undecided => Tiers.IsUndecided(_config);
 
@@ -42,7 +46,7 @@ public partial class MainWindow
             return true;
         }
         var (models, package) = (new ModelFiles(_config.Speech.ModelDir), ModelFiles.For(_config.From));
-        if (!models.Has(package))
+        if (!_speechPutOff && !models.Has(package))
         {
             ServicePage.Visibility = MainPage.Visibility = Visibility.Collapsed;
             SetupPage.Visibility = Visibility.Visible;
@@ -64,15 +68,17 @@ public partial class MainWindow
         SetupTitle.Text = T("先让它听懂你说话");
         SetupText.Text = (package == ModelFiles.Fast
             ? T($"要下载 {package.Megabytes} MB 的语音模型，只要一次。")
-            : T($"听懂{Languages.Name(_config.From)}要下载大一点的语音模型，{package.Megabytes} MB，只要一次。"))
+            : T($"听懂{Languages.Name(_config.From)}要下载大一点的语音模型，{package.Megabytes} MB，只要一次。用的时候大约占 1.6 GB 内存。"))
             + "\n" + T("你的录音不会离开这台电脑。");
         ShowDownloadControls(T("下载语音模型"));
+        var hasChanged = _languagesBefore != null && !_languagesGuessed;
         // Only the very first time, when both questions follow each other.
         SetupStep.Text = T("第 1 步，一共 2 步");
-        SetupStep.Visibility = Undecided && _languagesBefore == null && _beforeService == null ? Visibility.Visible : Visibility.Collapsed;
+        SetupStep.Visibility = Undecided && !hasChanged && _beforeService == null ? Visibility.Visible : Visibility.Collapsed;
 
         // Somebody who only looked at another language must be able to go back without downloading.
-        if (_languagesBefore == null && models.Has(ModelFiles.Fast))
+        _languagesGuessed = !hasChanged && models.Has(ModelFiles.Fast);
+        if (_languagesGuessed)
         {
             var usual = AppConfig.DefaultFor(Texts.Language);
             _languagesBefore = (usual.From, _config.To == usual.From ? usual.To : _config.To);
@@ -80,6 +86,7 @@ public partial class MainWindow
         // Windows is in a language that needs the large model, and not everybody wants that.
         _offersSmallModel = _languagesBefore == null && package != ModelFiles.Fast;
         SetupBack.Visibility = _languagesBefore == null && !_offersSmallModel ? Visibility.Collapsed : Visibility.Visible;
+        SetupLater.Visibility = hasChanged ? Visibility.Collapsed : Visibility.Visible;
         if (_languagesBefore is { } before) SetupBack.Content = T($"不下载，换回{Languages.Name(before.From)}");
         else if (_offersSmallModel) SetupBack.Content = T($"我说{Languages.Name(AppConfig.DefaultFor(Texts.Language).From)}，只下载 {ModelFiles.Fast.Megabytes} MB");
     }
@@ -97,7 +104,7 @@ public partial class MainWindow
         _setupFromLanguageChange = fromLanguageChange;
         ServicePage.Visibility = Settings.Visibility = MainPage.Visibility = Visibility.Collapsed;
         SetupPage.Visibility = Visibility.Visible;
-        SetupStep.Visibility = Visibility.Collapsed;
+        SetupStep.Visibility = SetupLater.Visibility = Visibility.Collapsed;
 
         var missing = new ModelFiles(_config.Speech.ModelDir).MissingMegabytes(package);
         var size = Tiers.FormatSize(missing > 0 ? missing : package.Megabytes);
@@ -541,7 +548,7 @@ public partial class MainWindow
             // Most people speak the language they read.
             var beforeSpeech = ModelFiles.For(_config.From);
             var beforeModel = _setupModel?.Package(_config);
-            var usual = AppConfig.DefaultFor(Texts.Language);
+            var usual = AppConfig.DefaultFor(Texts.Language, Texts.Language == Texts.OfWindows ? Texts.SpokenOfWindows : null);
             (_config.From, _config.To) = (usual.From, usual.To);
             if (_setupModel == null ? ModelFiles.For(_config.From) != beforeSpeech : !SamePackage(_setupModel.Package(_config), beforeModel))
             {
@@ -556,6 +563,8 @@ public partial class MainWindow
                 if (_setupModel is { } model) ShowTranslationSetup(model, _setupFromLanguageChange);
                 else ShowSetupIfNeeded();
             }
+            // The next question may not be answered today.
+            Save();
         });
 
         static bool SamePackage(ModelPackage? one, ModelPackage? other) =>
@@ -646,6 +655,19 @@ public partial class MainWindow
         Save();
         ApplyOthers();
         ShowTalkHint();
+    }
+
+    private void PutOffSetup(object sender, RoutedEventArgs e)
+    {
+        _download?.Cancel();
+        _download = null;
+        _speechPutOff = true;
+        _languagesBefore = null;
+        SetupPage.Visibility = Visibility.Collapsed;
+        if (Undecided && !Settings.IsDownloadingModel) AskForService();
+        else OpenMain();
+        // Another speech model that is there is enough for that.
+        ApplyOthers();
     }
 
     private async void DownloadModel(object sender, RoutedEventArgs e)

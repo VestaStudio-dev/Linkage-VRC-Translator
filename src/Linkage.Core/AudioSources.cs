@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using NAudio;
 using NAudio.CoreAudioApi;
 using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
@@ -39,6 +40,9 @@ public sealed class MicrophoneSource(string nameFilter) : IAudioSource
     /// <summary>Replaces <see cref="AudioDevices.RecordingNumber"/> in tests.</summary>
     public Func<string, int?> FindNumber { get; init; } = AudioDevices.RecordingNumber;
 
+    /// <summary>Replaces <see cref="AudioDevices.AreMicrophonesForbidden"/> in tests.</summary>
+    public Func<bool> IsForbidden { get; init; } = AudioDevices.AreMicrophonesForbidden;
+
     public event Action<string>? Connected;
     public event Action<string>? Lost;
 
@@ -77,7 +81,7 @@ public sealed class MicrophoneSource(string nameFilter) : IAudioSource
             }
             catch (Exception e) when (!cancel.IsCancellationRequested)
             {
-                reason = e.Message;
+                reason = Explain(e);
             }
             if (cancel.IsCancellationRequested) return;
 
@@ -86,6 +90,14 @@ public sealed class MicrophoneSource(string nameFilter) : IAudioSource
             await Task.Delay(RetryDelay, cancel).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
         }
     }
+
+    internal string Explain(Exception problem) => problem is not MmException failure ? problem.Message
+        : IsForbidden() ? Forbidden().Message
+        : failure.Result == MmResult.AlreadyAllocated ? T("它正被别的程序独占")
+        : problem.Message;
+
+    internal static UserFacingException Forbidden() =>
+        new UserFacingException("Windows 不让桌面应用用麦克风，要在 Windows 设置的“隐私和安全性 > 麦克风”里打开");
 
     /// <summary>Picks which microphone to open right now, without opening any audio device.</summary>
     internal PickedMicrophone Pick()
@@ -148,12 +160,15 @@ public sealed class MicrophoneSource(string nameFilter) : IAudioSource
         var stopped = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var lastAudio = Stopwatch.GetTimestamp();
         var connected = false;
+        var isForbidden = IsForbidden();
         var silence = new SilenceAlarm(TimeSpan.FromMinutes(1));
 
         capture.DataAvailable += (_, e) =>
         {
             Volatile.Write(ref lastAudio, Stopwatch.GetTimestamp());
-            if (!connected && e.BytesRecorded > 0)
+            var samples = new float[e.BytesRecorded / 2];
+            for (var i = 0; i < samples.Length; i++) samples[i] = BitConverter.ToInt16(e.Buffer, i * 2) / 32768f;
+            if (!connected && samples.Length > 0 && !(isForbidden && samples.All(sample => sample == 0)))
             {
                 connected = true;
                 // This thread only copies audio. Being held up by the game would lose or reorder some of it.
@@ -161,8 +176,6 @@ public sealed class MicrophoneSource(string nameFilter) : IAudioSource
                 onConnected();
                 Connected?.Invoke(picked.Label);
             }
-            var samples = new float[e.BytesRecorded / 2];
-            for (var i = 0; i < samples.Length; i++) samples[i] = BitConverter.ToInt16(e.Buffer, i * 2) / 32768f;
             onAudio(samples);
             if (silence.IsDue(samples)) Silent?.Invoke();
         };
@@ -173,7 +186,8 @@ public sealed class MicrophoneSource(string nameFilter) : IAudioSource
         };
 
         capture.StartRecording();
-        Volatile.Write(ref lastAudio, Stopwatch.GetTimestamp());
+        var opened = Stopwatch.GetTimestamp();
+        Volatile.Write(ref lastAudio, opened);
         var watch = picked.Id != null ? Watch(picked.Id) : null;
         // Automatic picking enumerates game sessions (~50 ms), so check every 10 s instead of 2 s.
         var lookEvery = IsAutomatic ? 20 : 4;
@@ -186,6 +200,7 @@ public sealed class MicrophoneSource(string nameFilter) : IAudioSource
             }
             if (watch != null && look % lookEvery == 0 && watch.ShouldSwitch(await Task.Run(CurrentPickId, cancel)))
                 return true;
+            if (isForbidden && !connected && Stopwatch.GetElapsedTime(opened) > GapLimit) throw Forbidden();
             // Some drivers go quiet when unplugged instead of reporting an error.
             if (Stopwatch.GetElapsedTime(Volatile.Read(ref lastAudio)) > (connected ? GapLimit : OpeningLimit))
                 throw new UserFacingException("麦克风没有声音数据了");

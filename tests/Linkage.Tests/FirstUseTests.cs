@@ -96,8 +96,8 @@ public class FirstUseTests
         try
         {
             var models = new ModelFiles(Path.Combine(folder.FullName, "models"));
-            Assert.Equal(models.SenseVoice, models.Find(models.OnlyMissing(ModelFiles.Fast)!));
-            Assert.Null(models.OnlyMissing(ModelFiles.ManyLanguages));
+            Assert.Equal(models.SenseVoice, models.Find(models.NextMissing(ModelFiles.Fast)!));
+            Assert.Equal(ModelFiles.ManyLanguages.Files[0], models.NextMissing(ModelFiles.ManyLanguages));
             // What it writes with comes with the program. The library ends everything when that is wrong.
             Assert.Equal("f449eb28dc567533d7fa59be34e2abca8784f771850c78a47fb731a31429a1dc",
                 Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(models.SenseVoiceTokens))).ToLowerInvariant());
@@ -128,6 +128,7 @@ public class FirstUseTests
             Assert.False(await models.TakeAsync(file, fetched, default));
             File.WriteAllBytes(fetched, new byte[content.Length]);
             Assert.Equal(fetched, ModelFiles.FindDownloaded(file, folder.FullName));
+            Assert.Null(ModelFiles.FindDownloaded(file, folder.FullName, found => found.FullName == fetched));
             Assert.False(await models.TakeAsync(file, fetched, default));
             Assert.False(models.Has(package));
             Assert.Empty(Directory.GetFiles(Path.GetDirectoryName(models.Find(file))!));
@@ -136,7 +137,7 @@ public class FirstUseTests
             Assert.True(await models.TakeAsync(file, fetched, default));
             Assert.True(models.Has(package));
             Assert.True(models.Verify(package));
-            Assert.Null(models.OnlyMissing(package));
+            Assert.Null(models.NextMissing(package));
             // It stays the player's.
             Assert.True(File.Exists(fetched));
         }

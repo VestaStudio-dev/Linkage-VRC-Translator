@@ -8,21 +8,31 @@ namespace VrcTranslator;
 /// Follows whether the player is muted, by reading the values VRChat publishes over HTTP (OSCQuery) on this PC.
 /// Unlike listening for OSC messages, this gives the current state right away and needs no shared port.
 /// </summary>
-public sealed class MuteWatcher(Func<IEnumerable<int>>? findPorts = null) : IDisposable
+/// <param name="findPorts">Lists where VRChat may answer.</param>
+/// <param name="isOpen">Whether VRChat runs, even when it does not answer because its OSC is off.</param>
+public sealed class MuteWatcher(Func<IEnumerable<int>>? findPorts = null, Func<bool>? isOpen = null) : IDisposable
 {
     private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(100);
     private static readonly TimeSpan SearchInterval = TimeSpan.FromSeconds(2);
 
     private readonly Func<IEnumerable<int>> _findPorts = findPorts ?? VrchatPorts;
+    private readonly Func<bool> _isOpen = isOpen ?? (findPorts == null ? () => Games().Count > 0 : () => false);
     private readonly OscQuery _query = new();
     private volatile bool _isMuted;
     private volatile bool _asked;
+    private volatile bool _isGone;
 
     /// <summary>
     /// True until VRChat has been asked for the first time, so that nothing slips out at the start. False when it
     /// does not answer: without its OSC there is no chatbox to leak into either.
     /// </summary>
     public bool IsMuted => _isMuted || !_asked;
+
+    /// <summary>
+    /// True when VRChat was there and has been closed. Whoever quits the game and forgets this program must not have
+    /// everything translated that is said in the room from then on.
+    /// </summary>
+    public bool IsGone => _isGone;
 
     /// <summary>Raised with the new state, or null when VRChat is gone.</summary>
     public event Action<bool?>? Changed;
@@ -38,7 +48,7 @@ public sealed class MuteWatcher(Func<IEnumerable<int>>? findPorts = null) : IDis
                 var candidates = _findPorts().ToList();
                 port = await _query.FindPortAsync(candidates, cancel);
                 // A game that is open but too busy to answer has not changed its state.
-                if (candidates.Count == 0) Update(null);
+                if (candidates.Count == 0) Update(_isOpen() ? false : null);
             }
             if (port == null)
             {
@@ -65,7 +75,7 @@ public sealed class MuteWatcher(Func<IEnumerable<int>>? findPorts = null) : IDis
         {
             if (now == state) return;
             state = now;
-            _isMuted = now == true;
+            (_isMuted, _isGone) = (now == true, now == null);
             Changed?.Invoke(now);
         }
     }
@@ -73,9 +83,7 @@ public sealed class MuteWatcher(Func<IEnumerable<int>>? findPorts = null) : IDis
     /// <summary>Lists the TCP ports VRChat listens on, from Windows' own table and without touching the game.</summary>
     internal static IEnumerable<int> VrchatPorts()
     {
-        var games = new HashSet<int>();
-        foreach (var process in Process.GetProcessesByName("VRChat"))
-            using (process) games.Add(process.Id);
+        var games = Games();
         if (games.Count == 0) return [];
 
         var size = 0;
@@ -103,6 +111,14 @@ public sealed class MuteWatcher(Func<IEnumerable<int>>? findPorts = null) : IDis
         {
             Marshal.FreeHGlobal(table);
         }
+    }
+
+    private static HashSet<int> Games()
+    {
+        var games = new HashSet<int>();
+        foreach (var process in Process.GetProcessesByName("VRChat"))
+            using (process) games.Add(process.Id);
+        return games;
     }
 
     private const int AfInet = 2, OwnerPidListener = 3;

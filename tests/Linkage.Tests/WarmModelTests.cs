@@ -24,6 +24,15 @@ public class WarmModelTests
     }
 
     [Fact]
+    public async Task Gives_up_when_the_model_has_to_be_downloaded_again()
+    {
+        var config = AppConfig.Default();
+        config.Speech.ModelDir = Path.Combine(Path.GetTempPath(), "vrc-no-models-here");
+        using var translator = new ChatTranslator(config);
+        await Assert.ThrowsAsync<UserFacingException>(() => new WarmModel(translator).LoadAsync(CancellationToken.None).WaitAsync(Patience));
+    }
+
+    [Fact]
     public async Task Looks_again_at_once_after_a_sentence_has_failed()
     {
         var server = new Server();

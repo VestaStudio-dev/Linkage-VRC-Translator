@@ -21,6 +21,9 @@ public partial class SettingsPage
     /// <summary>Raised when the player turns on listening to others from inside the overlay section.</summary>
     public event Action? OthersEnabled;
 
+    /// <summary>Raised at once, because whoever switches the page for OBS on tries it out next.</summary>
+    public event Action? StreamChanged;
+
     private void ShowOverlayChoices()
     {
         var font = Application.Current?.TryFindResource("Face") as FontFamily ?? new FontFamily("Microsoft YaHei UI");
@@ -128,6 +131,7 @@ public partial class SettingsPage
         var enabled = OverlaySwitch.IsChecked == true;
         OverlayPanel.Visibility = enabled ? Visibility.Visible : Visibility.Collapsed;
         OverlayOthersNotice.Visibility = enabled && !_config.ListenToOthers ? Visibility.Visible : Visibility.Collapsed;
+        OthersOffNotice.Visibility = _config.ListenToOthers ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void ToggleOverlay(object sender, RoutedEventArgs e)

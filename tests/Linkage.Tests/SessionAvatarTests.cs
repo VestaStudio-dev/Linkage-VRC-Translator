@@ -125,12 +125,30 @@ public sealed class SessionAvatarTests : IDisposable
         Assert.Contains("This has a SECRET word", _observer.Translations.Select(result => result.Text));
         Assert.DoesNotContain(_packets, packet => !packet.StartsWith("/chatbox/typing "));
 
+        Assert.All(_observer.Translations, result => Assert.True(result.IsHeldBack));
+
         // An empty blocked word must not hold back normal sentences.
         _typed.Lines.Writer.TryWrite("你好");
         await UntilAsync(() => _packets.Contains("Hello") && Typing().Length == 4);
         _typed.Lines.Writer.Complete();
         await running.WaitAsync(TimeSpan.FromSeconds(10));
         Assert.Single(_observer.Problems);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task A_blocked_word_in_the_original_counts_as_well(bool clean)
+    {
+        (_config.Chatbox.Frame, _config.Chatbox.Clean, _config.BlockedWords) = ("{译文} {原文}", clean, ["小明"]);
+        var running = new Session(_config, _observer, new SessionInput(Text: _typed)).RunAsync(CancellationToken.None);
+        _typed.Lines.Writer.TryWrite("我是小明");
+        await UntilAsync(() => !_observer.Translations.IsEmpty && Typing().Length == 2);
+        _typed.Lines.Writer.Complete();
+        await running.WaitAsync(TimeSpan.FromSeconds(10));
+        // Even when the game only gets the translation, subtitles for a stream and the history show both.
+        Assert.True(Assert.Single(_observer.Translations).IsHeldBack);
+        Assert.DoesNotContain(_packets, packet => packet.Contains("Hello") || packet.Contains("小明"));
     }
 
     [Fact]
@@ -198,6 +216,22 @@ public sealed class SessionAvatarTests : IDisposable
 
         _typed.Lines.Writer.Complete();
         await running.WaitAsync(TimeSpan.FromSeconds(10));
+        Assert.Empty(_observer.Problems);
+    }
+
+    /// <summary>Many people in VRChat never speak. They need neither a microphone nor the model that understands speech.</summary>
+    [Fact]
+    public async Task Typing_works_without_the_speech_model()
+    {
+        _config.Tone = "natural";
+        _config.Speech.ModelDir = Path.Combine(Path.GetTempPath(), "nothing here");
+        var session = new Session(_config, _observer, new SessionInput(OnlyTyped: true));
+        using var stop = new CancellationTokenSource();
+        var running = session.RunAsync(stop.Token);
+        session.Say("你好");
+        await UntilAsync(() => _packets.Contains("Hello"));
+        stop.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => running.WaitAsync(TimeSpan.FromSeconds(10)));
         Assert.Empty(_observer.Problems);
     }
 

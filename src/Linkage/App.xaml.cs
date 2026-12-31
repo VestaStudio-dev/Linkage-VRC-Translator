@@ -26,11 +26,6 @@ public partial class App : Application
         }
 
         AppFolder.Enter();
-        // For what may be wrong with the settings, which say what the player wants to read.
-        Wording.Use("");
-        var (config, problem) = AppFolder.LoadConfig();
-        Wording.Use(config.Interface.Language);
-
         // Two copies would both listen and write everything into the chatbox twice.
         var first = false;
         try
@@ -41,17 +36,21 @@ public partial class App : Application
         {
             // The other copy was started as an administrator.
         }
+        // For what may be wrong with the settings, which say what the player wants to read.
+        Wording.Use("");
         if (!first)
         {
+            // Only reads, because they still belong to the other copy.
+            Wording.Use(AppFolder.ReadConfig().Config.Interface.Language);
             if (!TakesOver())
             {
                 Shutdown();
                 return;
             }
-            // The copy that has just ended may have saved something at the last moment.
-            (config, problem) = AppFolder.LoadConfig();
-            Wording.Use(config.Interface.Language);
         }
+        // Loading them may write to the file, and the copy that has just ended may have saved something at the last moment.
+        var (config, problem) = AppFolder.LoadConfig();
+        Wording.Use(config.Interface.Language);
 
         UsageMeter.Shared = new UsageMeter(Path.Combine(Environment.CurrentDirectory, "usage.json"));
         Exit += (_, _) => UsageMeter.Shared.Save();

@@ -62,6 +62,8 @@ public sealed partial class ChatTranslator : ITranslator, IDisposable
     /// <summary>Whether it is <see cref="Service.Open"/>, which wants no key and is asked like the small model.</summary>
     private readonly bool _isOpen;
     private readonly HashSet<string> _refused = [];
+    /// <summary>A sentence that is prepared ahead of time can fail at the same moment as another one.</summary>
+    private readonly SemaphoreSlim _choosing = new(1, 1);
     private long _lastContact;
     private readonly object _historyLock = new();
     private readonly Queue<(string Source, string Translation, long At)> _history = new();
@@ -69,6 +71,9 @@ public sealed partial class ChatTranslator : ITranslator, IDisposable
 
     /// <summary>Gives the address of this program's own engine, starting it first if need be. Replaced in tests.</summary>
     public Func<CancellationToken, Task<EngineAddress>> Engine { get; init; }
+
+    /// <summary>Whether the model on this PC has to be downloaded again, for example because it was damaged.</summary>
+    public bool NeedsDownload => _localModel?.Package(_settings) is { } package && !new ModelFiles(_settings.Speech.ModelDir).Has(package);
 
     /// <summary>Replaces <see cref="FirefoxEngine"/> for <see cref="LocalModel.Tiny"/> in tests.</summary>
     internal FirefoxHost? Firefox { get; init; }
@@ -220,6 +225,8 @@ public sealed partial class ChatTranslator : ITranslator, IDisposable
         var isTraditional = _localModel == LocalModel.Light && target == "zh-tw";
         var tell = isTraditional && onProgress != null ? soFar => onProgress(ChineseScript.ToTraditional(soFar)) : onProgress;
         while (true)
+        {
+            var model = Model;
             try
             {
                 var translation = await TranslateOnceAsync(text, tell, cancel);
@@ -228,13 +235,16 @@ public sealed partial class ChatTranslator : ITranslator, IDisposable
             }
             catch (UserFacingException e) when (e.Failure == ServiceFailure.NoModel)
             {
-                if (!await UseAnotherModelAsync(cancel)) throw;
+                if (!await UseAnotherModelAsync(model, cancel)) throw;
             }
+        }
     }
 
     private void ThrowIfOverLimit()
     {
         // Not from the copy: whoever allows more wants to go on at once.
+        if (IsForOthers && UsageView.IsKeptForPlayer(_settings.Translation, Model, Meter))
+            throw new UserFacingException("今天的额度快用完了，剩下的留给你自己说话。别人说的话先不翻译。") { Failure = ServiceFailure.LimitReached };
         if (Meter?.IsOver(_settings.Translation, Model) != true) return;
         throw new UserFacingException("今天花的钱到你设的上限了，先停在这里。") { Failure = ServiceFailure.LimitReached };
     }
@@ -275,13 +285,15 @@ public sealed partial class ChatTranslator : ITranslator, IDisposable
     /// Services retire a model every few months, or keep it in their list although new accounts may not use it.
     /// Nobody who just wants to talk can be asked to look for another one.
     /// </summary>
-    private async Task<bool> UseAnotherModelAsync(CancellationToken cancel)
+    private async Task<bool> UseAnotherModelAsync(string failed, CancellationToken cancel)
     {
         const int mostTries = 3;
-        if (IsLocal || Service.Find(_config.BaseUrl) is not { } service || _refused.Count >= mostTries) return false;
-        _refused.Add(Model);
+        await _choosing.WaitAsync(cancel);
         try
         {
+            if (Model != failed) return true;
+            if (IsLocal || Service.Find(_config.BaseUrl) is not { } service || _refused.Count >= mostTries) return false;
+            _refused.Add(Model);
             // Whoever does not pay must not suddenly do so.
             if (service.Suggest((await ListModelsAsync(cancel)).Except(_refused), paid: !Model.EndsWith(":free")) is not { } other) return false;
             if (_settings.Translation.BaseUrl == _config.BaseUrl && _settings.Translation.Model == Model) _settings.Translation.Model = other;
@@ -292,6 +304,10 @@ public sealed partial class ChatTranslator : ITranslator, IDisposable
         {
             // What the service said about the model tells more.
             return false;
+        }
+        finally
+        {
+            _choosing.Release();
         }
     }
 
@@ -626,7 +642,10 @@ public sealed partial class ChatTranslator : ITranslator, IDisposable
         {
             _ when isClosed => T($"B 站的免费翻译现在用不了，先换一种翻译方式。（{status}）"),
             // Some services repeat part of the key in their answer, which must not end up on a stream.
-            (ServiceFailure.WrongKey or ServiceFailure.NotAllowed, _) => T($"翻译服务不接受这个 API key，在“设置”里重新贴一次。（{status}）"),
+            (ServiceFailure.WrongKey, _) => T($"翻译服务不接受这个 API key。去它的官网新建一个 key，贴到“设置”里。（{status}）")
+                + (Service.Find(_config.BaseUrl) is { KeyNotice.Length: > 0 } service ? " " + T(service.KeyNotice) : ""),
+            // A new key would be turned down as well.
+            (ServiceFailure.NotAllowed, _) => T("这个账号暂时不能用。可能要先去官网实名认证，也可能是年龄不够。") + $" ({status})",
             (ServiceFailure.NoBalance, _) => T($"翻译服务的账户余额用完了，去它的官网充值，或者换一个服务。（{status}）"),
             (ServiceFailure.NotHere, _) when Service.Find(_config.BaseUrl) is { IsClosedToChina: true } =>
                 T($"这个翻译服务不给你所在的地区用，换一个服务。（{status}）"),

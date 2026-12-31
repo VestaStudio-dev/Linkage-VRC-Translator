@@ -46,7 +46,9 @@ public sealed class StreamPage(string address = StreamPage.Address)
             }
             try
             {
-                await AnswerAsync(request);
+                // Windows listens on every network for it, and another PC only has to pretend that it asked for "localhost".
+                if (request.Request.IsLocal) await AnswerAsync(request);
+                else request.Response.Abort();
             }
             catch (Exception)
             {

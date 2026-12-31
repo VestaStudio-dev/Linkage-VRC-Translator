@@ -198,18 +198,60 @@ public static partial class ChatboxFrame
 
         // The translation matters more than the original, and the original more than nothing.
         var withoutOriginal = FillHeartRate(WithoutOriginal(template), heartRate);
-        var room = limit - (Fill(withoutOriginal, "x", "", emoji).Length - 1);
-        if (room >= limit / 3 || room >= translation.Length)
+        var room = limit - (Decorate("x").Length - 1);
+        var start = translation[..Math.Min(translation.Length, limit / 3)];
+        if (room >= start.Length && CountLines(Decorate(start)) <= MaxLines)
         {
-            var pages = Split(translation, room).Select(page => Fill(withoutOriginal, page, "", emoji)).ToList();
+            var pages = Split(translation, room, Decorate).Select(Decorate).ToList();
             if (pages.TrueForAll(Fits)) return pages;
         }
 
         // Too much decoration: drop it instead of cutting the text into scraps.
-        return Split(translation, limit).ToList();
+        return Split(translation, limit, page => page).ToList();
 
-        bool Fits(string page) => page.Length <= limit && page.AsSpan().Count('\n') < MaxLines;
+        string Decorate(string page) => Fill(withoutOriginal, page, "", emoji);
+        bool Fits(string page) => page.Length <= limit && CountLines(page) <= MaxLines;
     }
+
+    /// <summary>
+    /// How many lines VRChat makes of a text. It also starts one where the width ends: after 15 Japanese or 16 Korean
+    /// characters or 24 times the letter A, as measured in the game (https://github.com/misyaguziya/VRCT/issues/20).
+    /// With the widths these have in a font, a line is about 15.5 times as wide as a Japanese character. All other
+    /// characters count a little less than the average of English, so that nothing is cut that fits.
+    /// </summary>
+    public static int CountLines(string text)
+    {
+        const int lineWidth = 1560, wide = 100, korean = 92, other = 40;
+        var (lines, used, word) = (0, 0, 0);
+        foreach (var line in RightToLeft.ForChatbox(text).Split('\n'))
+        {
+            (lines, used, word) = (lines + 1, 0, 0);
+            for (var i = 0; i < line.Length; i += StringInfo.GetNextTextElementLength(line.AsSpan(i)))
+            {
+                var isWide = IsWide(line[i]);
+                if (isWide || line[i] == ' ') Place();
+                // A space at the end of a line never moves to the next one.
+                if (line[i] == ' ') used += other;
+                else word += !isWide ? other : line[i] is >= '\uAC00' and <= '\uD7A3' ? korean : wide;
+                if (isWide || line[i] == '-') Place();
+            }
+            Place();
+        }
+        return lines;
+
+        void Place()
+        {
+            if (word == 0) return;
+            if (used > 0 && used + word > lineWidth) (lines, used) = (lines + 1, 0);
+            // A word that is wider than a line is cut.
+            for (used += word; used > lineWidth; used -= lineWidth) lines++;
+            word = 0;
+        }
+    }
+
+    /// <summary>East Asian characters and emoji. A line can end before and after each of them.</summary>
+    private static bool IsWide(char c) => char.IsSurrogate(c) || c is (>= '\u2E80' and <= '\uD7FF') or (>= '\uF900' and <= '\uFAFF')
+        or (>= '\uFE30' and <= '\uFE4F') or (>= '\uFF01' and <= '\uFF60');
 
     private static string Fill(string template, string translation, string original, string emoji) =>
         string.Join('\n', template.ReplaceLineEndings("\n").Split('\n')
@@ -236,15 +278,23 @@ public static partial class ChatboxFrame
     [GeneratedRegex(@"[(（][^()（）\s]{2,12}[)）]")]
     private static partial Regex Face();
 
-    private static IEnumerable<string> Split(string text, int limit)
+    private static IEnumerable<string> Split(string text, int limit, Func<string, string> decorate)
     {
-        while (text.Length > limit)
+        while (FindRoom() is var room && room < text.Length)
         {
-            var cut = FindCut(text, limit);
+            var cut = FindCut(text, room);
             yield return text[..cut].TrimEnd();
             text = text[cut..].TrimStart();
         }
         if (text.Length > 0) yield return text;
+
+        // Wide characters run out of lines before they run out of characters.
+        int FindRoom()
+        {
+            var room = Math.Min(text.Length, limit);
+            while (room > 1 && CountLines(decorate(text[..room])) > MaxLines) room--;
+            return room;
+        }
     }
 
     /// <summary>Prefers to break at a line break, then after a sentence, then after a word, and never inside a character.</summary>

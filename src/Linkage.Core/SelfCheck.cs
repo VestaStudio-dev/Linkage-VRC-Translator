@@ -54,7 +54,7 @@ public static partial class SelfCheck
         }
 
         results.Add(CheckSpeechModel(config));
-        results.Add(CheckMicrophone(config, microphones ?? (() => AudioDevices.Read(DataFlow.Capture))));
+        results.Add(CheckMicrophone(config, microphones ?? (() => AudioDevices.Read(DataFlow.Capture)), microphones == null && AudioDevices.AreMicrophonesForbidden()));
 
         var (service, key, translation) = await CheckTranslationAsync(config, createTranslator, cancel);
         results.Add(service);
@@ -120,7 +120,8 @@ public static partial class SelfCheck
                 T("打开翻译器，点“下载语音模型”。"));
     }
 
-    private static CheckResult CheckMicrophone(AppConfig config, Func<(IReadOnlyList<SoundDevice> Devices, string? Usual, string? Calls)> list)
+    internal static CheckResult CheckMicrophone(
+        AppConfig config, Func<(IReadOnlyList<SoundDevice> Devices, string? Usual, string? Calls)> list, bool isForbidden)
     {
         IReadOnlyList<SoundDevice> microphones;
         string? usual, calls;
@@ -135,6 +136,8 @@ public static partial class SelfCheck
 
         if (microphones.Count == 0)
             return new("microphone", Missing, T("Windows 里没有可用的麦克风"), T("接好麦克风，并在 Windows 声音设置里确认它已启用。"));
+        if (isForbidden)
+            return new("microphone", Missing, MicrophoneSource.Forbidden().Message, T("打开那里的“让桌面应用访问你的麦克风”。"));
         if (config.Microphone.Length == 0)
         {
             var picked = AudioDevices.PickMicrophone(microphones, usual, calls)!;
@@ -223,7 +226,7 @@ public static partial class SelfCheck
             if (resolvedKey.Any(c => c is <= ' ' or > '~'))
                 key = new("key", Missing,
                     T("API key 里混进了空格或者中文，重新复制一次再贴进来。"),
-                    T("让玩家在“设置”→“翻译服务”→“API key”里重新贴一次，或者检查 apiKeyEnv 指向的环境变量。"));
+                    T("让玩家在官网新建一个 key，贴到“设置”→“翻译”→“服务、key 和模型”里，或者检查 apiKeyEnv 指向的环境变量。"));
             else
                 key = new("key", Ok,
                     translation.ApiKeyEnv.Length > 0 && !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(translation.ApiKeyEnv))
@@ -235,8 +238,8 @@ public static partial class SelfCheck
         {
             key = new("key", Missing, translation.FindMissing()!,
                 translation.ApiKeyEnv.Length > 0
-                    ? T("apiKeyEnv 要填环境变量的名字，不是 key 本身，而那个变量现在是空的。让玩家设置它，或在“设置”→“翻译服务”→“API key”里贴入 key。")
-                    : T("让玩家在“设置”→“翻译服务”→“API key”里贴入 key，或者把 apiKeyEnv 指向已有环境变量。"));
+                    ? T("apiKeyEnv 要填环境变量的名字，不是 key 本身，而那个变量现在是空的。让玩家设置它，或在“设置”→“翻译”→“服务、key 和模型”里贴入 key。")
+                    : T("让玩家在“设置”→“翻译”→“服务、key 和模型”里贴入 key，或者把 apiKeyEnv 指向已有环境变量。"));
         }
         else if (isLocal)
         {
@@ -284,7 +287,7 @@ public static partial class SelfCheck
         catch (UserFacingException e) when (e.KeyRejected)
         {
             key = new("key", Missing, e.Message,
-                T("让玩家在“设置”→“翻译服务”→“API key”里重新贴一次，或者检查 apiKeyEnv 指向的环境变量。"));
+                T("让玩家在官网新建一个 key，贴到“设置”→“翻译”→“服务、key 和模型”里，或者检查 apiKeyEnv 指向的环境变量。"));
             return (service, key, new("translation", Skipped, T("API key 未被接受，跳过试翻。"), ""));
         }
         catch (UserFacingException e)

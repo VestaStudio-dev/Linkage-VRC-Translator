@@ -416,6 +416,26 @@ public class ServiceSettingsTests
     }
 
     [Fact]
+    public void Knows_which_services_are_closed_to_mainland_China() =>
+        Assert.Equal(["Claude", "Gemini", "OpenAI", "豆包海外版"], Service.All.Where(service => service.IsClosedToChina).Select(service => service.Name).Order(StringComparer.Ordinal));
+
+    [Theory]
+    [InlineData("DeepSeek", HttpStatusCode.Unauthorized, true, false)]
+    [InlineData("硅基流动", HttpStatusCode.Unauthorized, true, true)]
+    // The account is the problem there, and a new key would be turned down as well.
+    [InlineData("硅基流动", HttpStatusCode.Forbidden, false, false)]
+    public async Task Asks_for_a_new_key_where_that_helps(string name, HttpStatusCode status, bool asksForNew, bool tellsDate)
+    {
+        var service = Named(name);
+        using var translator = new ChatTranslator(new AppConfig { Translation = Quiet(service, service.DefaultModel) }, new Recorder(status, """{"message":"no"}"""));
+        var error = await Assert.ThrowsAsync<UserFacingException>(() => translator.TranslateAsync("你好", null, CancellationToken.None));
+        Assert.True(error.KeyRejected);
+        Assert.Equal(asksForNew, error.Message.Contains("新建一个 key"));
+        Assert.Equal(tellsDate, error.Message.Contains("2027 年 1 月 1 日"));
+        Assert.Contains(((int)status).ToString(), error.Message);
+    }
+
+    [Fact]
     public void Offers_the_recommended_model_first()
     {
         var withChoices = Service.All.Where(service => service.Choices.Count > 0).ToList();

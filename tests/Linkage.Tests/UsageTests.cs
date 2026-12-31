@@ -185,6 +185,41 @@ public sealed class UsageTests : IDisposable
     }
 
     [Fact]
+    public async Task The_last_part_of_the_limit_is_kept_for_what_the_player_says()
+    {
+        var (meter, config) = (Meter(), Config(OpenAi, "gpt-6-luna"));
+        using var others = new ChatTranslator(config, new FakeApi()) { Meter = meter, IsForOthers = true };
+        using var own = new ChatTranslator(config, new FakeApi()) { Meter = meter };
+        await others.TranslateAsync("Hello", null, CancellationToken.None);
+        while (UsageView.Of(config.Translation, meter)!.Part < 0.85) meter.Add(Service.Find(OpenAi), "gpt-6-luna", 10_000, 0);
+
+        Assert.False(meter.IsOver(config.Translation, "gpt-6-luna"));
+        var stopped = await Assert.ThrowsAsync<UserFacingException>(() => others.TranslateAsync("Hello", null, CancellationToken.None));
+        Assert.Equal(ServiceFailure.LimitReached, stopped.Failure);
+        await own.TranslateAsync("你好", null, CancellationToken.None);
+        meter.AllowMore();
+        await others.TranslateAsync("Hello", null, CancellationToken.None);
+    }
+
+    [Fact]
+    public void Free_requests_are_shared_the_same_way()
+    {
+        var meter = Meter();
+        var (free, open) = (Config(OpenRouter, "google/gemma-4-26b-a4b-it:free").Translation, Config(Service.Open.BaseUrl, Service.Open.DefaultModel).Translation);
+        for (var i = 0; i < 39; i++) meter.Add(Service.Find(OpenRouter), free.Model, 300, 20);
+        Assert.False(UsageView.IsKeptForPlayer(free, free.Model, meter));
+        meter.Add(Service.Find(OpenRouter), free.Model, 300, 20);
+        Assert.True(UsageView.IsKeptForPlayer(free, free.Model, meter));
+        for (var i = 0; i < 9; i++) meter.Add(Service.Find(OpenRouter), free.Model, 300, 20);
+        Assert.True(UsageView.IsKeptForPlayer(free, free.Model, meter));
+        // It goes on answering, so this account may use more.
+        meter.Add(Service.Find(OpenRouter), free.Model, 300, 20);
+        Assert.False(UsageView.IsKeptForPlayer(free, free.Model, meter));
+        Assert.False(UsageView.IsKeptForPlayer(open, open.Model, meter));
+        Assert.False(UsageView.IsKeptForPlayer(Config("http://127.0.0.1:11434/v1", "qwen").Translation, "qwen", meter));
+    }
+
+    [Fact]
     public void What_is_free_goes_on_after_the_limit()
     {
         var meter = Meter();

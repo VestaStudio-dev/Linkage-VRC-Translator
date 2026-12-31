@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using System.Runtime.Intrinsics.X86;
 using System.Text;
 using BergamotTranslatorSharp;
 
@@ -45,6 +46,12 @@ public static class FirefoxEngine
     /// <summary>Converts Simplified Chinese letters to Traditional Chinese using Windows' own mapping.</summary>
     public static string ToTraditional(string text) => ChineseScript.ToTraditional(text);
 
+    /// <summary>
+    /// The library uses these instructions without looking whether the processor has them, and some small ones of the
+    /// last years do not. The whole program would just be gone.
+    /// </summary>
+    public static bool RunsHere => Avx.IsSupported;
+
     internal static UserFacingException UnsupportedLanguage() =>
         new("这个超轻量的翻译模型只会中、英、日、韩。换一档，或者换个语言。");
 
@@ -52,6 +59,7 @@ public static class FirefoxEngine
 
     private static IFirefoxService OpenService(string configPath)
     {
+        if (!RunsHere) throw new UserFacingException("这台电脑的处理器跑不了“超轻量”。换一种翻译方式。");
         try
         {
             return new BergamotService(new BlockingService(configPath));

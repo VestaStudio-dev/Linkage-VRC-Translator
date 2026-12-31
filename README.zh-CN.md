@@ -37,19 +37,23 @@
 
 ![小猫把日语菜单牌翻译出来](docs/img/signs.zh-CN.webp)
 
-**还有：** 把译文念出来、SteamVR 头显里的字幕、直播字幕、在聊天框显示心率或正在听的歌；用 Quest、PICO 一体机玩也能用。
+**还有：** 把译文念出来、SteamVR 头显里的字幕、直播字幕、在聊天框显示心率或正在听的歌。用 Quest、PICO 一体机玩也能用，但只翻译你自己的话：在电脑旁边说，或者打字。
 
 <p align="center"><img src="docs/img/comic.zh-CN.webp" alt="四格漫画：两只猫语言不通，白猫以为对方在教它跳舞，打开翻译器才知道踩到了尾巴，最后成了朋友" width="540"></p>
 
 ## 开始使用
 
 1. [下载安装包](https://github.com/VestaStudio-dev/Linkage-VRC-Translator/releases/latest/download/Linkage-VRC-Translator-Setup.exe)，双击打开，几秒就装好，不用管理员权限。（不想安装的话，下载[压缩包](https://github.com/VestaStudio-dev/Linkage-VRC-Translator/releases/latest/download/Linkage-VRC-Translator-win-x64.zip)。）
-2. 点**下载语音模型**（240 MB 起，只要下一次）。
+2. 点**下载语音模型**（240 MB 起，只要下一次）。也可以点**先不下载，进去看看**，打字翻译不用它。
 3. 在大卡片上点**就用这个**。好了，这就是免费的在线翻译。
 4. 在 VRChat 里按 **R**，点 **Options → OSC → Enabled**。
 5. 点**开始翻译**，说话吧！
 
+> **浏览器不让下载？** 在 Edge 里点**保留**，再点**显示更多**、**仍然保留**。
+>
 > **Windows 提示“已保护你的电脑”？** 点**更多信息**，再点**仍要运行**：程序还没有买数字签名。Windows 11 开着“智能应用控制”时没有这个选项，暂时装不了。
+>
+> **杀毒软件报警？** 文件没有签名，有时会这样。只从我们的 GitHub 页面下载，不要关掉杀毒软件，把警报的名字[告诉我们](https://github.com/VestaStudio-dev/Linkage-VRC-Translator/issues/new/choose)。
 
 想看细节：[详细说明](docs/guide.zh-CN.md)，或者程序自带的[使用说明.txt](packaging/使用说明.txt)。想让 AI 帮你配，把[这个文件](packaging/给%20AI%20看的说明%20%28for%20AI%20agents%29.md)给它。
 
@@ -72,7 +76,8 @@
 
 - **声音不离开你的电脑**，在本机变成文字。
 - **文字发给你选的翻译服务。** 免费在线会发到 B 站的服务器，B 站没有说会不会保存；标准、轻量、超轻量什么都不发。
-- **打开“听别人说话”时，别人说的话也一样**，但名字从不发出去。
+- **打开“听别人说话”时，别人说的话也一样**。从 VRChat 日志里读到的名字从不发出去。
+- **翻译眼前的字时，画面里认出来的字都会发给它**，可能包括头顶的名字和别人的聊天气泡。画面留在你的电脑上。
 - **什么都不保存**，除非你打开聊天记录，那也只存在你的电脑上。
 - **API key 由 Windows 加密**，只发给你选的服务。
 - **我们没有服务器**，也不收集任何东西。
@@ -81,6 +86,10 @@
 
 - 从不用显卡，显卡都留给游戏。
 - 好几个人同时说话时，可能会分不清。
+- 它不改动 VRChat，用的是 VRChat 自己提供的 OSC 接口。
+- **显示已连接，头顶却没有字？** 在 VRChat 的聊天框设置里打开 **Show Own Chatbox**；想看到你的字的朋友，要把 **Local Chatbox Visibility** 设成 **Everyone**。MagicChatbox 这类聊天框程序先关掉。
+- “听别人说话”要 Windows 10 2004 或更新的版本。最好戴耳机，不然麦克风也会收到别人的声音。
+- **更新：** 运行新的安装包就行，设置和模型都会留着。设置第一页的**看看有没有新版**会打开下载页面，程序自己从不去查。
 - 这些还没有实测过：头显里的字幕、用真的手表显示心率、让真的角色跟着动，还有 OpenAI、Claude 和豆包的真实 key。用过的话，告诉我们怎么样！
 
 <a name="support"></a>

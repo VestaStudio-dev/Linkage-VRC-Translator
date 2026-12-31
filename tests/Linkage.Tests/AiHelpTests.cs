@@ -189,6 +189,10 @@ public sealed class AiHelpTests : IDisposable
         config.Chatbox.LastHeadset = "pico4";
         config.HeartRate.Address = "hr.local";
         Assert.Equal("[address] [ip] [ip] [address]", Redaction.Apply("my.host quest4 pico4 hr.local", config));
+        // Most messages about a failed connection only name the server.
+        config.Translation.BaseUrl = "https://home.example.net:1234/v1";
+        config.HeartRate.Address = "http://watch.example.net/hr";
+        Assert.Equal("[address] ([address]:1234) [address]", Redaction.Apply("https://home.example.net:1234/v1 (home.example.net:1234) watch.example.net", config));
     }
 
     [Fact]
@@ -197,7 +201,7 @@ public sealed class AiHelpTests : IDisposable
         var config = AppConfig.Default();
         var hardware = new Hardware("", 8, 16, 8);
 
-        var blocked = AiHelp.Question(config, hardware, "译文里有你屏蔽的词“不该说的话”，这句没有发到游戏里。");
+        var blocked = AiHelp.Question(config, hardware, "这句里有你屏蔽的词“不该说的话”，没有发出去。");
         Assert.DoesNotContain("不该说的话", blocked);
         Assert.Contains("blocked word", blocked);
 

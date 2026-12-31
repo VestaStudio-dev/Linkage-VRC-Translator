@@ -71,6 +71,17 @@ public sealed class DownloaderTests : IDisposable
         Assert.Empty(Directory.GetFiles(_folder));
     }
 
+    /// <summary>A disk must not fill up because a site never stops sending.</summary>
+    [Fact]
+    public async Task Leaves_a_site_that_sends_more_than_the_file_has()
+    {
+        await FetchAsync(request => request.RequestUri!.Host == "endless"
+            ? Send(new EndlessStream())
+            : Send(new MemoryStream(_file)), "https://endless/f", "https://works/f");
+        Assert.Equal(_file, File.ReadAllBytes(Target));
+        Assert.Single(Directory.GetFiles(_folder));
+    }
+
     /// <summary>The connection of a home breaks off all the time. That says nothing against the site.</summary>
     [Fact]
     public async Task Asks_a_site_again_that_broke_off_after_a_good_part()
@@ -119,7 +130,9 @@ public sealed class DownloaderTests : IDisposable
 
     private async Task FetchAsync(Func<HttpRequestMessage, HttpResponseMessage> site, params string[] sources)
     {
-        using var downloader = new Downloader(new FakeSite(site)) { StallLimit = TimeSpan.FromMilliseconds(300) };
+        // Short only where a site has to be given up. On a busy computer, the others may need longer than that.
+        var limit = TimeSpan.FromSeconds(sources.Contains("https://stuck/f") ? 0.3 : 5);
+        using var downloader = new Downloader(new FakeSite(site)) { StallLimit = limit };
         await downloader.FetchAsync(sources, Target, Convert.ToHexString(SHA256.HashData(_file)).ToLowerInvariant(),
             null, CancellationToken.None, _file.Length).WaitAsync(TimeSpan.FromSeconds(10));
     }
@@ -143,6 +156,13 @@ public sealed class DownloaderTests : IDisposable
     {
         public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancel = default) =>
             await base.ReadAsync(buffer, cancel) is var read && (read > 0 || isWhole) ? read : throw new IOException("connection lost");
+    }
+
+    /// <summary>Does not say how long it is, or it would be refused right away.</summary>
+    private sealed class EndlessStream : MemoryStream
+    {
+        public override bool CanSeek => false;
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancel = default) => ValueTask.FromResult(buffer.Length);
     }
 
     private sealed class StuckStream : MemoryStream

@@ -128,7 +128,7 @@ public sealed class Chatbox : IDisposable
     }
 
     // true = send now instead of opening the keyboard; false = no notification sound.
-    private void Send(string text) => Send(EncodeOsc("/chatbox/input", text, true, false));
+    private void Send(string text) => Send(EncodeOsc("/chatbox/input", RightToLeft.ForChatbox(text), true, false));
 
     /// <summary>Whether a program on this PC, normally VRChat with OSC turned on, is receiving on the port.</summary>
     public static bool IsReceiving(int port) =>

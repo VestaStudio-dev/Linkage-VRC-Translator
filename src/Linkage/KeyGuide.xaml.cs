@@ -380,7 +380,7 @@ public partial class KeyGuide : UserControl
             // Most websites show a key only once, so it has to be in the file before it leaves the clipboard.
             var result = $"{sentence}\n{translation}\n" + T($"用了 {speed:0.0} 秒。") + (AppFolder.IsStored(_config) ? CopiedKey.Remove(key) : "");
             if (isAutoFree && service.TopUpPage.Length > 0)
-                ShowResult(result + "\n\n" + T("现在用的是免费模型，每天大约能翻 20 句。充几美元就能解锁很便宜的模型，几乎用不完。"),
+                ShowResult(result + "\n\n" + T("现在用的是免费模型，每天大约能翻 50 句。充几美元就能解锁很便宜的模型，几乎用不完。"),
                     T("去充值"), () => OpenAndOfferRetry(service.TopUpPage));
             else
                 ShowResult(result);
@@ -465,7 +465,8 @@ public partial class KeyGuide : UserControl
         switch (error.Failure)
         {
             case ServiceFailure.WrongKey:
-                ShowResult(T("服务不认这个 key。可能没复制完整，也可能刚领的还没生效，那就等一分钟再试。"), T("重新复制"), () => OpenAndOfferRetry(_service.KeyPage));
+                ShowResult(T("服务不认这个 key。可能没复制完整，也可能刚领的还没生效，那就等一分钟再试。还是不行，就在官网新建一个，贴新的。")
+                    + (_service.KeyNotice.Length > 0 ? " " + T(_service.KeyNotice) : ""), T("重新复制"), () => OpenAndOfferRetry(_service.KeyPage));
                 break;
             case ServiceFailure.NoBalance when _service.TopUpPage.Length > 0:
                 ShowResult(T("账户里没有余额了，充一点钱就能用。"), T("去充值"), () => OpenAndOfferRetry(_service.TopUpPage));

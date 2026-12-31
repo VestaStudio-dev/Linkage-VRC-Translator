@@ -148,6 +148,11 @@ public sealed class Downloader(HttpMessageHandler? handler = null, HttpMessageHa
             var read = await input.ReadAsync(buffer, stalled.Token);
             if (read == 0) return;
             await file.WriteAsync(buffer.AsMemory(0, read), cancel);
+            if (file.Length > size)
+            {
+                file.SetLength(0);
+                throw new IOException(T("给的不是要下载的文件"));
+            }
             received += read;
             onProgress?.Invoke(file.Length);
 

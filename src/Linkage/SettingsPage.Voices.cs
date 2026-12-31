@@ -8,6 +8,7 @@ namespace VrcTranslator;
 public partial class SettingsPage
 {
     private bool _downloadingVoices, _windowsSpeaksIt, _voiceDevicesLoaded;
+    private CancellationTokenSource? _voicesDownload;
 
     private ModelFiles Models => new(_config.Speech.ModelDir);
 
@@ -47,31 +48,47 @@ public partial class SettingsPage
         NaturalHint.Text = NaturalModelIsThere ? T("自然的声音在你的电脑上生成，不用联网。")
             : (_windowsSpeaksIt ? "" : T($"Windows 里还没有{language}的声音。"))
               + (model == null ? _windowsSpeaksIt ? T($"{language}目前只能用 Windows 自带的声音。") : T("可以在 Windows 设置的“语音”里添加。")
-                  : T($"想要更像真人的声音？有 5 个女声、5 个男声，会说{language}等 {Languages.Targets.Count(model.Languages.Contains)} 种语言。下载一次就行，不用联网。") + T("别用它冒充或骚扰别人。"));
+                  : T($"想要更像真人的声音？有 5 个女声、5 个男声，会说{language}等 {Languages.Targets.Count(model.Languages.Contains)} 种语言。下载一次就行，不用联网。") + T("别用它冒充或骚扰别人，也要告诉听的人，这是电脑念的。"));
     }
 
     private async void DownloadNaturalVoices(object sender, RoutedEventArgs e)
     {
+        if (_voicesDownload != null)
+        {
+            _voicesDownload.Cancel();
+            return;
+        }
         if (NaturalVoices.ModelFor(_config.To) is not { } model) return;
         _downloadingVoices = true;
-        NaturalButton.IsEnabled = false;
+        using var download = _voicesDownload = new CancellationTokenSource();
         string? problem = null;
         try
         {
             await Models.DownloadAsync(model.Package,
-                new Progress<double>(done => { if (_downloadingVoices) NaturalButton.Content = T($"正在下载… {done:P0}"); }), CancellationToken.None);
+                new Progress<double>(done =>
+                {
+                    if (_voicesDownload == download && !download.IsCancellationRequested) NaturalButton.Content = T($"正在下载… {done:P0}，再点停下");
+                }), download.Token, onWaiting: () => NaturalButton.Content = T("等另一个下载完成，再点停下"));
+        }
+        catch (Exception) when (download.IsCancellationRequested)
+        {
+            problem = "";
         }
         catch (Exception error)
         {
             problem = error.Message;
         }
-        _downloadingVoices = false;
-        NaturalButton.IsEnabled = true;
+        (_downloadingVoices, _voicesDownload) = (false, null);
         if (problem == null) UseVoiceOf(model);
         if (VoiceDeviceBox.ItemsSource != null) FillVoices();
         if (problem == null)
         {
             Downloaded?.Invoke();
+            return;
+        }
+        if (problem.Length == 0)
+        {
+            ShowNaturalVoices();
             return;
         }
         NaturalHint.Text = problem;

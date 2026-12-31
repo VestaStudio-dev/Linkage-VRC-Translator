@@ -5,6 +5,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -23,11 +24,18 @@ public sealed class InstallOptions
 {
     public string SetupExecutablePath { get; set; } = "";
     public string TargetDir { get; set; } = InstallPaths.DefaultInstallDir;
+
+    /// <summary>Whether the setup chose the folder itself. Then what is in it was left by an earlier uninstall.</summary>
+    public bool IsOwnFolder { get; set; }
+
     public string DisplayName { get; set; } = InstallPaths.ProductName;
     public string Version { get; set; } = InstallPaths.CurrentVersion;
     public bool CreateDesktopShortcut { get; set; } = true;
     public bool NoShortcuts { get; set; }
     public bool NoRegistry { get; set; }
+
+    /// <summary>Where .NET has unpacked earlier versions, see <see cref="InstallPaths.UnpackedDir"/>; null leaves them.</summary>
+    public string? UnpackedDir { get; set; }
 
     /// <summary>Overridable in tests to simulate low disk space without filling a real drive.</summary>
     public Func<string, long?> GetFreeSpace { get; set; } = InstallPaths.GetFreeDiskSpace;
@@ -46,6 +54,9 @@ public sealed class UninstallOptions
     public bool AllowsTouchingDataFolder { get; set; }
     public bool NoShortcuts { get; set; }
     public bool NoRegistry { get; set; }
+
+    /// <summary>Where .NET has unpacked the program, see <see cref="InstallPaths.UnpackedDir"/>; null leaves it.</summary>
+    public string? UnpackedDir { get; set; }
 }
 
 /// <summary>Result of uninstalling; tells the caller whether uninstall.exe still needs to remove itself on exit.</summary>
@@ -88,7 +99,7 @@ public static class Installer
         var moveDir = options.MoveDirectory ?? Directory.Move;
 
         // The whole folder is replaced below, so it must be ours, not one with somebody's documents.
-        if (Directory.Exists(targetDir) && !IsAlreadyInstalled(targetDir) && Directory.EnumerateFileSystemEntries(targetDir).Any())
+        if (!options.IsOwnFolder && Directory.Exists(targetDir) && !IsAlreadyInstalled(targetDir) && Directory.EnumerateFileSystemEntries(targetDir).Any())
             throw new SetupException(ExitCodes.Failure, SetupTexts.T("安装位置无效，请换一个文件夹。"));
 
         using var exeStream = Bundle.OpenSharedRead(options.SetupExecutablePath);
@@ -111,20 +122,24 @@ public static class Installer
         }
 
         string? stagingDir = null;
+        FileStream? atWork = null;
         try
         {
             using (archive)
             {
                 var planned = ValidateAndMeasure(archive, targetDir, footer.Offset, out var totalPayloadBytes);
+                RemoveAbandonedStaging(parentDir, folderName);
                 var neededBytes = totalPayloadBytes + footer.Offset + DiskSpaceMarginBytes;
                 var freeBytes = options.GetFreeSpace(targetDir);
                 if (freeBytes.HasValue && freeBytes.Value < neededBytes)
                     throw new SetupException(ExitCodes.DiskFull,
-                        SetupTexts.T("磁盘空间不够，至少还需要大约 {0}。腾出一点空间再试一次。", SetupTexts.FormatSize(neededBytes)), canRetry: true);
+                        SetupTexts.T("磁盘空间不够，一共需要大约 {0}。腾出一点空间再试一次。", SetupTexts.FormatSize(neededBytes)), canRetry: true);
 
                 Directory.CreateDirectory(parentDir);
-                stagingDir = Path.Combine(parentDir, $".{folderName}.new.{Guid.NewGuid():N}");
+                stagingDir = NewStagingDir(parentDir, folderName);
                 Directory.CreateDirectory(stagingDir);
+                // Open until everything is there, which keeps a second setup from taking the folder for an abandoned one.
+                atWork = new FileStream(Path.Combine(stagingDir, InstallPaths.InstalledFilesName), FileMode.CreateNew, FileAccess.Write, FileShare.None);
 
                 var installedRelative = new List<string>();
                 long unpackedBytes = 0;
@@ -166,7 +181,7 @@ public static class Installer
                     catch (IOException e) when (IsDiskFull(e))
                     {
                         throw new SetupException(ExitCodes.DiskFull,
-                            SetupTexts.T("磁盘空间不够，至少还需要大约 {0}。腾出一点空间再试一次。", SetupTexts.FormatSize(neededBytes)), canRetry: true, inner: e);
+                            SetupTexts.T("磁盘空间不够，一共需要大约 {0}。腾出一点空间再试一次。", SetupTexts.FormatSize(neededBytes)), canRetry: true, inner: e);
                     }
                     installedRelative.Add(normalized);
                 }
@@ -181,6 +196,7 @@ public static class Installer
                 installedRelative.Add(InstallPaths.InstalledShortcutsName);
                 installedRelative.Sort(StringComparer.OrdinalIgnoreCase);
 
+                atWork.Dispose();
                 WriteLines(Path.Combine(stagingDir, InstallPaths.InstalledFilesName), installedRelative);
 
                 var oldShortcuts = SwapIntoPlace(stagingDir, targetDir, parentDir, folderName, moveDir);
@@ -195,12 +211,14 @@ public static class Installer
 
                 if (!options.NoRegistry)
                     UninstallRegistry.Write(targetDir, options.DisplayName, options.Version, totalPayloadBytes + footer.Offset);
+                RemoveUnpacked(options.UnpackedDir);
 
                 progress?.Report(new InstallProgress(SetupTexts.T("正在收尾…"), 1.0, canCancel: false));
             }
         }
         finally
         {
+            atWork?.Dispose();
             if (stagingDir != null) TryDeleteDirectory(stagingDir);
         }
     }
@@ -220,47 +238,18 @@ public static class Installer
         var listed = ReadLines(manifestPath);
         var recordedShortcuts = ReadLines(Path.Combine(installDir, InstallPaths.InstalledShortcutsName));
 
-        if (!options.NoShortcuts) Shortcuts.RemoveForInstall(installDir, recordedShortcuts);
-        if (!options.NoRegistry) UninstallRegistry.Remove(installDir);
-
         string? selfDelete = null;
         var currentExe = options.CurrentExecutablePath;
 
-        var filesToRemove = new List<string>();
         foreach (var entry in listed)
         {
             cancel.ThrowIfCancellationRequested();
-            var resolved = InstallPaths.TryResolveInside(installDir, entry, out _);
+            var resolved = InstallPaths.TryResolveInside(installDir, entry, out var relative);
             // Refuse anything outside the install folder even if the manifest was edited by hand.
-            if (resolved == null) continue;
-            filesToRemove.Add(resolved);
+            if (resolved == null || ReservedNames.Contains(relative)) continue;
+            Remove(resolved);
         }
-
-        // Remove manifest files as well even if an older list omitted them.
-        filesToRemove.Add(manifestPath);
-        filesToRemove.Add(Path.Combine(installDir, InstallPaths.InstalledShortcutsName));
-
-        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        for (var i = 0; i < filesToRemove.Count; i++)
-        {
-            var file = filesToRemove[i];
-            if (!seen.Add(file)) continue;
-            if (!string.IsNullOrEmpty(currentExe) && InstallPaths.IsSamePath(file, currentExe))
-            {
-                selfDelete = file;
-                continue;
-            }
-            if (!File.Exists(file)) continue;
-            try
-            {
-                File.SetAttributes(file, FileAttributes.Normal);
-                File.Delete(file);
-            }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-            {
-                throw new SetupException(ExitCodes.Failure, SetupTexts.T("卸载没有完成：{0}", e.Message), canRetry: true, inner: e);
-            }
-        }
+        if (!options.NoShortcuts) Shortcuts.RemoveForInstall(installDir, recordedShortcuts);
 
         var deletedData = false;
         if (options.DeleteDataDir && options.AllowsTouchingDataFolder &&
@@ -277,6 +266,13 @@ public static class Installer
             }
         }
 
+        // Whatever a second try needs goes last, so that one can finish what a file in use has stopped.
+        if (!options.NoRegistry) UninstallRegistry.Remove(installDir);
+        Remove(Path.Combine(installDir, InstallPaths.UninstallerName));
+        Remove(Path.Combine(installDir, InstallPaths.InstalledShortcutsName));
+        Remove(manifestPath);
+
+        RemoveUnpacked(options.UnpackedDir);
         RemoveEmptySubdirectories(installDir);
         if (selfDelete == null && IsDirectoryEmpty(installDir))
         {
@@ -291,6 +287,25 @@ public static class Installer
         }
 
         return new UninstallResult(selfDelete, installDir, deletedData);
+
+        void Remove(string file)
+        {
+            if (!string.IsNullOrEmpty(currentExe) && InstallPaths.IsSamePath(file, currentExe))
+            {
+                selfDelete = file;
+                return;
+            }
+            if (!File.Exists(file)) return;
+            try
+            {
+                File.SetAttributes(file, FileAttributes.Normal);
+                File.Delete(file);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                throw new SetupException(ExitCodes.Failure, SetupTexts.T("卸载没有完成：{0}", e.Message), canRetry: true, inner: e);
+            }
+        }
     }
 
     /// <summary>
@@ -426,7 +441,8 @@ public static class Installer
     {
         var manifestPath = Path.Combine(backupDir, InstallPaths.InstalledFilesName);
         var oldInstalled = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        if (File.Exists(manifestPath))
+        var hasRecord = File.Exists(manifestPath);
+        if (hasRecord)
         {
             foreach (var entry in ReadLines(manifestPath))
                 if (InstallPaths.TryResolveInside(backupDir, entry, out var normalized) != null)
@@ -437,16 +453,22 @@ public static class Installer
         }
 
         var all = true;
-        foreach (var file in Directory.EnumerateFiles(backupDir, "*", SearchOption.AllDirectories).ToList())
+        foreach (var file in FilesAndLinks(backupDir).ToList())
         {
             var relative = InstallPaths.GetRelativePath(backupDir, file);
             if (oldInstalled.Contains(relative)) continue;
             var destination = Path.Combine(targetDir, relative);
-            if (File.Exists(destination)) continue;
+            if (File.Exists(destination) || Directory.Exists(destination))
+            {
+                // Without a record it is most likely an earlier version of the same file.
+                if (!hasRecord) continue;
+                destination = FreeNameFor(destination);
+            }
             try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
-                File.Move(file, destination);
+                if (File.Exists(file)) File.Move(file, destination);
+                else Directory.Move(file, destination);
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {
@@ -457,14 +479,29 @@ public static class Installer
         return all;
     }
 
+    /// <summary>Everything in a folder. A link to another folder counts as one thing, because what is in there is not ours.</summary>
+    private static IEnumerable<string> FilesAndLinks(string folder) => Directory.EnumerateFileSystemEntries(folder)
+        .SelectMany(entry => File.Exists(entry) || IsLink(entry) ? [entry] : FilesAndLinks(entry));
+
+    /// <summary>The name that Windows would give a second file: "notes (2).txt".</summary>
+    private static string FreeNameFor(string path)
+    {
+        var start = Path.Combine(Path.GetDirectoryName(path)!, Path.GetFileNameWithoutExtension(path));
+        for (var i = 2; ; i++)
+        {
+            var free = $"{start} ({i}){Path.GetExtension(path)}";
+            if (!File.Exists(free) && !Directory.Exists(free)) return free;
+        }
+    }
+
     private static void RemoveEmptySubdirectories(string rootDir)
     {
         if (!Directory.Exists(rootDir)) return;
-        var dirs = Directory.EnumerateDirectories(rootDir, "*", SearchOption.AllDirectories)
-            .OrderByDescending(path => path.Length)
-            .ToList();
-        foreach (var dir in dirs)
+        foreach (var dir in FoldersIn(rootDir))
         {
+            // What a link leads to is not ours.
+            if (IsLink(dir)) continue;
+            RemoveEmptySubdirectories(dir);
             if (!IsDirectoryEmpty(dir)) continue;
             try
             {
@@ -486,6 +523,79 @@ public static class Installer
         catch
         {
             return false;
+        }
+    }
+
+    private static string NewStagingDir(string parentDir, string folderName) =>
+        Path.Combine(parentDir, $".{folderName}.new.{Guid.NewGuid():N}");
+
+    /// <summary>Removes what a setup has left behind that was ended in the middle of its work.</summary>
+    private static void RemoveAbandonedStaging(string parentDir, string folderName)
+    {
+        var ours = new Regex($@"^\.{Regex.Escape(folderName)}\.new\.[0-9a-f]{{32}}$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        foreach (var folder in FoldersIn(parentDir))
+            if (ours.IsMatch(Path.GetFileName(folder))) TryDeleteUnused(folder, NewStagingDir(parentDir, folderName));
+    }
+
+    /// <summary>
+    /// Removes the libraries that .NET has unpacked for the versions so far. They are unpacked again when the
+    /// program needs them. A copy of it that is running at the moment keeps its own.
+    /// </summary>
+    private static void RemoveUnpacked(string? unpackedDir)
+    {
+        if (unpackedDir == null || IsLink(unpackedDir) || IsLink(Path.GetDirectoryName(unpackedDir)!)) return;
+        foreach (var folder in FoldersIn(unpackedDir))
+            // Another program may have the same name.
+            if (File.Exists(Path.Combine(folder, "sherpa-onnx-c-api.dll")))
+                TryDeleteUnused(folder, Path.Combine(unpackedDir, Guid.NewGuid().ToString("N")));
+    }
+
+    private static List<string> FoldersIn(string path)
+    {
+        try
+        {
+            return Directory.EnumerateDirectories(path).ToList();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return [];
+        }
+    }
+
+    /// <summary>Deletes a folder, or leaves all of it alone when anything in it is in use or leads somewhere else.</summary>
+    private static void TryDeleteUnused(string folder, string aside)
+    {
+        try
+        {
+            CheckUnused(folder);
+            // Whoever starts the program now unpacks everything anew, instead of finding half of it.
+            Directory.Move(folder, aside);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return;
+        }
+        TryDeleteDirectory(aside);
+    }
+
+    /// <summary>Fails when a file is open somewhere or loaded as a library, which moving the folder would not notice.</summary>
+    private static void CheckUnused(string path)
+    {
+        if (IsLink(path)) throw new IOException("Leads somewhere else.");
+        if (File.Exists(path)) new FileStream(path, FileMode.Open, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete).Dispose();
+        else foreach (var inner in Directory.EnumerateFileSystemEntries(path)) CheckUnused(inner);
+    }
+
+    /// <summary>Whether it leads somewhere else, or cannot be looked at.</summary>
+    private static bool IsLink(string path)
+    {
+        try
+        {
+            return (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return true;
         }
     }
 

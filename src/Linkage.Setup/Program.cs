@@ -100,11 +100,13 @@ public static class Program
                 {
                     SetupExecutablePath = currentExe,
                     TargetDir = targetDir,
+                    IsOwnFolder = InstallPaths.IsDefaultInstallDir(targetDir),
                     DisplayName = InstallPaths.ProductName,
                     Version = InstallPaths.CurrentVersion,
                     CreateDesktopShortcut = !args.NoShortcuts,
                     NoShortcuts = args.NoShortcuts,
                     NoRegistry = args.NoRegistry,
+                    UnpackedDir = args.UnpackedDir,
                 }, progress: null, CancellationToken.None);
                 return ExitCodes.Success;
             }
@@ -119,6 +121,7 @@ public static class Program
                 AllowsTouchingDataFolder = false,
                 NoShortcuts = args.NoShortcuts,
                 NoRegistry = args.NoRegistry,
+                UnpackedDir = args.UnpackedDir,
             }, progress: null, CancellationToken.None);
 
             if (result.SelfDeleteExecutable != null)

@@ -18,6 +18,8 @@ public sealed class OthersListener(AppConfig config)
 {
     private static readonly TimeSpan LookAgain = TimeSpan.FromSeconds(3);
     private static readonly TimeSpan LookForNames = TimeSpan.FromSeconds(2);
+    /// <summary>In seconds. Subtitles that come much later than the words are of no use in a conversation.</summary>
+    private const float LongestPart = 7;
     private readonly object _telling = new();
     private string? _status = "";
     private long _nextId;
@@ -41,6 +43,11 @@ public sealed class OthersListener(AppConfig config)
 
     public async Task RunAsync(CancellationToken cancel)
     {
+        if (!ProcessAudioSource.WorksHere)
+        {
+            Tell(T("“听别人说话”要 Windows 10 2004 或更新的版本。先更新 Windows。"));
+            return;
+        }
         while (true)
         {
             try
@@ -64,8 +71,7 @@ public sealed class OthersListener(AppConfig config)
     public async Task ListenAsync(IAudioSource source, CancellationToken cancel)
     {
         var models = new ModelFiles(config.Speech.ModelDir);
-        var package = new[] { Needed(config), ModelFiles.Fast, ModelFiles.ManyLanguages }.FirstOrDefault(models.Has)
-            ?? throw new UserFacingException("语音模型不完整，需要重新下载。");
+        var package = Usable(config, models) ?? throw new UserFacingException("语音模型不完整，需要重新下载。");
         using var translator = new ChatTranslator(ConfigForOthers()) { UseMemes = () => config.Memes, ReusesAnswers = true, IsForOthers = true };
         var model = translator.IsLocal ? new WarmModel(translator) : null;
         if (model != null)
@@ -78,7 +84,7 @@ public sealed class OthersListener(AppConfig config)
         cancel.ThrowIfCancellationRequested();
         var speech = new SpeechConfig
         {
-            MinSilence = config.Speech.MinSilence, MaxSpeech = config.Speech.MaxSpeech, VadThreshold = config.Speech.VadThreshold,
+            MinSilence = config.Speech.MinSilence, MaxSpeech = Math.Min(config.Speech.MaxSpeech, LongestPart), VadThreshold = config.Speech.VadThreshold,
             // The game and the player's own voice come first.
             Threads = Math.Max(1, config.Speech.Threads / 2), PartialIntervalMs = 0, PrepareEarly = config.Speech.PrepareEarly,
         };
@@ -116,8 +122,9 @@ public sealed class OthersListener(AppConfig config)
         recognizer.Resumed += worker.Discard;
         recognizer.Recognized += sentence =>
         {
-            // World music often sounds like a stray syllable.
-            if (sentence.IsMusic || sentence.Text.Count(char.IsLetterOrDigit) < 2) return;
+            // World music often sounds like a stray syllable, and songs are not meant for anybody. In a world with
+            // music, those who were heard talking go on being understood.
+            if (sentence is { IsMusic: true, Speaker: null } || sentence.Text.Count(char.IsLetterOrDigit) < 2) return;
             var id = Interlocked.Increment(ref _nextId);
             if (sentence.Language == config.From) Heard?.Invoke(new Overheard(sentence.Speaker, sentence.Text, null, id));
             else
@@ -185,6 +192,10 @@ public sealed class OthersListener(AppConfig config)
 
     /// <summary>The speech model for the language that the player talks to others in, as they most likely speak it too.</summary>
     public static ModelPackage Needed(AppConfig config) => ModelFiles.For(config.To);
+
+    /// <summary>The best of the speech models that are there, or null without any.</summary>
+    public static ModelPackage? Usable(AppConfig config, ModelFiles models) =>
+        new[] { Needed(config), ModelFiles.Fast, ModelFiles.ManyLanguages }.FirstOrDefault(models.Has);
 
     private static string Letters(string text) => string.Concat(text.Where(char.IsLetterOrDigit)).ToLowerInvariant();
 

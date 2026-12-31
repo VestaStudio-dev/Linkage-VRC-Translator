@@ -30,6 +30,7 @@ public partial class MainWindow : Window, ISessionObserver
     private string? _startProblem;
     private string _microphone = "";
     private bool? _muted;
+    private bool _gameGone, _onlyTyped, _noMicrophone;
     private bool _vrchatReceiving;
     private (string Host, int Port) _vrchatTarget;
     private volatile int _shownMouth;
@@ -74,6 +75,7 @@ public partial class MainWindow : Window, ISessionObserver
         Settings.PreviewOverlayRequested += () => EnsureGameOverlay().ShowPreview(TimeSpan.FromSeconds(5));
         Settings.ArrangeOverlayRequested += () => EnsureGameOverlay().StartArrange();
         Settings.OthersEnabled += HearOthers;
+        Settings.StreamChanged += ApplyStreamPage;
         ConnectHelpers();
         ConnectUsage();
         TalkPanel.SizeChanged += (_, _) => ShowTalkHint();
@@ -197,7 +199,7 @@ public partial class MainWindow : Window, ISessionObserver
     private async void ChangeLanguages(object sender, SelectionChangedEventArgs e)
     {
         if (_filling || FromBox.SelectedItem is not Choice from || ToBox.SelectedItem is not Choice to) return;
-        if (CanHear(_config.From) && CanTranslate()) _languagesBefore = (_config.From, _config.To);
+        if ((_speechPutOff || CanHear(_config.From)) && CanTranslate()) (_languagesBefore, _languagesGuessed) = ((_config.From, _config.To), false);
         (_config.From, _config.To) = (from.Value, to.Value);
         AllowSwap();
         if (ShowSetupIfNeeded())
@@ -207,6 +209,8 @@ public partial class MainWindow : Window, ISessionObserver
             await StopAsync();
             return;
         }
+        // From here on these are the usual ones, which a later question must not take back.
+        _languagesBefore = null;
         Save();
         await RestartAsync();
     }
@@ -241,7 +245,11 @@ public partial class MainWindow : Window, ISessionObserver
     private async Task ToggleAsync()
     {
         if (_closing || _stopping != null || MainPage.Visibility != Visibility.Visible) return;
-        if (_mine == null) Start();
+        if (_mine == null)
+        {
+            _speechPutOff = false;
+            Start();
+        }
         else await StopAsync();
     }
 
@@ -346,7 +354,8 @@ public partial class MainWindow : Window, ISessionObserver
             return;
         }
 
-        var session = _session = new Session(_config, this, new SessionInput());
+        var onlyTyped = _onlyTyped = !CanHear(_config.From);
+        var session = _session = new Session(_config, this, new SessionInput(OnlyTyped: onlyTyped));
         _mine = Running.Start(async cancel =>
         {
             try
@@ -368,7 +377,8 @@ public partial class MainWindow : Window, ISessionObserver
         });
         Unattended.StayAwake(true);
         StartButton.Content = T("停止");
-        SetBubble(T("正在准备…"), "");
+        if (onlyTyped) Invite();
+        else SetBubble(T("正在准备…"), "");
         UpdateFace();
         ShowStatus();
     }
@@ -387,7 +397,7 @@ public partial class MainWindow : Window, ISessionObserver
         _stopping = _mine?.StopAsync() ?? Task.CompletedTask;
         await _stopping;
         _stopping = null;
-        (_mine, _session, _microphone, _muted) = (null, null, "", null);
+        (_mine, _session, _microphone, _muted, _gameGone, _onlyTyped, _noMicrophone) = (null, null, "", null, false, false, false);
         Unattended.StayAwake(false);
         StartButton.IsEnabled = true;
         StartButton.Content = T("开始翻译");
@@ -422,18 +432,20 @@ public partial class MainWindow : Window, ISessionObserver
 
     public void Listening(string microphone) => Dispatcher.BeginInvoke(() =>
     {
-        _microphone = microphone;
+        (_microphone, _noMicrophone) = (microphone, microphone.Length == 0);
         HideNotice();
         Invite();
         UpdateFace();
         ShowStatus();
     });
 
-    private bool IsPaused => _muted == true && _config.PauseWhenMuted;
+    private bool IsPaused => _gameGone || _muted == true && _config.PauseWhenMuted;
 
     private void Invite()
     {
-        if (IsPaused) SetBubble(T("你静音了"), T("在 VRChat 里开麦，就继续翻译"));
+        if (_gameGone) SetBubble(T("VRChat 断开了"), T("先不听你说话，连上后自动继续"));
+        else if (IsPaused) SetBubble(T("你静音了"), T("在 VRChat 里开麦，就继续翻译"));
+        else if (_onlyTyped || _noMicrophone) SetBubble(T("打字试试吧"), T("在下面打一句话，按回车就翻译"));
         else SetBubble(T("说点什么吧"), _vrchatReceiving ? T("译文会出现在你头顶") : T("先打开 VRChat 的 OSC，译文才会出现在你头顶"));
         _inviting = true;
     }
@@ -452,10 +464,15 @@ public partial class MainWindow : Window, ISessionObserver
     void ISessionObserver.Translated(Translated result) => Dispatcher.BeginInvoke(() =>
     {
         HideNotice(all: true);
-        SetBubble(result.Text, result.Source.Text);
-        if (_config.Chatbox.Enabled) ShowSent(result);
-        AddLine(new Line(result));
-        ShowOwnInOverlay(result);
+        // What is above the player's head has stayed there, and can still be taken down.
+        var shown = result.IsHeldBack && _sent != null ? _sent : result;
+        SetBubble(shown.Text, shown.Source.Text);
+        if (!result.IsHeldBack)
+        {
+            if (_config.Chatbox.Enabled) ShowSent(result);
+            AddLine(new Line(result));
+            ShowOwnInOverlay(result);
+        }
         Signs.MakeRoom();
         UpdateFace();
     });
@@ -468,7 +485,11 @@ public partial class MainWindow : Window, ISessionObserver
 
     public void Muted(bool? muted) => Dispatcher.BeginInvoke(() =>
     {
-        _muted = muted;
+        if (_mine == null) return;
+        (_muted, _gameGone) = (muted, muted == null);
+        // Nobody needs the PC to stay awake for a game that is closed.
+        Unattended.StayAwake(!_gameGone);
+        if (_gameGone) Invite();
         UpdateFace();
         ShowStatus();
     });
@@ -561,6 +582,7 @@ public partial class MainWindow : Window, ISessionObserver
     {
         var empty = _lines.Count == 0;
         TalkHint.Text = _othersStatus ?? (!empty ? ExplainsNames ? T("点一下编号，就能选是谁在说话。") : "" : !HearsOthers ? T("说过的话会留在这里。")
+            : !CanHearOthers() ? T("要先下载语音模型，才听得懂别人说话。点“开始翻译”就能下载。")
             : _config.Translation.FindMissing() ?? T("VRChat 里别人说的话会出现在这里。"));
         TalkHint.FontSize = empty ? 15 : 13;
         TalkHint.TextAlignment = empty ? TextAlignment.Center : TextAlignment.Left;
@@ -634,13 +656,14 @@ public partial class MainWindow : Window, ISessionObserver
     private void ShowStatus()
     {
         var (onHeadset, host) = (_config.Chatbox.OnHeadset, _config.Chatbox.Host);
-        var problem = (onHeadset ? Headset.FindProblem(host) : null) ?? (_vrchatReceiving ? null
+        var problem = _gameGone ? T("VRChat 断开了，先暂停翻译") : (onHeadset ? Headset.FindProblem(host) : null) ?? (_vrchatReceiving ? null
             : onHeadset ? T("头显里的 VRChat 没在接收") : T("没连上 VRChat"));
         var paused = problem == null && _mine != null && IsPaused;
         StatusText.Text = problem
             ?? (_mine == null ? onHeadset ? T($"译文会发到头显 {host}") : T("VRChat 已连接")
             : paused ? T("你在 VRChat 里静音了，暂停翻译")
-            : _microphone.Length > 0 ? T($"正在听 {_microphone}") : T("正在准备…"));
+            : _microphone.Length > 0 ? T($"正在听 {_microphone}")
+            : _onlyTyped || _noMicrophone ? T("只翻译你打的字") : T("正在准备…"));
         IgnoreMuteButton.Visibility = paused ? Visibility.Visible : Visibility.Collapsed;
         ConnectButton.Visibility = _vrchatReceiving ? Visibility.Collapsed : Visibility.Visible;
         if (_vrchatReceiving) CloseConnecting(this, null);

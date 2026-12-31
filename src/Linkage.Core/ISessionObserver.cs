@@ -6,6 +6,7 @@ public interface ISessionObserver
     /// <summary>The local translation model is loading, which can take a while.</summary>
     void LoadingTranslator();
 
+    /// <summary>The microphone that is heard now. Empty when there was none to begin with.</summary>
     void Listening(string microphone);
 
     /// <summary>Loudness of what reaches recognition, from 0 to 1, about twenty times a second.</summary>
@@ -22,7 +23,7 @@ public interface ISessionObserver
     /// <summary>Whether VRChat accepts chatbox messages, reported when it changes.</summary>
     void VrchatReceiving(bool receiving);
 
-    /// <summary>Whether the player is muted in VRChat, or null when VRChat cannot be asked.</summary>
+    /// <summary>Whether the player is muted in VRChat, or null when VRChat has been closed, which also pauses the translation.</summary>
     void Muted(bool? muted);
 
     /// <summary>Something went wrong. The session carries on by itself.</summary>

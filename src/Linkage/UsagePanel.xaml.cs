@@ -108,7 +108,7 @@ public partial class UsagePanel : UserControl
         if (view.IsOver) parts.Add(view.Text + "\n");
         parts.Add(today.ForOthers > 0
             ? T($"今天一共问了 {today.Requests} 次，其中 {today.ForOthers} 次是翻译别人说的话。")
-            : T($"今天一共问了 {today.Requests} 次。"));
+            : T($"今天一共用了 {today.Requests} 次。"));
         if (month.Money(inYuan) > 0) parts.Add(T($"最近 30 天约 {UsageView.Money(month.Money(inYuan), inYuan)}。"));
         DetailText.Text = string.Concat(parts);
         DetailText.Visibility = today.Requests > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -124,7 +124,11 @@ public partial class UsagePanel : UserControl
         return T($"今天再加 {UsageView.Money(UsageView.LimitIn(config.DailyLimit, inYuan), inYuan)}");
     }
 
-    private void AllowMore(object sender, RoutedEventArgs e) => UsageMeter.Shared?.AllowMore();
+    private void AllowMore(object sender, RoutedEventArgs e)
+    {
+        UsageMeter.Shared?.AllowMore();
+        ShowToday();
+    }
 
     private void ChangeLimit(object sender, SelectionChangedEventArgs e)
     {

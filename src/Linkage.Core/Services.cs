@@ -101,6 +101,7 @@ public sealed record Service(string Name, string BaseUrl, string KeyPage, bool W
             SignIn = "手机号或邮箱",
             CreateButton = "新建 API 密钥",
             KeyPattern = @"^sk-[A-Za-z0-9_-]{20,}$",
+            KeyNotice = "2026 年 12 月 9 日晚上 8 点以前领的旧 key，从 2027 年 1 月 1 日起都不能用了。",
         },
         new("通义千问", "https://dashscope.aliyuncs.com/compatible-mode/v1", "https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key", true,
             "新用户有 90 天的免费额度，要实名认证。用完会自动扣费，不想花钱就在官网打开“用完即停”。", @"^qwen3\.8-flash$", @"^qwen3\.7-flash$", @"^qwen3.*flash")
@@ -133,9 +134,9 @@ public sealed record Service(string Name, string BaseUrl, string KeyPage, bool W
             KeyPattern = @"^sk-or-[A-Za-z0-9_-]{20,100}$",
         },
         new("Groq", "https://api.groq.com/openai/v1", "https://console.groq.com/keys", false,
-            "要满 18 岁。免费的话每天大约只能翻 100 句。", "^openai/gpt-oss-20b$", @"^qwen/qwen3")
+            "要满 18 岁。免费的话每天大约能翻 100 句，每分钟最多 10 句。", "^openai/gpt-oss-20b$", @"^qwen/qwen3")
         {
-            Tag = "每天免费几句",
+            Tag = "每天免费 100 句",
             DefaultModel = "openai/gpt-oss-20b",
             SignIn = "邮箱或 Google 账号",
             CreateButton = "Create API Key",
@@ -143,11 +144,12 @@ public sealed record Service(string Name, string BaseUrl, string KeyPage, bool W
             KeyPattern = @"^gsk_[A-Za-z0-9_-]{20,100}$",
         },
         new("Gemini", "https://generativelanguage.googleapis.com/v1beta/openai", "https://aistudio.google.com/apikey", false,
-            "Google 要求满 18 岁才能用。有免费额度，但免费时你说的话会被用来改进 Google 的产品。", "flash-lite$", "flash$")
+            "Google 要求满 18 岁才能用。有免费额度，但免费时你说的话会被用来改进 Google 的产品。中国大陆和香港不能用。", "flash-lite$", "flash$")
         {
             Tag = "有免费额度",
             GivesSomeFree = true,
             CountsRequests = true,
+            IsClosedToChina = true,
             DefaultModel = "gemini-3.5-flash-lite",
             Choices =
             [
@@ -360,6 +362,9 @@ public sealed record Service(string Name, string BaseUrl, string KeyPage, bool W
 
     /// <summary>Shape of an API key from this service, as a regular expression.</summary>
     public string KeyPattern { get; init; } = "";
+
+    /// <summary>What to know about its keys when one is turned down, or empty when there is nothing special.</summary>
+    public string KeyNotice { get; init; } = "";
 
     /// <summary>What to add to a request so that the model answers right away, or null when nothing is known to help.</summary>
     public (string Field, JsonNode Value)? StopThinking(string model)

@@ -60,6 +60,16 @@ public sealed class DeviceOutput : ISoundOutput
         }
     }
 
+    /// <summary>Whether what is played goes into the game through a virtual cable, where the microphone cannot hear it.</summary>
+    /// <param name="device">As for the constructor.</param>
+    public static bool IsCable(string device, string microphone = "")
+    {
+        if (device.Length == 0) return PickAutomatic(microphone) is { } picked && AudioDevices.IsCable(picked);
+        var (outputs, usual, _) = AudioDevices.Read(DataFlow.Render);
+        return outputs.FirstOrDefault(output => device == AudioDevices.WindowsDefault ? output.Id == usual : output.Name == device) is { } found
+            && AudioDevices.IsCable(found);
+    }
+
     /// <summary>Picks the output device for reading aloud automatically, never looping back into the microphone in use.</summary>
     public static SoundDevice? PickAutomatic(string microphone = "")
     {

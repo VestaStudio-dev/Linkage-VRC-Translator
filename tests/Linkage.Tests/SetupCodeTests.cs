@@ -353,6 +353,8 @@ public class SetupCodeTests
     [InlineData("\"glossary\":{\"word\":\"one\\u2028two\"}")]
     [InlineData("\"glossary\":{\"word\":\"one\\u202Etwo\"}")]
     [InlineData("\"frame\":\"{translation}\\u202E\"")]
+    [InlineData("\"frame\":\"{translation}\\u200B\"")]
+    [InlineData("\"glossary\":{\"word\":\"one\\uDB40\\uDC41two\"}")]
     [InlineData("\"frame\":\"{translation}\\u0007\"")]
     [InlineData("\"idle\":\"\\u001Bhello\"")]
     [InlineData("\"idle\":\"\\u2066hello\"")]
@@ -361,6 +363,14 @@ public class SetupCodeTests
         var setup = SetupCode.Read("{\"vrc-translator\":1," + field + "}", AppConfig.Default());
         Assert.Empty(setup.Changes);
         Assert.Single(setup.Ignored);
+    }
+
+    [Fact]
+    public void Still_takes_Persian_words()
+    {
+        var config = AppConfig.Default();
+        SetupCode.Read("""{"vrc-translator":1,"idle":"می\u200Cخوام"}""", config).Apply(config);
+        Assert.Equal("می\u200Cخوام", config.Chatbox.Idle);
     }
 
     [Fact]

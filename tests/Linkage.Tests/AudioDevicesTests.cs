@@ -1,3 +1,5 @@
+using NAudio;
+
 namespace VrcTranslator.Tests;
 
 /// <summary>Tests the rules for picking microphones and virtual cables with made-up device lists.</summary>
@@ -11,6 +13,8 @@ public sealed class AudioDevicesTests
     private static readonly SoundDevice CableMic = new("cable-mic", "CABLE Output (VB-Audio Virtual Cable)", "VB-Audio Virtual Cable");
     private static readonly SoundDevice CableAMic = new("cable-a-mic", "CABLE-A Output (VB-Audio Cable A)", "VB-Audio Cable A");
     private static readonly SoundDevice ToDeskMic = new("todesk", "ToDesk Virtual Audio (ToDesk Virtual Audio)", "ToDesk Virtual Audio");
+
+    private static readonly SoundDevice SteamLinkMic = new("steam", "Microphone (Steam Streaming Microphone)", "Steam Streaming Microphone");
 
     private static readonly SoundDevice Speakers = new("spk", "扬声器 (Realtek High Definition Audio)", "Realtek High Definition Audio");
     private static readonly SoundDevice HeadsetPhones = new("headset-out", "耳机 (HyperX Cloud II)", "HyperX Cloud II", OnHead: true);
@@ -86,6 +90,19 @@ public sealed class AudioDevicesTests
         Assert.True(AudioDevices.IsVirtual(ToDeskMic));
         Assert.True(AudioDevices.IsVirtual(sunlogin));
         Assert.Equal(WebcamMic, AudioDevices.PickMicrophone([ToDeskMic, sunlogin, WebcamMic], usual: ToDeskMic.Id, calls: sunlogin.Id));
+    }
+
+    [Fact]
+    public void Picks_the_microphone_of_Steam_Link_only_while_the_game_records_from_it()
+    {
+        var inGame = SteamLinkMic with { UsedByGame = true };
+        Assert.Equal(inGame, AudioDevices.PickMicrophone([WebcamMic, inGame], usual: inGame.Id, calls: null));
+        Assert.Equal(inGame, AudioDevices.PickMicrophone([DeskMic, WebcamMic, inGame], usual: DeskMic.Id, calls: DeskMic.Id));
+
+        // It stays installed while nobody plays over Steam Link.
+        Assert.Equal(WebcamMic, AudioDevices.PickMicrophone([SteamLinkMic, WebcamMic], usual: SteamLinkMic.Id, calls: null));
+        var webcamInGame = WebcamMic with { UsedByGame = true };
+        Assert.Equal(webcamInGame, AudioDevices.PickMicrophone([SteamLinkMic, DeskMic, webcamInGame], usual: SteamLinkMic.Id, calls: null));
     }
 
     // ---- Virtual cables and reading aloud ----
@@ -188,6 +205,20 @@ public sealed class AudioDevicesTests
             FindNumber = _ => 0,
         };
         Assert.Throws<UserFacingException>(() => missing.Pick());
+    }
+
+    [Fact]
+    public void The_player_learns_when_Windows_or_another_program_keeps_the_microphone()
+    {
+        string Explain(MmResult result, bool isForbidden) =>
+            new MicrophoneSource("") { IsForbidden = () => isForbidden }.Explain(new MmException(result, "waveInOpen"));
+        Assert.Contains("隐私和安全性", Explain(MmResult.UnspecifiedError, true));
+        Assert.Contains("独占", Explain(MmResult.AlreadyAllocated, false));
+        Assert.Contains("waveInOpen", Explain(MmResult.UnspecifiedError, false));
+
+        var check = SelfCheck.CheckMicrophone(new AppConfig(), () => ([DeskMic], DeskMic.Id, null), isForbidden: true);
+        Assert.Equal("missing", check.State);
+        Assert.Contains("让桌面应用访问你的麦克风", check.Fix);
     }
 
     [Fact]

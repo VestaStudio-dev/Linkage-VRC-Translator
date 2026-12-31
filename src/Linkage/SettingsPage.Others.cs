@@ -15,6 +15,8 @@ public partial class SettingsPage
 
     private void ShowModelsForOthers()
     {
+        // The button shows how far it is.
+        if (_othersDownload != null) return;
         var missing = MissingForOthers();
         var (size, language) = (missing.Sum(package => package.Megabytes), Languages.Name(Languages.SpokenForm(_config.To)));
         SpeakerHint.Text = (missing.Contains(ModelFiles.Speakers), missing.Contains(OthersListener.Needed(_config))) switch
@@ -28,23 +30,37 @@ public partial class SettingsPage
         SpeakerButton.Visibility = missing.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
     }
 
+    private CancellationTokenSource? _othersDownload;
+
     private async void DownloadForOthers(object sender, RoutedEventArgs e)
     {
-        SpeakerButton.IsEnabled = false;
+        if (_othersDownload != null)
+        {
+            _othersDownload.Cancel();
+            return;
+        }
+        using var download = _othersDownload = new CancellationTokenSource();
+        string? problem = null;
         try
         {
             foreach (var package in MissingForOthers())
-                await new ModelFiles(_config.Speech.ModelDir).DownloadAsync(package,
-                    new Progress<double>(done => SpeakerButton.Content = T($"正在下载… {done:P0}")), CancellationToken.None);
-            ShowModelsForOthers();
-            Downloaded?.Invoke();
+                await new ModelFiles(_config.Speech.ModelDir).DownloadAsync(package, new Progress<double>(done =>
+                {
+                    if (_othersDownload == download && !download.IsCancellationRequested) SpeakerButton.Content = T($"正在下载… {done:P0}，再点停下");
+                }), download.Token, onWaiting: () => SpeakerButton.Content = T("等另一个下载完成，再点停下"));
+        }
+        catch (Exception) when (download.IsCancellationRequested)
+        {
+            // Whatever has arrived is kept and continued next time.
         }
         catch (Exception error)
         {
-            SpeakerHint.Text = error.Message;
-            SpeakerButton.Content = T("继续下载");
+            problem = error.Message;
         }
-        SpeakerButton.IsEnabled = true;
+        _othersDownload = null;
+        ShowModelsForOthers();
+        if (problem != null) (SpeakerHint.Text, SpeakerButton.Content) = (problem, T("继续下载"));
+        else if (!download.IsCancellationRequested) Downloaded?.Invoke();
     }
 
     // ---- Subtitles in VR ----

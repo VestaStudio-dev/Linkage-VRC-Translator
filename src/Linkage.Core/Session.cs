@@ -4,9 +4,10 @@ using System.Threading.Channels;
 namespace VrcTranslator;
 
 /// <summary>Where a session's sentences come from. With neither value set it is the microphone.</summary>
-public sealed record SessionInput(string? WavFile = null, TextReader? Text = null)
+/// <param name="OnlyTyped">Without a microphone: only what comes through <see cref="Session.Say"/>.</param>
+public sealed record SessionInput(string? WavFile = null, TextReader? Text = null, bool OnlyTyped = false)
 {
-    public bool IsMicrophone => WavFile == null && Text == null;
+    public bool IsMicrophone => WavFile == null && Text == null && !OnlyTyped;
 }
 
 /// <summary>Connects microphone, recognition, translation and chatbox, and reports what happens.</summary>
@@ -19,6 +20,8 @@ public sealed class Session(AppConfig config, ISessionObserver observer, Session
     private WarmModel? _model;
     private Chatbox? _chatbox;
     private VoiceOutput? _voice;
+    /// <summary>What does not work with these settings, told once.</summary>
+    private string? _limitation;
     private AvatarParameters? _avatar;
     private readonly Channel<string> _typed = Channel.CreateUnbounded<string>();
 
@@ -76,9 +79,13 @@ public sealed class Session(AppConfig config, ISessionObserver observer, Session
         // The microphone of a headset cannot hear this PC's voice.
         using var voice = _voice = config.Voice.Enabled && !config.Chatbox.OnHeadset ? new VoiceOutput(config.Voice, config.To, new ModelFiles(config.Speech.ModelDir), CannotSpeak, config.Microphone) : null;
 
-        var others = config.AlsoTo.Where(to => to != config.To && to != config.From).Distinct()
-            .Select(to => new ChatTranslator(config, to: to) { ReusesAnswers = true }).ToList();
+        var alsoTo = config.AlsoTo.Where(to => to != config.To && to != config.From).Distinct().ToList();
+        var others = alsoTo.Select(to => new ChatTranslator(config, to: to) { ReusesAnswers = true }).ToList();
         using var disposeOthers = new Disposer(others);
+        // Only the files for one direction are downloaded.
+        var models = new ModelFiles(config.Speech.ModelDir);
+        _limitation = LocalModel.InUse(config) == LocalModel.Tiny && alsoTo.Any(to => LocalModel.Tiny.Package(config.From, to) is not { } package || !models.Has(package))
+            ? T("“超轻量”一次只能翻成一种语言。想同时发几种语言，换一种翻译方式。") : null;
         var worker = new TranslationWorker(others.Count == 0 ? translator : new SeveralTranslator(translator, others))
         {
             GuessesPerSentence = () => UsagePlan.GuessesPerSentence(config.Translation),
@@ -98,6 +105,8 @@ public sealed class Session(AppConfig config, ISessionObserver observer, Session
             observer.LoadingTranslator();
             await _model.LoadAsync(cancel);
         }
+        // Without a microphone nothing else would tell that it is ready.
+        if (input.OnlyTyped) observer.Listening("");
         var keepWarm = _model?.KeepAsync(cancel) ?? Task.CompletedTask;
         var translating = worker.RunAsync(cancel);
         var showing = chatbox?.RunAsync(cancel) ?? Task.CompletedTask;
@@ -105,7 +114,8 @@ public sealed class Session(AppConfig config, ISessionObserver observer, Session
         var acting = avatar?.RunAsync(() => Tone.InUse(config).Id, heartRate, cancel) ?? Task.CompletedTask;
 
         var typing = TranslateTypedAsync(worker, cancel);
-        var receiving = input.Text != null ? ReadTextAsync(input.Text, worker, cancel) : ListenAsync(worker, cancel);
+        var receiving = input.OnlyTyped ? Task.Delay(Timeout.Infinite, cancel)
+            : input.Text != null ? ReadTextAsync(input.Text, worker, cancel) : ListenAsync(worker, cancel);
 
         try
         {
@@ -177,6 +187,13 @@ public sealed class Session(AppConfig config, ISessionObserver observer, Session
         recognizer.Resumed += worker.Discard;
         recognizer.Recognized += utterance =>
         {
+            // Through loudspeakers the microphone hears what was read aloud, which would be translated and read again.
+            if (_voice?.IsEcho(utterance) == true)
+            {
+                UpdateStatus(() => _speaking = false);
+                worker.Discard();
+                return;
+            }
             UpdateStatus(() =>
             {
                 _speaking = false;
@@ -198,9 +215,21 @@ public sealed class Session(AppConfig config, ISessionObserver observer, Session
         else
         {
             var microphone = new MicrophoneSource(config.Microphone);
-            microphone.Connected += observer.Listening;
+            var wasThere = false;
+            microphone.Connected += name =>
+            {
+                wasThere = true;
+                observer.Listening(name);
+            };
             microphone.Lost += reason =>
             {
+                if (!wasThere)
+                {
+                    observer.Listening("");
+                    observer.Problem(T($"现在用不了麦克风：{reason}。能用以后会自动开始，也可以先打字。"));
+                    Unattended.AlertSound();
+                    return;
+                }
                 observer.Problem(T($"麦克风断开：{reason}。恢复后会自动继续。"));
                 Unattended.AlertSound();
                 // Finish the interrupted sentence now, or it would be joined to whatever is said after reconnecting.
@@ -214,14 +243,14 @@ public sealed class Session(AppConfig config, ISessionObserver observer, Session
             };
             source = microphone;
 
-            // A headset does not tell whether the player is muted.
-            if (config.PauseWhenMuted && !config.Chatbox.OnHeadset)
+            // A headset tells neither whether the player is muted nor whether the game is still open.
+            if (!config.Chatbox.OnHeadset)
             {
                 var gate = new MuteGate();
                 var pass = onAudio;
                 onAudio = samples =>
                 {
-                    foreach (var allowed in gate.Pass(samples, config.PauseWhenMuted && mute.IsMuted)) pass(allowed);
+                    foreach (var allowed in gate.Pass(samples, mute.IsGone || config.PauseWhenMuted && mute.IsMuted)) pass(allowed);
                 };
                 mute.Changed += observer.Muted;
                 watchingMute = mute.RunAsync(stopWatching.Token);
@@ -279,7 +308,9 @@ public sealed class Session(AppConfig config, ISessionObserver observer, Session
         // Without a chosen tone, the emoji shows how the voice sounded, which plain text loses.
         var tone = Tone.InUse(config);
         if (tone == Tone.Natural && result.Source.Emotion != null) tone = Tone.Find(result.Source.Emotion);
-        var blocked = config.BlockedWords.Find(word => word.Length > 0 && result.Text.Contains(word, StringComparison.OrdinalIgnoreCase));
+        // The original is seen as well, in subtitles for a stream even when the game only gets the translation.
+        var shown = result.Text + "\n" + result.Source.Text;
+        var blocked = config.BlockedWords.Find(word => word.Length > 0 && shown.Contains(word, StringComparison.OrdinalIgnoreCase));
         if (blocked == null)
         {
             _chatbox?.Show(result.Text, result.Source.Text, tone.PickEmoji());
@@ -287,8 +318,14 @@ public sealed class Session(AppConfig config, ISessionObserver observer, Session
             _voice?.Say(result.Text.Split('\n')[0]);
         }
         UpdateStatus(() => _translating--);
-        observer.Translated(result);
-        if (blocked != null) observer.Problem(T($"译文里有你屏蔽的词“{blocked}”，这句没有发到游戏里。"));
+        observer.Translated(result with { IsHeldBack = blocked != null });
+        if (blocked != null) observer.Problem(T($"这句里有你屏蔽的词“{blocked}”，没有发出去。"));
+        // Only now, because what is shown at the start is gone as soon as the microphone is ready.
+        else if (_limitation != null)
+        {
+            observer.Problem(_limitation);
+            _limitation = null;
+        }
     }
 
     private void OnFailed(Utterance source, string reason)

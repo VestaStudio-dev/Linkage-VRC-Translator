@@ -7,7 +7,10 @@ internal sealed class ConsoleObserver(AppConfig config) : ISessionObserver
     private bool _muteKnown;
 
     public void LoadingTranslator() => Write("正在加载本机翻译模型，第一次可能要几十秒…");
-    public void Listening(string microphone) => Write($"正在听：{microphone}（{config.From} → {config.To}），按 Ctrl+C 退出");
+    public void Listening(string microphone)
+    {
+        if (microphone.Length > 0) Write($"正在听：{microphone}（{config.From} → {config.To}），按 Ctrl+C 退出");
+    }
     public void Level(float peak) { }
     public bool WantsHearing => !Console.IsOutputRedirected;
     public void Problem(string message) => Write("[!] " + message);
@@ -25,6 +28,7 @@ internal sealed class ConsoleObserver(AppConfig config) : ISessionObserver
     public void Muted(bool? muted)
     {
         if (muted != null && !_muteKnown) Write("已连上 VRChat：在游戏里静音时会暂停翻译。");
+        else if (muted == null) Write("VRChat 断开了，先暂停翻译，连上后自动继续。");
         _muteKnown = muted != null;
         // Push-to-talk changes this with every sentence, so show it on the live line instead of filling the window.
         if (muted != null) Hearing(muted.Value ? "（VRChat 已静音，暂停翻译）" : "（正在听…）");

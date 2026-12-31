@@ -17,10 +17,14 @@ public sealed class WarmModel(ChatTranslator translator)
     /// <summary>Tells once what is wrong, however often it is tried again, and null as soon as it works again.</summary>
     public event Action<string?>? ProblemChanged;
 
-    /// <summary>Returns once the model has answered.</summary>
+    /// <summary>Returns once the model has answered, and fails when waiting for it is pointless.</summary>
     public async Task LoadAsync(CancellationToken cancel)
     {
-        while (!await TryAsync(cancel)) await Task.Delay(RetryInterval, cancel);
+        while (!await TryAsync(cancel))
+        {
+            if (translator.NeedsDownload) throw new UserFacingException("翻译模型不完整，需要重新下载。");
+            await Task.Delay(RetryInterval, cancel);
+        }
     }
 
     /// <summary>Works until it is cancelled.</summary>

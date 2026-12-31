@@ -301,6 +301,8 @@ public partial class MainWindow : Window
 
     private async Task StartOrAskCloseAsync(bool closeApproved)
     {
+        // Looking for running copies takes a moment, in which a second click must not start everything again.
+        (_stage, _canCancelWork) = (Stage.Working, false);
         if (Directory.Exists(_targetDir))
         {
             var running = await Task.Run(() => ProcessGuard.FindInFolder(_targetDir));
@@ -320,7 +322,7 @@ public partial class MainWindow : Window
                 }
                 catch (OperationCanceledException)
                 {
-                    ShowError(SetupTexts.T("安装已经取消，原来的版本没有动。"), ExitCodes.Cancelled, canRetry: true);
+                    ShowError(SetupTexts.T(_isInstall ? "安装已经取消，原来的版本没有动。" : "卸载已经取消，程序还在。"), ExitCodes.Cancelled, canRetry: true);
                     return;
                 }
                 finally
@@ -353,11 +355,13 @@ public partial class MainWindow : Window
                 {
                     SetupExecutablePath = _currentExe,
                     TargetDir = _targetDir,
+                    IsOwnFolder = InstallPaths.IsDefaultInstallDir(_targetDir),
                     DisplayName = InstallPaths.ProductName,
                     Version = InstallPaths.CurrentVersion,
                     CreateDesktopShortcut = _desktopChoice && !_args.NoShortcuts,
                     NoShortcuts = _args.NoShortcuts,
                     NoRegistry = _args.NoRegistry,
+                    UnpackedDir = _args.UnpackedDir,
                 }, progress, cts.Token);
             }
             else
@@ -371,6 +375,7 @@ public partial class MainWindow : Window
                     AllowsTouchingDataFolder = _canOfferDataDelete,
                     NoShortcuts = _args.NoShortcuts,
                     NoRegistry = _args.NoRegistry,
+                    UnpackedDir = _args.UnpackedDir,
                 }, progress, cts.Token);
 
                 _deletedData = result.DeletedDataDir;

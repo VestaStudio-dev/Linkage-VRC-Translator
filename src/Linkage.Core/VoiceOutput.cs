@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Globalization;
 using NAudio.CoreAudioApi;
 
@@ -26,18 +27,26 @@ public sealed class VoiceOutput : IDisposable
     private readonly Func<ISpeaker>? _natural;
     private readonly Func<ISpeaker> _windows;
     private readonly Action<string> _failed;
+    private readonly Echo _echo = new();
+    private readonly Func<bool> _isHeardHere;
+
+    /// <summary>
+    /// How long to wait before a natural voice that has failed gets another chance, when Windows cannot speak either.
+    /// </summary>
+    public TimeSpan TryAgainAfter { get; init; } = TimeSpan.FromSeconds(30);
 
     /// <param name="language">Code of the language that is read aloud.</param>
     /// <param name="models">Where natural voices are.</param>
     /// <param name="failed">Called with the reason when it cannot speak, or not with the voice that was chosen.</param>
     /// <param name="microphone">Current microphone setting, so automatic output picking avoids feeding back into it.</param>
     public VoiceOutput(VoiceConfig config, string language, ModelFiles models, Action<string> failed, string microphone = "")
-        : this(Natural(config, language, models, microphone), () => new WindowsSpeaker(config, language, microphone), failed) { }
+        : this(Natural(config, language, models, microphone), () => new WindowsSpeaker(config, language, microphone), failed, () => !DeviceOutput.IsCable(config.Device, microphone)) { }
 
     /// <param name="natural">Preferred when there is one; the other is used when it fails.</param>
-    public VoiceOutput(Func<ISpeaker>? natural, Func<ISpeaker> windows, Action<string> failed)
+    /// <param name="isHeardHere">Whether it comes out of loudspeakers or headphones, and not only in the game.</param>
+    public VoiceOutput(Func<ISpeaker>? natural, Func<ISpeaker> windows, Action<string> failed, Func<bool>? isHeardHere = null)
     {
-        (_natural, _windows, _failed) = (natural, windows, failed);
+        (_natural, _windows, _failed, _isHeardHere) = (natural, windows, failed, isHeardHere ?? (() => true));
         _thread = new Thread(Run) { IsBackground = true, Name = "Voice output" };
         _thread.SetApartmentState(ApartmentState.STA);
         _thread.Start();
@@ -71,6 +80,9 @@ public sealed class VoiceOutput : IDisposable
             // It has stopped, and the reason was already reported.
         }
     }
+
+    /// <summary>Whether the microphone has only heard what is being read aloud, which would be translated and read again.</summary>
+    public bool IsEcho(Utterance heard) => _echo.IsEcho(heard.Text, heard.EndedAt) && _isHeardHere();
 
     public static IReadOnlyList<string> Devices()
     {
@@ -117,6 +129,7 @@ public sealed class VoiceOutput : IDisposable
         try
         {
             var natural = _natural != null;
+            long? failedAt = null;
             string? complaint = null;
             // Find out at once whether it is going to work, not only when somebody has said something.
             Attempt(null);
@@ -129,6 +142,11 @@ public sealed class VoiceOutput : IDisposable
             void Attempt(string? text)
             {
                 if (_stopping) return;
+                if (failedAt is { } at && Stopwatch.GetElapsedTime(at) >= TryAgainAfter)
+                {
+                    DiscardSpeaker();
+                    (natural, failedAt) = (true, null);
+                }
                 try
                 {
                     try
@@ -136,23 +154,42 @@ public sealed class VoiceOutput : IDisposable
                         var speaker = _speaker ?? Create(natural ? _natural! : _windows);
                         if (speaker == null || _stopping) return;
                         if (text == null) speaker.Prepare();
-                        else speaker.Say(text);
+                        else Say(speaker, text);
                     }
                     catch (Exception e) when (natural && !_stopping && e is not SoundOutputException)
                     {
-                        var speaker = UseWindows(e);
+                        // Loading it takes too long to do that again for every sentence.
                         natural = false;
-                        if (text != null && speaker != null && !_stopping) speaker.Say(text);
+                        var speaker = UseWindows(e);
+                        if (text != null && speaker != null && !_stopping) Say(speaker, text);
                     }
                     if (text != null) complaint = null;
                 }
                 catch (Exception e)
                 {
+                    if (_natural != null && !natural) failedAt ??= Stopwatch.GetTimestamp();
                     // Keep a loaded natural voice when only the device failed; a Windows voice binds its device once.
                     if (e is not SoundOutputException) DiscardSpeaker();
-                    if (!_stopping && e.Message != complaint) _failed(e.Message);
+                    // The first one may tell about both voices, and the next only about the one that is still tried.
+                    if (complaint?.Contains(e.Message) == true) return;
+                    if (!_stopping) _failed(e.Message);
                     complaint = e.Message;
                 }
+            }
+
+            void Say(ISpeaker speaker, string text)
+            {
+                _echo.Started(text);
+                try
+                {
+                    speaker.Say(text);
+                }
+                catch
+                {
+                    _echo.Forget();
+                    throw;
+                }
+                _echo.Ended();
             }
         }
         finally

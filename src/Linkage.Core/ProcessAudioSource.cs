@@ -10,6 +10,8 @@ namespace VrcTranslator;
 /// <summary>What one program plays, without the sound of anything else on the PC. Needs Windows 10 2004 or later.</summary>
 public sealed class ProcessAudioSource(int processId) : IAudioSource
 {
+    public static bool WorksHere => OperatingSystem.IsWindowsVersionAtLeast(10, 0, 19041);
+
     private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(20);
     private static readonly Guid AudioClientId = new("1CB9AD4C-DBFA-4c32-B178-C2F568A703B2");
 

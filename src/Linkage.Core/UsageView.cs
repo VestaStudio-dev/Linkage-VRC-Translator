@@ -35,6 +35,23 @@ public sealed record UsageView(double? Part, string Text, bool IsOver)
         return new UsageView(Math.Min(spent / limit, 1), T($"今天约 {Money(spent, inYuan)} / {Money(limit, inYuan)}"), spent >= limit);
     }
 
+    /// <summary>
+    /// Whether what is left for today should be kept for what the player says. Listening to a busy room would use it
+    /// all up, and then nobody would understand the player either.
+    /// </summary>
+    public static bool IsKeptForPlayer(TranslationConfig config, string model, UsageMeter? meter)
+    {
+        if (meter == null || config.IsLocal || model.Length == 0) return false;
+        var (service, today) = (Service.Find(config.BaseUrl), meter.Today);
+        var (count, free) = (today.Models.GetValueOrDefault($"{service?.Name ?? "-"}/{model}"), service?.FreePerDay(model) ?? 0);
+        if (Prices.Of(service, model) is not { IsFree: false } price)
+            // Whoever has paid something there may use far more, and then nothing ends at that number.
+            return count >= free * Close && count < free;
+        if (count < free) return false;
+        var limit = LimitIn(config.DailyLimit, price.InYuan) * (1 + today.Extra);
+        return limit > 0 && today.Money(price.InYuan) >= limit * Close;
+    }
+
     /// <param name="dollars">From <see cref="TranslationConfig.DailyLimit"/>; 0 for no limit.</param>
     public static double LimitIn(double dollars, bool inYuan)
     {

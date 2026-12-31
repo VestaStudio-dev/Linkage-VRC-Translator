@@ -15,7 +15,7 @@ internal static partial class AppFolder
     public static string Find()
     {
         var folder = Parents(Environment.CurrentDirectory).Concat(Parents(AppContext.BaseDirectory))
-            .FirstOrDefault(path => File.Exists(Path.Combine(path, "config.example.json")));
+            .FirstOrDefault(path => File.Exists(Path.Combine(path, "config.example.json")) && Directory.Exists(Path.Combine(path, "src", "Linkage")));
         return folder ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VrcTranslator");
     }
 
@@ -79,8 +79,8 @@ internal static partial class AppFolder
             catch (Exception e) when (e is System.Text.Json.JsonException or InvalidDataException)
             {
                 // Keep the broken file, because it may hold a glossary somebody wrote by hand.
-                // Keys do not stay in it, because nobody would think of deleting them there.
-                File.WriteAllText(ConfigFile + ".broken", KeyInFile().Replace(File.ReadAllText(ConfigFile), "$1\"\""));
+                // A key that anybody can read does not stay in it, because nobody would think of deleting it there.
+                File.WriteAllText(ConfigFile + ".broken", Redaction.HideKeys(KeyInFile().Replace(File.ReadAllText(ConfigFile), "$1\"\"")));
                 return (ForNewPlayer(), T($"设置文件坏了，已经换回默认设置。原来的内容留在 {Path.GetFullPath(ConfigFile)}.broken"));
             }
         }
@@ -119,7 +119,7 @@ internal static partial class AppFolder
     }
 
     // As loose as it gets, because the file has a mistake somewhere.
-    [GeneratedRegex(@"(\b(?:apiKey|protectedKey)\b[""']?\s*:\s*)[^,}\r\n]*", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"(\bapiKey\b[""']?\s*:\s*)[^,}\r\n]*", RegexOptions.IgnoreCase)]
     private static partial Regex KeyInFile();
 
     private static IEnumerable<string> Parents(string? path)

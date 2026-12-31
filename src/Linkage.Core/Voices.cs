@@ -98,6 +98,21 @@ public sealed class Voices
         return speaker;
     }
 
+    /// <summary>For a sentence with music in it: only counts when it is a voice that was already heard talking.</summary>
+    /// <returns>Null for everybody else, who is most likely singing.</returns>
+    public Speaker? AddIfKnown(float[] fingerprint, float seconds)
+    {
+        var length = TensorPrimitives.Norm(fingerprint);
+        if (length == 0 || !float.IsFinite(length)) return null;
+        lock (_lock)
+        {
+            var isKnown = _pieces.Where(piece => piece.Voice != null).GroupBy(piece => piece.Voice).Any(voice =>
+                voice.Sum(piece => TensorPrimitives.Dot(piece.Sum, fingerprint)) / (length * voice.Sum(piece => piece.Seconds)) >= SamePerson);
+            if (!isKnown) return null;
+        }
+        return Add(fingerprint, seconds);
+    }
+
     internal void Choose(Speaker speaker, string? name)
     {
         lock (_lock)

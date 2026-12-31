@@ -41,7 +41,7 @@ The source code of the two MPL-2.0 projects, exactly as used: [BergamotTranslato
 | [Firefox translation models](https://github.com/mozilla/firefox-translations-models), [copy](https://huggingface.co/seungduk/bergamot-translation-models) | Mozilla, Seungduk Kim | "Ultra light" | MPL-2.0 |
 | [PP-OCRv6 and PP-OCRv5](https://github.com/PaddlePaddle/PaddleOCR) | PaddlePaddle | reads signs | Apache-2.0 |
 
-**Supertonic's voices come with rules.** Do not use them to pretend to be somebody else, to harass people or to spread false information, among other things. The whole list is Attachment A of its license.
+**Supertonic's voices come with rules.** Do not use them to pretend to be somebody else, to harass people or to spread false information, and tell whoever hears them that it is a computer voice. The whole list is Attachment A of [its license](https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE).
 
 ## Services
 

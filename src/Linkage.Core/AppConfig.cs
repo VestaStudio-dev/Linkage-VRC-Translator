@@ -58,6 +58,8 @@ public sealed class AppConfig
         PropertyNameCaseInsensitive = true,
         ReadCommentHandling = JsonCommentHandling.Skip,
         AllowTrailingCommas = true,
+        // Whoever writes into the file by hand, or lets an AI do it, must not lose everything over a pair of quotes.
+        NumberHandling = JsonNumberHandling.AllowReadingFromString,
         WriteIndented = true,
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
         // Keep Chinese text readable in the file.
@@ -212,8 +214,10 @@ public sealed class TranslationConfig
     public int TimeoutSeconds { get; set; } = 10;
 
     /// <summary>How much to send along with each sentence to an online service, see <see cref="UsagePlan"/>.</summary>
-    [JsonConverter(typeof(JsonStringEnumConverter<UsageMode>))]
+    [JsonConverter(typeof(UsageModeConverter))]
     public UsageMode Usage { get; set; } = UsageMode.Normal;
+
+    private sealed class UsageModeConverter() : FallbackEnumConverter<UsageMode>(UsageMode.Normal);
 
     /// <summary>About how many dollars a day online translating may cost before it stops; 0 for no limit.</summary>
     public double DailyLimit { get; set; } = 0.3;
@@ -456,8 +460,10 @@ public sealed class InterfaceConfig
 public sealed class ExtrasConfig
 {
     /// <summary>Where subtitles hang in VR.</summary>
-    [JsonConverter(typeof(JsonStringEnumConverter<VrPlace>))]
+    [JsonConverter(typeof(VrPlaceConverter))]
     public VrPlace VrSubtitles { get; set; }
+
+    private sealed class VrPlaceConverter() : FallbackEnumConverter<VrPlace>(VrPlace.Off);
 
     /// <summary>Keeps the window above others.</summary>
     public bool OnTop { get; set; }
@@ -526,29 +532,6 @@ public sealed class OverlayConfig
     /// <summary>Also shows the translation of what the player said themselves.</summary>
     public bool Own { get; set; }
 
-    private abstract class FallbackEnumConverter<T>(T fallback) : JsonConverter<T> where T : struct, Enum
-    {
-        public override T Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        {
-            if (reader.TokenType == JsonTokenType.String)
-            {
-                var raw = string.Concat((reader.GetString() ?? "").Where(c => c is not ('-' or '_' or ' ')));
-                if (Enum.TryParse<T>(raw, ignoreCase: true, out var parsed) && Enum.IsDefined(parsed)) return parsed;
-                return fallback;
-            }
-            if (reader.TokenType == JsonTokenType.Number && reader.TryGetInt32(out var number))
-            {
-                var value = (T)Enum.ToObject(typeof(T), number);
-                return Enum.IsDefined(value) ? value : fallback;
-            }
-            reader.Skip();
-            return fallback;
-        }
-
-        public override void Write(Utf8JsonWriter writer, T value, JsonSerializerOptions options) =>
-            writer.WriteStringValue(Enum.IsDefined(value) ? value.ToString() : fallback.ToString());
-    }
-
     private abstract class FallbackDoubleConverter(double fallback) : JsonConverter<double>
     {
         public override double Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
@@ -584,4 +567,31 @@ public sealed class OverlayConfig
     private sealed class DefaultLeftConverter() : FallbackDoubleConverter(OverlayLayout.DefaultLeft);
     private sealed class DefaultTopConverter() : FallbackDoubleConverter(OverlayLayout.DefaultTop);
     private sealed class DefaultWidthConverter() : FallbackDoubleConverter(OverlayLayout.DefaultWidth);
+}
+
+/// <summary>
+/// Takes the usual value for a word it does not know, such as one from a later version. Otherwise the whole file would
+/// count as broken, and every setting would be lost.
+/// </summary>
+internal abstract class FallbackEnumConverter<T>(T fallback) : JsonConverter<T> where T : struct, Enum
+{
+    public override T Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    {
+        if (reader.TokenType == JsonTokenType.String)
+        {
+            var raw = string.Concat((reader.GetString() ?? "").Where(c => c is not ('-' or '_' or ' ')));
+            if (Enum.TryParse<T>(raw, ignoreCase: true, out var parsed) && Enum.IsDefined(parsed)) return parsed;
+            return fallback;
+        }
+        if (reader.TokenType == JsonTokenType.Number && reader.TryGetInt32(out var number))
+        {
+            var value = (T)Enum.ToObject(typeof(T), number);
+            return Enum.IsDefined(value) ? value : fallback;
+        }
+        reader.Skip();
+        return fallback;
+    }
+
+    public override void Write(Utf8JsonWriter writer, T value, JsonSerializerOptions options) =>
+        writer.WriteStringValue(Enum.IsDefined(value) ? value.ToString() : fallback.ToString());
 }

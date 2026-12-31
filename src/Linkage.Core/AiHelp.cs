@@ -12,7 +12,7 @@ public static partial class AiHelp
 {
     private const int MaxProblemLength = 300;
     private static readonly Lazy<IReadOnlyList<Regex>> FailedTranslationPatterns = new(() => LoadPatterns("Couldn't translate “{0}”: {1}"));
-    private static readonly Lazy<IReadOnlyList<Regex>> BlockedWordPatterns = new(() => LoadPatterns("The translation has your blocked word “{0}” in it, so it wasn't sent to the game."));
+    private static readonly Lazy<IReadOnlyList<Regex>> BlockedWordPatterns = new(() => LoadPatterns("This sentence has your blocked word “{0}” in it, so it wasn't sent."));
 
     /// <summary>Returns the text the player copies and pastes into their own chat AI.</summary>
     /// <param name="undecided">Whether the player has not chosen a translation service yet.</param>
@@ -204,7 +204,7 @@ public static partial class AiHelp
                 break;
             }
         if (BlockedWordPatterns.Value.Any(pattern => pattern.IsMatch(text)))
-            return "A translation matched a blocked word and was not sent.";
+            return "A sentence contained a blocked word and was not sent.";
 
         text = Redaction.Apply(text, config);
         text = text.Trim();

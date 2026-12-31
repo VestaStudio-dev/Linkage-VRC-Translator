@@ -37,6 +37,8 @@ public sealed class ModelFiles(string directory)
     private const string SenseVoiceModelScope = "pengzhendong/sherpa-onnx-sense-voice-zh-en-ja-ko-yue";
     private const string QwenFolder = "sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25";
     private const string QwenRepository = "csukuangfj2/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25";
+    /// <summary>Somebody's copy with exactly the same files. Whatever comes from it is checked like everything else.</summary>
+    private const string QwenModelScope = "jkman2023/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25";
     private const string TranslationFolder = "index-translate-2b";
     private const string LightTranslationFolder = "lmt-60-0.6b";
     private const string SpeakerFile = "3dspeaker_speech_campplus_sv_zh_en_16k-common_advanced.onnx";
@@ -48,17 +50,17 @@ public sealed class ModelFiles(string directory)
 
     /// <summary>Qwen3-ASR: slower and larger, for every other language that can be spoken.</summary>
     public static readonly ModelPackage ManyLanguages = new(990,
-        new(QwenFolder + "/tokenizer/merges.txt", 1_671_853, "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5", QwenRepository),
+        new(QwenFolder + "/tokenizer/merges.txt", 1_671_853, "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5", QwenRepository, QwenModelScope),
         new(QwenFolder + "/tokenizer/tokenizer_config.json", 12_487,
-            "4942d005604266809309cabc9f4e9cb89ce855d59b14681fdc0e1cc62ea26c4c", QwenRepository),
+            "4942d005604266809309cabc9f4e9cb89ce855d59b14681fdc0e1cc62ea26c4c", QwenRepository, QwenModelScope),
         new(QwenFolder + "/tokenizer/vocab.json", 2_776_833,
-            "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910", QwenRepository),
+            "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910", QwenRepository, QwenModelScope),
         new(QwenFolder + "/conv_frontend.onnx", 44_148_281,
-            "d22dc4423e0940e49884e903d2ea2f7e5567c14fc1aed97e4e26d6b8f208ef9e", QwenRepository),
+            "d22dc4423e0940e49884e903d2ea2f7e5567c14fc1aed97e4e26d6b8f208ef9e", QwenRepository, QwenModelScope),
         new(QwenFolder + "/encoder.int8.onnx", 182_491_662,
-            "60748d3e6744a57c9c91e1b17424a6c2990567e8adceb0783940c03ed98fa9d9", QwenRepository),
+            "60748d3e6744a57c9c91e1b17424a6c2990567e8adceb0783940c03ed98fa9d9", QwenRepository, QwenModelScope),
         new(QwenFolder + "/decoder.int8.onnx", 755_914_231,
-            "4f6885be5959ae26af3089d38ee7972c5fafbeeb1cf8d5e76eab6d8b61ca5771", QwenRepository));
+            "4f6885be5959ae26af3089d38ee7972c5fafbeeb1cf8d5e76eab6d8b61ca5771", QwenRepository, QwenModelScope));
 
     /// <summary>3D-Speaker CAM++: tells voices apart.</summary>
     public static readonly ModelPackage Speakers = new(28,
@@ -179,6 +181,9 @@ public sealed class ModelFiles(string directory)
             lock (Checked) Checked.Remove(path);
             if (Path.GetDirectoryName(path) is { } folder) folders.Add(folder);
         }
+        // Written by this program beside the files of the smallest model.
+        if (model == LocalModel.Tiny)
+            foreach (var folder in folders) DeleteFile(Path.Combine(folder, "config.yml"));
         // Remove empty subfolders deepest-first, without touching the models folder itself.
         foreach (var start in folders.OrderByDescending(folder => folder.Length))
         {
@@ -247,16 +252,17 @@ public sealed class ModelFiles(string directory)
     }
 
     /// <summary>
-    /// The one file that is still missing, which a player can also fetch with a browser; null when there are several.
+    /// The next file that is still missing, which a player can also fetch with a browser; null when all are there.
     /// </summary>
-    public ModelFile? OnlyMissing(ModelPackage package) => package.Files.Where(file => !Has(file)).Take(2).ToArray() is [var only] ? only : null;
+    public ModelFile? NextMissing(ModelPackage package) => package.Files.FirstOrDefault(file => !Has(file));
 
     /// <summary>A finished download of <paramref name="file"/> in <paramref name="folder"/>, whatever the browser called it.</summary>
-    public static string? FindDownloaded(ModelFile file, string folder)
+    /// <param name="skip">Says which files were already looked at.</param>
+    public static string? FindDownloaded(ModelFile file, string folder, Func<FileInfo, bool>? skip = null)
     {
         try
         {
-            return new DirectoryInfo(folder).EnumerateFiles("*" + Path.GetExtension(file.Path)).FirstOrDefault(found => found.Length == file.Size)?.FullName;
+            return new DirectoryInfo(folder).EnumerateFiles("*" + Path.GetExtension(file.Path)).FirstOrDefault(found => found.Length == file.Size && skip?.Invoke(found) != true)?.FullName;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException)
         {
@@ -292,10 +298,16 @@ public sealed class ModelFiles(string directory)
 
     /// <param name="progress">Receives how much is done, from 0 to 1.</param>
     /// <param name="onSite">Receives the name of the site that is asked now.</param>
-    public async Task DownloadAsync(ModelPackage package, IProgress<double>? progress, CancellationToken cancel, IProgress<string>? onSite = null)
+    /// <param name="onWaiting">Called when another download has to finish first.</param>
+    public async Task DownloadAsync(ModelPackage package, IProgress<double>? progress, CancellationToken cancel,
+        IProgress<string>? onSite = null, Action? onWaiting = null)
     {
         // The same model can be asked for in two places. The second one then finds it finished.
-        await OneDownload.WaitAsync(cancel);
+        if (!OneDownload.Wait(0, cancel))
+        {
+            onWaiting?.Invoke();
+            await OneDownload.WaitAsync(cancel);
+        }
         try
         {
             using var downloader = new Downloader { OnSite = onSite == null ? null : onSite.Report };
@@ -311,7 +323,22 @@ public sealed class ModelFiles(string directory)
         }
         finally
         {
+            foreach (var file in package.Files) DropRest(file);
             OneDownload.Release();
+        }
+    }
+
+    /// <summary>What was downloaded so far is of no use once the player has brought the whole file another way.</summary>
+    private void DropRest(ModelFile file)
+    {
+        try
+        {
+            var part = At(file.Path) + ".part";
+            if (File.Exists(part) && Has(file)) File.Delete(part);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // It only takes up room.
         }
     }
 

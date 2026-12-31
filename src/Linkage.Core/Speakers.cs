@@ -17,14 +17,16 @@ public sealed class SpeakerIdentifier(string model) : IDisposable
 
     public Voices Voices { get; } = new();
 
+    /// <param name="hasMusic">Whether there is music in it, which leaves only voices that are known already.</param>
     /// <returns>Null when there is too little to tell.</returns>
-    public Speaker? Identify(float[] samples)
+    public Speaker? Identify(float[] samples, bool hasMusic = false)
     {
         using var stream = _extractor.CreateStream();
         stream.AcceptWaveform(IAudioSource.SampleRate, SameLoudness(Middle(samples)));
         stream.InputFinished();
         if (!_extractor.IsReady(stream)) return null;
-        return Voices.Add(_extractor.Compute(stream), samples.Length / (float)IAudioSource.SampleRate);
+        var seconds = samples.Length / (float)IAudioSource.SampleRate;
+        return hasMusic ? Voices.AddIfKnown(_extractor.Compute(stream), seconds) : Voices.Add(_extractor.Compute(stream), seconds);
     }
 
     private static float[] Middle(float[] samples) => samples.Length <= Enough ? samples : samples.AsSpan((samples.Length - Enough) / 2, Enough).ToArray();

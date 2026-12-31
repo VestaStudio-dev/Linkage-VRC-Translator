@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text;
 using System.Text.Json;
 
 namespace VrcTranslator;
@@ -598,8 +600,11 @@ public sealed record SetupCode(IReadOnlyList<SetupChange> Changes, IReadOnlyList
         && !model.Contains("://", StringComparison.Ordinal) && !model.Contains('\\') && !model.Contains("..", StringComparison.Ordinal);
 
     /// <summary>Whether there is something in the text that cannot be seen, or that makes it look different from what it is.</summary>
-    private static bool HasHidden(string text) => text.Any(c => char.IsControl(c) ||
-        c is '\u061C' or '\u200E' or '\u200F' or '\u2028' or '\u2029' or (>= '\u202A' and <= '\u202E') or (>= '\u2066' and <= '\u2069'));
+    private static bool HasHidden(string text) => text.EnumerateRunes().Any(rune => rune.Value is not (ZeroWidthJoiner or ZeroWidthNonJoiner) && Rune.GetUnicodeCategory(rune) is
+        UnicodeCategory.Control or UnicodeCategory.Format or UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator or UnicodeCategory.OtherNotAssigned);
+
+    /// <summary>The first holds the parts of many emoji together, the second keeps letters of Persian words apart.</summary>
+    private const int ZeroWidthJoiner = 0x200D, ZeroWidthNonJoiner = 0x200C;
 
     private static string? FindTargetLanguage(string code) =>
         Languages.Targets.FirstOrDefault(target => target.Equals(code, StringComparison.OrdinalIgnoreCase));

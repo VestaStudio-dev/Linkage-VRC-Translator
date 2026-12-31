@@ -23,10 +23,52 @@ public class ChatboxLayoutTests
     }
 
     [Theory]
-    [InlineData(144, 1)]
-    [InlineData(145, 2)]
-    public void Only_text_over_the_limit_is_split(int length, int pages) =>
-        Assert.Equal(pages, Layout(new string('字', length), "", false).Count);
+    [InlineData('a', 144, 1)]
+    [InlineData('a', 145, 2)]
+    // Nine lines, as measured in the game: 15 of these to a line, or 16 Korean ones.
+    [InlineData('あ', 135, 1)]
+    [InlineData('あ', 136, 2)]
+    [InlineData('字', 135, 1)]
+    [InlineData('字', 136, 2)]
+    [InlineData('아', 144, 1)]
+    public void Only_text_over_the_limit_is_split(char letter, int length, int pages)
+    {
+        var text = new string(letter, length);
+        var shown = Layout(text, "", false);
+        Assert.Equal(pages, shown.Count);
+        Assert.Equal(text, string.Concat(shown));
+    }
+
+    [Theory]
+    [InlineData("", 1)]
+    [InlineData("あいうえおかきくけこさしすせそ", 1)]
+    [InlineData("あいうえおかきくけこさしすせそた", 2)]
+    [InlineData("あいうえおかきくけこさしすせそ ", 1)] // The space stays at the end of the first line.
+    [InlineData("아야어여오요우유으이가나다라마바", 1)]
+    [InlineData("아야어여오요우유으이가나다라마바사", 2)]
+    [InlineData("AAAAAAAAAAAAAAAAAAAAAAAA", 1)]
+    [InlineData("Hello\n你好\n안녕", 3)]
+    public void Lines_that_VRChat_starts_by_itself_count_too(string text, int lines) =>
+        Assert.Equal(lines, ChatboxFrame.CountLines(text));
+
+    [Fact]
+    public void The_original_is_left_out_when_it_would_push_the_end_off_the_box()
+    {
+        // 5 and 4 lines, then 5 and 5: fewer than 144 characters both times.
+        var translation = new string('あ', 70);
+        Assert.Equal([$"{translation}\n{new string('字', 60)}"], Layout(translation, new string('字', 60), true));
+        Assert.Equal([translation], Layout(translation, new string('字', 61), true));
+    }
+
+    [Fact]
+    public void Decoration_that_takes_most_of_the_lines_is_dropped_instead_of_cutting_scraps()
+    {
+        const string frame = "1\n2\n3\n4\n{译文}\n5\n6\n7";
+        Assert.Equal([frame.Replace("{译文}", "Hello")], ChatboxFrame.Layout(frame, "Hello", "", "", Chatbox.MaxLength));
+
+        var text = new string('あ', 100);
+        Assert.Equal([text], ChatboxFrame.Layout(frame, text, "", "", Chatbox.MaxLength));
+    }
 
     [Theory]
     [InlineData("", false)]
@@ -261,6 +303,7 @@ public class ChatboxLayoutTests
     private static void AssertValidPage(string page)
     {
         Assert.InRange(page.Length, 1, Chatbox.MaxLength);
+        Assert.InRange(ChatboxFrame.CountLines(page), 1, ChatboxFrame.MaxLines);
         new UTF8Encoding(false, throwOnInvalidBytes: true).GetBytes(page); // Throws on half an emoji.
     }
 

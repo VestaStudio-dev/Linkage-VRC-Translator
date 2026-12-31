@@ -30,6 +30,9 @@ public sealed class SpeechRecognizer : IDisposable
     /// <summary>After a question people wait for the answer, so a pause this long, in seconds, is certainly its end.</summary>
     private const float QuestionEnd = 0.3f;
 
+    /// <summary>Speech without any pause is cut after this many times <see cref="SpeechConfig.MaxSpeech"/>.</summary>
+    private const float LongestSpeech = 1.5f;
+
     /// <summary>When recognition takes longer than this, doing it for display as well would delay the real result.</summary>
     private static readonly TimeSpan FastEnough = TimeSpan.FromMilliseconds(250);
 
@@ -164,13 +167,9 @@ public sealed class SpeechRecognizer : IDisposable
             _sinceLikely += samples.Length;
             FollowPauses(speaking);
             if (_likely is { IsQuestion: true } && _sinceLikely >= (QuestionEnd - LikelyEnd) * IAudioSource.SampleRate)
-            {
-                _vad.Flush();
-                EmitFinished(arrivedAt);
-                _vad.Reset();
-                _pauses.Reset();
-                speaking = false;
-            }
+                End(arrivedAt);
+            // Where several people talk at once there is never a pause, and nobody wants to wait for one.
+            if (speaking && _unfinished.Count > LongestSpeech * _config.MaxSpeech * IAudioSource.SampleRate) End(arrivedAt);
             EmitFinished(arrivedAt);
             if (!speaking && _unfinished.Count > LeadIn) _unfinished.RemoveRange(0, _unfinished.Count - LeadIn);
 
@@ -186,6 +185,15 @@ public sealed class SpeechRecognizer : IDisposable
 
         _vad.Flush();
         EmitFinished(Stopwatch.GetTimestamp());
+
+        void End(long arrivedAt)
+        {
+            _vad.Flush();
+            EmitFinished(arrivedAt);
+            _vad.Reset();
+            _pauses.Reset();
+            speaking = false;
+        }
     }, cancel);
 
     /// <summary>Forgets the sentence it is in and all waiting audio except the newest.</summary>
@@ -241,7 +249,7 @@ public sealed class SpeechRecognizer : IDisposable
             _likely = null;
             if (HasWords(heard.Text))
                 Recognized?.Invoke(new Utterance(heard.Text, endedAt, Stopwatch.GetElapsedTime(endedAt),
-                    heard.Emotion, heard.Language, heard.IsMusic, heard.IsMusic ? null : _speakers?.Identify(segment.Samples)));
+                    heard.Emotion, heard.Language, heard.IsMusic, _speakers?.Identify(segment.Samples, heard.IsMusic)));
             else NothingRecognized?.Invoke();
         }
     }

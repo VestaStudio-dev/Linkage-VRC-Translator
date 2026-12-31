@@ -3,12 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Linkage VRC Translator</title>
+<title>Linkage VRC Translator: free voice translator for VRChat</title>
 <meta name="description" content="Free, open-source voice translator for VRChat. Talk in your language, they read it in theirs.">
-<meta property="og:title" content="Linkage VRC Translator">
+<meta property="og:title" content="Linkage VRC Translator: free voice translator for VRChat">
 <meta property="og:description" content="Talk in your language. They read it in theirs. Free voice translator for VRChat.">
 <meta property="og:image" content="https://vestastudio-dev.github.io/Linkage-VRC-Translator/img/banner.en.webp">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://vestastudio-dev.github.io/Linkage-VRC-Translator/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://vestastudio-dev.github.io/Linkage-VRC-Translator/">
+<link rel="alternate" hreflang="en" href="https://vestastudio-dev.github.io/Linkage-VRC-Translator/?lang=en">
+<link rel="alternate" hreflang="zh-Hans" href="https://vestastudio-dev.github.io/Linkage-VRC-Translator/?lang=zh-CN">
+<link rel="alternate" hreflang="zh-Hant" href="https://vestastudio-dev.github.io/Linkage-VRC-Translator/?lang=zh-TW">
+<link rel="alternate" hreflang="ja" href="https://vestastudio-dev.github.io/Linkage-VRC-Translator/?lang=ja">
+<link rel="alternate" hreflang="ko" href="https://vestastudio-dev.github.io/Linkage-VRC-Translator/?lang=ko">
+<link rel="alternate" hreflang="x-default" href="https://vestastudio-dev.github.io/Linkage-VRC-Translator/">
 <meta name="theme-color" content="#FFA9D2">
 <link rel="icon" href="img/cat/natural-talk.webp">
 <link rel="stylesheet" href="site.css">
@@ -44,7 +53,7 @@ They read it in theirs.</h1>
   </section>
 
   <section class="band night">
-    <div class="text"><h2 data-t="h_others">Understand everyone around you</h2><p data-t="p_others">Read what others say in your language, right on top of the game. Everyone gets a colour, and a name shows up once it is clear who is talking.</p></div>
+    <div class="text"><h2 data-t="h_others">Understand everyone around you</h2><p data-t="p_others">Read what others say in your language, right on top of the game. Everyone gets a colour, and a name shows up once it is clear who is talking. Needs Windows 10 version 2004 or later.</p></div>
     <img class="picture" data-picture="overlay" src="img/overlay.en.webp" width="1600" height="700" loading="lazy" data-alt="a_others" alt="Subtitles over the game with names and translations">
   </section>
 
@@ -61,12 +70,14 @@ They read it in theirs.</h1>
     <h2 data-t="h_start">Ready in a few minutes</h2>
     <ol class="steps" id="steps">
       <li>Download the setup file and open it.</li>
-      <li>Click <b>Download model</b> (240 MB or more, only once).</li>
+      <li>Click <b>Download model</b> (240 MB or more, only once). Or <b>Not now, look around first</b>: typing works without it.</li>
       <li>Press <b>Use this</b> on the big card. That is the free translation.</li>
       <li>In VRChat, press <b>R</b> and choose <b>Options → OSC → Enabled</b>.</li>
       <li>Click <b>Start translating</b> and talk!</li>
     </ol>
-    <p data-t="warn">Windows says “Windows protected your PC”? Click “More info”, then “Run anyway”. The file has no paid digital signature yet.</p>
+    <p data-t="held">The browser holds the file back? In Edge, choose “Keep”, then “Show more” and “Keep anyway”.</p>
+    <p data-t="warn">Windows says “Windows protected your PC”? Click “More info”, then “Run anyway”. The file has no paid digital signature yet. With Smart App Control turned on, Windows 11 does not offer this choice, and the program cannot be installed.</p>
+    <p data-t="virus">Your antivirus program complains? That can happen because the file is not signed. Download it only from our GitHub page, leave the scanner on, and tell us what the alarm is called.</p>
     <img class="picture framed" data-picture="window" src="img/window.en.webp" width="1600" height="947" loading="lazy" data-alt="a_window" alt="The window of the program">
   </section>
 
@@ -75,6 +86,8 @@ They read it in theirs.</h1>
     <ul id="safe">
       <li><b>Your voice stays on your PC.</b> It is turned into text right there.</li>
       <li><b>The text goes to the translation you choose.</b> The free one is run by Bilibili, which does not say whether it keeps the text. With a model on your PC, nothing is sent at all.</li>
+      <li><b>Translate signs</b> sends all the text in view to that translation. This can include names above heads and other people’s chat bubbles. The picture stays on your PC.</li>
+      <li><b>It does not change VRChat.</b> It uses OSC, an interface that VRChat itself offers.</li>
       <li><b>We have no server</b> and collect nothing. This page does not track you either.</li>
     </ul>
   </section>
