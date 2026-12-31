@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- For SignPath: artifact configuration "program". The program and its uninstaller. -->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <pe-file path="VrcTranslator.exe" product-name="Linkage VRC Translator" product-version="${version}">
+      <authenticode-sign />
+    </pe-file>
+    <pe-file path="uninstall.exe" product-name="Linkage VRC Translator" product-version="${version}">
+      <authenticode-sign />
+    </pe-file>
+  </zip-file>
+</artifact-configuration>

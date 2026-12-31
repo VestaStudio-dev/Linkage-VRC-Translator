@@ -7,7 +7,7 @@ using System.Threading;
 
 namespace VrcTranslator.Setup;
 
-/// <summary>Metadata stored in the 60-byte footer at the very end of VrcTranslator-Setup.exe.</summary>
+/// <summary>Metadata stored in the 60-byte footer at the end of VrcTranslator-Setup.exe. Only a digital signature comes after it.</summary>
 public sealed class BundleFooter(long offset, long length, byte[] sha256, int version)
 {
     public long Offset { get; } = offset;
@@ -119,14 +119,18 @@ public static class Bundle
     public static BundleFooter? TryReadFooter(Stream stream)
     {
         if (!stream.CanSeek) throw new ArgumentException("Bundle stream must be seekable.", nameof(stream));
-        if (stream.Length < FooterSize) return null;
 
-        stream.Seek(stream.Length - FooterSize, SeekOrigin.Begin);
+        // A signature begins at a multiple of eight, so up to seven empty bytes can lie before it.
+        var signature = SignatureStart(stream);
+        var end = signature ?? stream.Length;
         var bytes = new byte[FooterSize];
-        ReadExact(stream, bytes, 0, FooterSize);
-
-        for (var i = 0; i < Magic.Length; i++)
-            if (bytes[FooterSize - Magic.Length + i] != Magic[i]) return null;
+        for (var gap = 0; ; gap++, end--)
+        {
+            if (end < FooterSize || gap > (signature == null ? 0 : 7)) return null;
+            stream.Seek(end - FooterSize, SeekOrigin.Begin);
+            ReadExact(stream, bytes, 0, FooterSize);
+            if (bytes.Skip(FooterSize - Magic.Length).SequenceEqual(Magic)) break;
+        }
 
         var offset = BitConverter.ToInt64(bytes, 0);
         var length = BitConverter.ToInt64(bytes, 8);
@@ -134,7 +138,7 @@ public static class Bundle
         Buffer.BlockCopy(bytes, 16, sha256, 0, 32);
         var version = BitConverter.ToInt32(bytes, 48);
 
-        var dataEnd = stream.Length - FooterSize;
+        var dataEnd = end - FooterSize;
         if (version != FormatVersion || offset <= 0 || length <= 0 || offset > dataEnd || length != dataEnd - offset)
             throw new SetupException(ExitCodes.BadPackage, SetupTexts.T("安装包好像损坏了，请重新下载一份。"));
 
@@ -168,11 +172,44 @@ public static class Bundle
         return actual.SequenceEqual(footer.Sha256);
     }
 
-    /// <summary>Writes the bare executable without the zip or footer, to serve as uninstall.exe.</summary>
+    /// <summary>
+    /// Finds the place in the header of a Windows program that says where its digital signature is.
+    /// Null if this is no program, or one without such a place.
+    /// </summary>
+    private static (int Checksum, int Signature)? FindSignatureEntry(Stream stream)
+    {
+        var header = new byte[4096];
+        var count = 0;
+        stream.Seek(0, SeekOrigin.Begin);
+        while (count < header.Length && stream.Read(header, count, header.Length - count) is > 0 and var read) count += read;
+
+        if (count < 64 || header[0] != 'M' || header[1] != 'Z') return null;
+        var pe = BitConverter.ToInt32(header, 0x3C);
+        // 24 bytes, then at most 152 up to the end of the entry.
+        if (pe < 64 || pe > count - 176 || BitConverter.ToUInt32(header, pe) != 0x4550) return null;
+        var optional = pe + 24;
+        int? directories = BitConverter.ToUInt16(header, optional) switch { 0x10B => 96, 0x20B => 112, _ => null };
+        // The fifth of them is the signature.
+        if (directories is not { } first || BitConverter.ToUInt32(header, optional + first - 4) < 5) return null;
+        return (optional + 64, optional + first + 4 * 8);
+    }
+
+    /// <summary>Where the digital signature at the end of the file begins, or null without one.</summary>
+    private static long? SignatureStart(Stream stream)
+    {
+        if (FindSignatureEntry(stream) is not { } entry) return null;
+        var bytes = new byte[8];
+        stream.Seek(entry.Signature, SeekOrigin.Begin);
+        ReadExact(stream, bytes, 0, bytes.Length);
+        long start = BitConverter.ToUInt32(bytes, 0), length = BitConverter.ToUInt32(bytes, 4);
+        return start > 0 && length > 0 && start + length == stream.Length ? start : null;
+    }
+
+    /// <summary>Writes the bare executable without the zip, footer or signature, to serve as uninstall.exe.</summary>
     public static void CopyStub(Stream source, long stubLength, string destinationPath, CancellationToken cancel)
     {
         source.Seek(0, SeekOrigin.Begin);
-        using var output = new FileStream(destinationPath, FileMode.Create, FileAccess.Write, FileShare.None);
+        using var output = new FileStream(destinationPath, FileMode.Create, FileAccess.ReadWrite, FileShare.None);
         var buffer = new byte[1 << 16];
         long remaining = stubLength;
         while (remaining > 0)
@@ -184,6 +221,13 @@ public static class Bundle
             output.Write(buffer, 0, read);
             remaining -= read;
         }
+
+        // The signature was for the whole setup. Without this, the header would lead to a place behind the end of the file.
+        if (FindSignatureEntry(output) is not { } entry) return;
+        output.Seek(entry.Signature, SeekOrigin.Begin);
+        output.Write(new byte[8], 0, 8);
+        output.Seek(entry.Checksum, SeekOrigin.Begin);
+        output.Write(new byte[4], 0, 4);
     }
 
     public static FileStream OpenSharedRead(string path) =>

@@ -40,7 +40,7 @@ This makes the setup file, the zip file and `latest.json` in `dist`. All three b
 dotnet publish src/Linkage -p:PublishProfile=Player
 ```
 
-To try the setup without touching your own installation, run it with `/S /NOSHORTCUTS /NOREGISTRY /D=<folder>`.
+Releases are made on GitHub: see [RELEASING.md](.github/RELEASING.md). To try the setup without touching your own installation, run it with `/S /NOSHORTCUTS /NOREGISTRY /D=<folder>`.
 
 ### What we care about
 

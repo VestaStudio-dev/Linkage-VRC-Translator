@@ -70,6 +70,78 @@ public sealed partial class SetupTests : IDisposable
         Assert.Equal(ExitCodes.BadPackage, Assert.Throws<SetupException>(() => Bundle.TryReadFooter(badLength)).ExitCode);
     }
 
+    [Theory]
+    [InlineData(false, 0)]
+    [InlineData(false, 3)]
+    [InlineData(true, 0)]
+    [InlineData(true, 7)]
+    public void Installs_from_a_setup_with_a_digital_signature(bool wide, int more)
+    {
+        var target = Path.Combine(_root, "app");
+        var stub = ProgramWithHeader(wide, 700 + more);
+        var setup = PackBundle(stub, ("VrcTranslator.exe", "app-v1"));
+        var plain = new FileInfo(setup).Length;
+        Sign(setup, wide);
+
+        var footer = Bundle.TryReadFooter(setup);
+        Assert.NotNull(footer);
+        Assert.Equal(stub.Length, footer.Offset);
+        Assert.Equal(plain - Bundle.FooterSize - stub.Length, footer.Length);
+
+        Installer.Install(OptionsFor(setup, target), progress: null, CancellationToken.None);
+        Assert.Equal("app-v1", File.ReadAllText(Path.Combine(target, "VrcTranslator.exe")));
+        // The signature belongs to the setup, so the uninstaller must not point to it.
+        Assert.Equal(stub, File.ReadAllBytes(Path.Combine(target, InstallPaths.UninstallerName)));
+    }
+
+    [Fact]
+    public void A_signed_setup_that_was_cut_off_is_no_setup()
+    {
+        var setup = PackBundle(ProgramWithHeader(wide: false, 700), ("VrcTranslator.exe", "app-v1"));
+        Sign(setup, wide: false);
+        using (var file = File.OpenWrite(setup)) file.SetLength(file.Length - 8);
+        Assert.Null(Bundle.TryReadFooter(setup));
+    }
+
+    [Fact]
+    public void A_signed_uninstaller_is_kept_and_removed_with_the_rest()
+    {
+        var target = Path.Combine(_root, "app");
+        var setup = PackBundle("stub-1", ("VrcTranslator.exe", "app-v1"), ("uninstall.exe", "signed"));
+        Installer.Install(OptionsFor(setup, target), progress: null, CancellationToken.None);
+
+        var uninstaller = Path.Combine(target, InstallPaths.UninstallerName);
+        Assert.Equal("signed", File.ReadAllText(uninstaller));
+        Assert.Single(File.ReadAllLines(Path.Combine(target, InstallPaths.InstalledFilesName)), line => line == InstallPaths.UninstallerName);
+
+        Installer.Uninstall(new UninstallOptions { InstallDir = target, CurrentExecutablePath = Path.Combine(_root, "elsewhere.exe"), NoShortcuts = true, NoRegistry = true }, progress: null, CancellationToken.None);
+        Assert.False(Directory.Exists(target));
+    }
+
+    /// <summary>As much of a Windows program as a signature needs, for 32 or 64 bits.</summary>
+    private static byte[] ProgramWithHeader(bool wide, int length)
+    {
+        var bytes = Enumerable.Range(0, length).Select(index => (byte)(index % 251)).ToArray();
+        Array.Clear(bytes, 0, 400);
+        (bytes[0], bytes[1], bytes[0x3C]) = ((byte)'M', (byte)'Z', 128);
+        BitConverter.GetBytes(0x4550).CopyTo(bytes, 128);
+        BitConverter.GetBytes((ushort)(wide ? 0x20B : 0x10B)).CopyTo(bytes, 128 + 24);
+        BitConverter.GetBytes(16).CopyTo(bytes, 128 + 24 + (wide ? 108 : 92));
+        return bytes;
+    }
+
+    /// <summary>Does to a file what a signing tool does: fills up to a multiple of eight, adds the signature and notes both in the header.</summary>
+    private static void Sign(string file, bool wide)
+    {
+        var bytes = File.ReadAllBytes(file).ToList();
+        while (bytes.Count % 8 != 0) bytes.Add(0);
+        var signed = bytes.Concat(Enumerable.Repeat((byte)0x5A, 1640)).ToArray();
+        BitConverter.GetBytes(0x12345).CopyTo(signed, 128 + 24 + 64);
+        BitConverter.GetBytes(bytes.Count).CopyTo(signed, 128 + 24 + (wide ? 144 : 128));
+        BitConverter.GetBytes(1640).CopyTo(signed, 128 + 24 + (wide ? 148 : 132));
+        File.WriteAllBytes(file, signed);
+    }
+
     [Fact]
     public void Tampered_zip_fails_hash_before_touching_existing_install()
     {
@@ -99,7 +171,6 @@ public sealed partial class SetupTests : IDisposable
     [InlineData("C:\\evil.exe")]
     [InlineData("C:evil.exe")]
     [InlineData("\\\\server\\share\\file.txt")]
-    [InlineData("uninstall.exe")]
     [InlineData("installed-files.txt")]
     [InlineData("installed-shortcuts.txt")]
     public void Refuses_entries_that_leave_the_folder_or_overwrite_metadata(string badEntry)

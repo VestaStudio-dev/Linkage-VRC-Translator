@@ -189,9 +189,13 @@ public static class Installer
                 cancel.ThrowIfCancellationRequested();
                 progress?.Report(new InstallProgress(SetupTexts.T("正在收尾…"), 0.92, canCancel: false));
 
+                // A signed setup brings an uninstaller with a signature of its own.
                 var uninstallerDest = Path.Combine(stagingDir, InstallPaths.UninstallerName);
-                Bundle.CopyStub(exeStream, footer.Offset, uninstallerDest, cancel);
-                installedRelative.Add(InstallPaths.UninstallerName);
+                if (!File.Exists(uninstallerDest))
+                {
+                    Bundle.CopyStub(exeStream, footer.Offset, uninstallerDest, cancel);
+                    installedRelative.Add(InstallPaths.UninstallerName);
+                }
                 installedRelative.Add(InstallPaths.InstalledFilesName);
                 installedRelative.Add(InstallPaths.InstalledShortcutsName);
                 installedRelative.Sort(StringComparer.OrdinalIgnoreCase);
@@ -363,7 +367,7 @@ public static class Installer
 
             if (!isDir)
             {
-                if (ReservedNames.Contains(normalized))
+                if (ReservedNames.Contains(normalized) && !normalized.Equals(InstallPaths.UninstallerName, StringComparison.OrdinalIgnoreCase))
                     throw new SetupException(ExitCodes.BadPackage, SetupTexts.T("安装包好像损坏了，请重新下载一份。"));
                 if (entry.Length < 0)
                     throw new SetupException(ExitCodes.BadPackage, SetupTexts.T("安装包好像损坏了，请重新下载一份。"));

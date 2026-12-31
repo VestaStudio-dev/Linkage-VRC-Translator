@@ -4,6 +4,8 @@
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
     <DebugType>none</DebugType>
     <PathMap>$(MSBuildThisFileDirectory)=/_/</PathMap>
+    <!-- The program and the setup carry the same plain version. -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
 
 </Project>

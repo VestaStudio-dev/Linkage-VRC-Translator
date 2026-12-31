@@ -1,0 +1,170 @@
+name: Release
+
+# Makes the files of a release from the public source: tests, packs, signs once signing is set up, and tries the setup.
+# It publishes nothing. At most it leaves a draft that only the owner sees. See .github/RELEASING.md.
+on:
+  workflow_dispatch:
+    inputs:
+      draft:
+        description: Make a draft release out of it
+        type: boolean
+        default: false
+      unsigned:
+        description: Do not sign, even if signing is set up
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+jobs:
+  pack:
+    name: Test, pack and sign
+    runs-on: windows-latest
+    # Each of the two signatures can wait two hours for its approval.
+    timeout-minutes: 300
+    env:
+      # Without these two, the files stay unsigned and everything else works the same.
+      SIGN: ${{ !inputs.unsigned && secrets.SIGNPATH_API_TOKEN != '' && vars.SIGNPATH_ORGANIZATION_ID != '' }}
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      signed: ${{ env.SIGN }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Look at the version
+        id: version
+        run: ./.github/scripts/version.ps1 -Draft:('${{ inputs.draft }}' -eq 'true')
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Say whether the files get signed
+        run: |
+          if ($env:SIGN -eq 'true') { '::notice::The files get signed. Each of the two requests has to be approved at SignPath.' }
+          elseif ($env:HALF -eq 'true') { '::warning::Signing is only half set up: it needs the secret SIGNPATH_API_TOKEN and the variable SIGNPATH_ORGANIZATION_ID. The files stay unsigned.' }
+          else { '::notice::The files stay unsigned.' }
+        env:
+          HALF: ${{ !inputs.unsigned && (secrets.SIGNPATH_API_TOKEN != '') != (vars.SIGNPATH_ORGANIZATION_ID != '') }}
+
+      - name: Build the window
+        run: dotnet build src/Linkage
+      - name: Test
+        run: dotnet test tests/Linkage.Tests
+      - name: Pack
+        run: dotnet publish src/Linkage -p:PublishProfile=Player
+
+      # First the program and the uninstaller, then the setup with both of them inside.
+      - name: Lay out the program for signing
+        if: env.SIGN == 'true'
+        run: |
+          New-Item -ItemType Directory unsigned/program, unsigned/setup | Out-Null
+          Copy-Item 'dist/Linkage VRC Translator/VrcTranslator.exe' unsigned/program/
+          Copy-Item (Get-ChildItem src/Linkage/obj/Release -Recurse -Filter VrcTranslator.Setup.exe | Select-Object -First 1) unsigned/program/uninstall.exe
+      - name: Hand in the program
+        id: program
+        if: env.SIGN == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: unsigned-program
+          path: unsigned/program
+          retention-days: 7
+      - name: Sign the program
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3.3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT || 'Linkage-VRC-Translator' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY || 'release-signing' }}
+          artifact-configuration-slug: program
+          github-artifact-id: ${{ steps.program.outputs.artifact-id }}
+          parameters: |
+            version: "${{ steps.version.outputs.version }}"
+          wait-for-completion-timeout-in-seconds: 7200
+          output-artifact-directory: signed/program
+      - name: Pack again with the signed program
+        if: env.SIGN == 'true'
+        run: |
+          Copy-Item signed/program/VrcTranslator.exe 'dist/Linkage VRC Translator/' -Force
+          dotnet msbuild src/Linkage -t:ZipForPlayers -p:PublishProfile=Player -p:Configuration=Release "-p:SignedUninstaller=$PWD/signed/program/uninstall.exe"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Copy-Item dist/Linkage-VRC-Translator-Setup.exe unsigned/setup/
+      - name: Hand in the setup
+        id: setup
+        if: env.SIGN == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: unsigned-setup
+          path: unsigned/setup
+          compression-level: 0
+          retention-days: 7
+      - name: Sign the setup
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3.3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT || 'Linkage-VRC-Translator' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY || 'release-signing' }}
+          artifact-configuration-slug: setup
+          github-artifact-id: ${{ steps.setup.outputs.artifact-id }}
+          parameters: |
+            version: "${{ steps.version.outputs.version }}"
+          wait-for-completion-timeout-in-seconds: 7200
+          output-artifact-directory: signed/setup
+      - name: Take the signed setup
+        if: env.SIGN == 'true'
+        run: |
+          Copy-Item signed/setup/Linkage-VRC-Translator-Setup.exe dist/ -Force
+          # The signature changed the file, so latest.json has to describe it anew.
+          $made = Start-Process signed/program/uninstall.exe -ArgumentList '--announce', 'dist/Linkage-VRC-Translator-Setup.exe' -Wait -PassThru
+          if ($made.ExitCode) { throw "latest.json could not be written: $($made.ExitCode)" }
+
+      - name: Try the setup
+        run: ./.github/scripts/try-setup.ps1 -Dist dist -Version $env:VERSION -Work "$env:RUNNER_TEMP/try" -Signed:($env:SIGN -eq 'true') -Start
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+      - name: Keep the files
+        uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: |
+            dist/Linkage-VRC-Translator-Setup.exe
+            dist/Linkage-VRC-Translator-win-x64.zip
+            dist/latest.json
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 14
+
+  draft:
+    name: Make the draft
+    needs: pack
+    if: inputs.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+          path: release
+      - name: Make the draft
+        run: |
+          python3 .github/scripts/notes.py "$VERSION" "$SIGNED" release > notes.md
+          gh release create "v$VERSION" --draft --target "$GITHUB_SHA" --title "Linkage VRC Translator $VERSION" --notes-file notes.md release/*
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.pack.outputs.version }}
+          SIGNED: ${{ needs.pack.outputs.signed }}

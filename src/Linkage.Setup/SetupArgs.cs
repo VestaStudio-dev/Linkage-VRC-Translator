@@ -19,7 +19,8 @@ public sealed class SetupArgs
     public string? PackZip { get; private set; }
     public string? PackOutput { get; private set; }
 
-    public bool IsPackMode => PackStub != null;
+    /// <summary>--pack makes the setup file, --announce only writes what installed copies read about a finished one.</summary>
+    public bool IsPackMode => PackOutput != null;
 
     /// <summary>With /D= the user's data folder in %LOCALAPPDATA%\VrcTranslator is never touched.</summary>
     public bool AllowsTouchingDataFolder => CustomDirectory == null;
@@ -41,6 +42,12 @@ public sealed class SetupArgs
                     throw new SetupException(ExitCodes.Failure, "Usage: --pack <stub.exe> <payload.zip> <output.exe>");
                 parsed.PackStub = args[++i];
                 parsed.PackZip = args[++i];
+                parsed.PackOutput = args[++i];
+                continue;
+            }
+            if (arg.Equals("--announce", StringComparison.OrdinalIgnoreCase))
+            {
+                if (i + 1 >= args.Length) throw new SetupException(ExitCodes.Failure, "Usage: --announce <setup.exe>");
                 parsed.PackOutput = args[++i];
                 continue;
             }

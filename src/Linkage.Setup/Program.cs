@@ -8,7 +8,7 @@ namespace VrcTranslator.Setup;
 
 /// <summary>
 /// Entry point for VrcTranslator-Setup.exe and uninstall.exe.
-/// Handles --pack and /S without starting WPF, so silent runs never create a window.
+/// Handles --pack, --announce and /S without starting WPF, so silent runs never create a window.
 /// </summary>
 public static class Program
 {
@@ -24,7 +24,7 @@ public static class Program
         }
         catch (SetupException e)
         {
-            if (args.Length > 0 && args[0].Equals("--pack", StringComparison.OrdinalIgnoreCase))
+            if (args.Length > 0 && args[0].StartsWith("--", StringComparison.Ordinal))
                 Console.Error.WriteLine(e.Message);
             return e.ExitCode;
         }
@@ -70,7 +70,7 @@ public static class Program
     {
         try
         {
-            Bundle.Pack(args.PackStub!, args.PackZip!, args.PackOutput!);
+            if (args.PackStub != null) Bundle.Pack(args.PackStub, args.PackZip!, args.PackOutput!);
             Bundle.Announce(args.PackOutput!, InstallPaths.CurrentVersion);
             return ExitCodes.Success;
         }
