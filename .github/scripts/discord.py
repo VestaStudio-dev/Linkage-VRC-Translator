@@ -12,6 +12,7 @@ import urllib.request
 
 REPO = 'https://github.com/VestaStudio-dev/Linkage-VRC-Translator'
 PICTURES = 'https://raw.githubusercontent.com/VestaStudio-dev/Linkage-VRC-Translator/main/'
+MAKER = 'made by [［ʟɪɴᴋ］](https://vrchat.com/home/user/usr_23153c30-5000-426f-beba-41090be96a27)'
 LONGEST = 3500  # Discord takes 4096 letters
 
 
@@ -37,7 +38,7 @@ def message(release, role):
         'embeds': [{
             'title': f'What is new in {version}',
             'url': release['url'],
-            'description': notes(release['body']) + '\n\n' + links,
+            'description': notes(release['body']) + '\n\n' + links + '\n' + MAKER,
             'color': 0xFFA9D2,
             'image': {'url': PICTURES + 'docs/img/banner.en.webp'}}],
         # Whatever the notes say, nobody but that role is notified.
