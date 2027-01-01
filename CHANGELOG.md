@@ -1,5 +1,16 @@
 # What is new
 
+## 0.1.4 (2027-01-01)
+
+**Talk while you listen to music**
+- The song stays above your head while you talk, with the translation below it. Turn on **My words too** on the main page, and what you said is there as well.
+- Turn it on in the settings under **Chatbox**, **Music**. If you already show your song, it works right away, and you can turn it off there.
+- VRChat shows up to 144 characters in 9 lines at a time. What you say always comes first: when it gets tight, the song makes room, and it never makes a long translation turn one more page.
+- Your own chatbox style can have a place for the song: `{song}`.
+
+**Setup**
+- It says what goes over the network before you install.
+
 ## 0.1.3 (2026-12-31)
 
 **Updates with one click**

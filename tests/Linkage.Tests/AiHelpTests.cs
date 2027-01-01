@@ -16,7 +16,7 @@ public sealed class AiHelpTests : IDisposable
         string[] fields =
         [
             "vrc-translator", "service", "model", "from", "to", "alsoTo", "tone",
-            "listenToOthers", "pauseWhenMuted", "memes", "clean", "frame", "idle", "vrSubtitles",
+            "listenToOthers", "pauseWhenMuted", "memes", "clean", "frame", "idle", "songWhileTalking", "vrSubtitles",
             "overlay", "overlayStyle", "overlaySize",
             "usage", "dailyLimit", "headset", "glossary", "interfaceLanguage",
         ];

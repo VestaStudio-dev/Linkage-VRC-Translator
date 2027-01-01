@@ -215,6 +215,7 @@ public class SetupCodeTests
               "clean": false,
               "frame": "♡ {translation} ♡\n{original}",
               "idle": "♪ {song}",
+              "songWhileTalking": false,
               "vrSubtitles": "wrist",
               "headset": "192.168.7.21",
               "glossary": { "猫猫": "kitty", "贴贴": "cuddle" },
@@ -224,7 +225,7 @@ public class SetupCodeTests
 
         var setup = SetupCode.Read(block, config);
         Assert.Empty(setup.Ignored);
-        Assert.Equal(16, setup.Changes.Count);
+        Assert.Equal(17, setup.Changes.Count);
 
         setup.Apply(config);
         Assert.Equal(ServiceByHost("deepseek.com").BaseUrl, config.Translation.BaseUrl);
@@ -239,6 +240,7 @@ public class SetupCodeTests
         Assert.False(config.Chatbox.Clean);
         Assert.Equal("♡ {译文} ♡\n{原文}", config.Chatbox.Frame);
         Assert.Equal("♪ {歌名}", config.Chatbox.Idle);
+        Assert.False(config.Chatbox.SongWhileTalking);
         Assert.Equal(VrPlace.Wrist, config.Extras.VrSubtitles);
         Assert.Equal("192.168.7.21", config.Chatbox.Host);
         Assert.Equal("192.168.7.21", config.Chatbox.LastHeadset);

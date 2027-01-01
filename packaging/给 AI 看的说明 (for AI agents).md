@@ -124,8 +124,9 @@ Built-in services recognized by the app (`Services.cs`):
 | `chatbox.lastHeadset` | string | `""` | Remembered headset IP while playing on PC. |
 | `chatbox.port` | integer | `9000` | VRChat OSC input port. |
 | `chatbox.clean` | bool | `true` | Show only the translation and omit `{原文}` / `{original}` from the chatbox even when present in `chatbox.frame`. Set `false` to also show what the player said in their own language; in the window this is the switch `原文也显示` / `My words too` at the top left of the speech bubble on the main page. |
-| `chatbox.frame` | string | `"{译文} {表情}\n{原文}"` | Template. Placeholders: `{译文}` / `{translation}`, `{原文}` / `{original}`, `{表情}` / `{emoji}`, `{时间}` / `{time}`, `{心率}` / `{heartrate}`. `{原文}` / `{original}` is hidden while `chatbox.clean` is `true`. |
+| `chatbox.frame` | string | `"{译文} {表情}\n{原文}"` | Template. Placeholders: `{译文}` / `{translation}`, `{原文}` / `{original}`, `{表情}` / `{emoji}`, `{歌名}` / `{song}`, `{时间}` / `{time}`, `{心率}` / `{heartrate}`. `{原文}` / `{original}` is hidden while `chatbox.clean` is `true`. |
 | `chatbox.idle` | string | `""` | Idle text when nobody is talking; supports `{歌名}` / `{song}` (Windows media controls plus NetEase Cloud Music, QQ Music, KuGou, KuWo, foobar2000, AIMP; also has a Music switch on the Chatbox settings page), `{时间}` / `{time}`, `{心率}` / `{heartrate}`. |
+| `chatbox.songWhileTalking` | bool | `true` | While the player talks, keeps the line with `{歌名}` / `{song}` from `chatbox.idle` above the translation. Does nothing when `chatbox.idle` has no song, or when `chatbox.frame` has a place for it already. The box holds 144 characters in 9 lines: the song takes one line at most and makes room first, then the original. |
 | `chatbox.minIntervalMs` | integer | `1500` | Minimum milliseconds between chatbox messages. |
 | `chatbox.pageHoldMs` | integer | `3500` | Milliseconds to hold each page of a long message. |
 

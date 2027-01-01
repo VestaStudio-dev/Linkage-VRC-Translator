@@ -8,6 +8,8 @@ public partial class SettingsPage
 {
     private readonly DispatcherTimer _musicCheck = new() { Interval = TimeSpan.FromSeconds(3) };
     private bool _checkingMusic;
+    /// <summary>For the picture of the chatbox; empty while nothing plays.</summary>
+    private string _songNow = "";
 
     private void WatchMusic()
     {
@@ -26,7 +28,14 @@ public partial class SettingsPage
         };
     }
 
-    private void SyncMusicSwitch() => MusicSwitch.IsChecked = ChatboxFrame.ShowsSong(IdleInput.Text);
+    private void SyncMusicSwitch()
+    {
+        var shows = ChatboxFrame.ShowsSong(IdleInput.Text);
+        MusicSwitch.IsChecked = shows;
+        SongTalkPanel.Visibility = shows ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void ToggleSongTalk(object sender, RoutedEventArgs e) => Preview.Text = SampleText();
 
     private void ToggleMusic(object sender, RoutedEventArgs e) =>
         IdleInput.Text = Placeholders.ToShown(ChatboxFrame.WithSong(IdleInput.Text, MusicSwitch.IsChecked == true));
@@ -39,6 +48,11 @@ public partial class SettingsPage
         {
             var found = await Task.Run(NowPlaying.Look);
             if (!ChatboxTab.IsVisible) return;
+            if (_songNow != (found?.Song ?? ""))
+            {
+                _songNow = found?.Song ?? "";
+                Preview.Text = SampleText();
+            }
             MusicNow.Text = found == null
                 ? T("还没听到在放的歌。支持网易云、QQ 音乐、酷狗、酷我、Spotify 和浏览器。")
                 : found.Program.Length > 0

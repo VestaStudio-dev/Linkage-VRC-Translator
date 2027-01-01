@@ -425,6 +425,13 @@ public sealed class ChatboxConfig
     /// <summary>Shown while nobody has said anything for a moment, with its own placeholders; empty shows nothing.</summary>
     public string Idle { get => _idle; set => _idle = Placeholders.ToStored(value); }
 
+    /// <summary>Keeps the song of <see cref="Idle"/> above what the player says, instead of taking it down for every sentence.</summary>
+    public bool SongWhileTalking { get; set; } = true;
+
+    /// <summary>The frame together with the song, where the player wants both.</summary>
+    [JsonIgnore]
+    public string FrameWhileTalking => SongWhileTalking ? ChatboxFrame.WithSongAbove(Frame, Idle) : Frame;
+
     /// <summary>Shortest gap between two chatbox updates; VRChat drops messages sent too quickly.</summary>
     public int MinIntervalMs { get; set; } = 1500;
 

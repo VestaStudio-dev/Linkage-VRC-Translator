@@ -38,6 +38,9 @@ public sealed class Chatbox : IDisposable
     /// <summary>Gives the current heart rate for the frame, or an empty string for none.</summary>
     public Func<string>? HeartRate { get; set; }
 
+    /// <summary>Gives the song that is playing, or an empty string for none. Has to answer at once, see <see cref="CurrentSong"/>.</summary>
+    public Func<string>? Song { get; set; }
+
     /// <summary>Raised with false when VRChat turns out not to be listening, and with true once it is again.</summary>
     public event Action<bool>? ReachableChanged;
 
@@ -57,7 +60,7 @@ public sealed class Chatbox : IDisposable
 
     public void Show(string translation, string original, string emoji = "")
     {
-        var pages = ChatboxFrame.Layout(_config.Frame, translation, original, emoji, MaxLength, HeartRate?.Invoke() ?? "", _config.Clean);
+        var pages = ChatboxFrame.Layout(_config.FrameWhileTalking, translation, original, emoji, MaxLength, HeartRate?.Invoke() ?? "", _config.Clean, Song?.Invoke() ?? "");
         lock (_order)
             for (var i = 0; i < pages.Count; i++) _pages.Writer.TryWrite((pages[i], i < pages.Count - 1));
     }

@@ -168,6 +168,7 @@ public partial class SettingsPage : UserControl
         ServiceBox.ItemsSource = services;
         ServiceBox.SelectedItem = services.Find(s => s.Value == Translation.BaseUrl) ?? services[^1];
         OriginalSwitch.IsChecked = !_config.Chatbox.Clean;
+        SongTalkSwitch.IsChecked = _config.Chatbox.SongWhileTalking;
         NamesSwitch.IsChecked = _config.ShowNames;
         FrameInput.Text = Placeholders.ToShown(_config.Chatbox.Frame);
         IdleInput.Text = Placeholders.ToShown(_config.Chatbox.Idle);
@@ -321,6 +322,7 @@ public partial class SettingsPage : UserControl
         _config.Chatbox.Clean = OriginalSwitch.IsChecked != true;
         _config.Chatbox.Frame = FrameInput.Text.ReplaceLineEndings("\n");
         _config.Chatbox.Idle = IdleInput.Text.ReplaceLineEndings("\n").Trim();
+        _config.Chatbox.SongWhileTalking = SongTalkSwitch.IsChecked == true;
         _config.Glossary = ReadGlossary(GlossaryInput.Text);
         _config.Memes = MemesSwitch.IsChecked == true;
         _config.BlockedWords = Lines(BlockedInput.Text);

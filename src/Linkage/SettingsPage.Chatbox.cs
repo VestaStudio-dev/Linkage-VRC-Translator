@@ -45,7 +45,10 @@ public partial class SettingsPage
     private string SampleText()
     {
         var emoji = Tone.InUse(_config).Emoji.FirstOrDefault() ?? Tone.Find("happy").Emoji[0];
-        return ChatboxFrame.Layout(Placeholders.ToStored(FrameInput.Text), Short(_config.To), Short(_config.From), emoji, Chatbox.MaxLength, HeartSwitch.IsChecked == true ? "85" : "", OriginalSwitch.IsChecked != true)[0];
+        var frame = Placeholders.ToStored(FrameInput.Text);
+        if (SongTalkSwitch.IsChecked == true) frame = ChatboxFrame.WithSongAbove(frame, Placeholders.ToStored(IdleInput.Text));
+        return ChatboxFrame.Layout(frame, Short(_config.To), Short(_config.From), emoji, Chatbox.MaxLength, HeartSwitch.IsChecked == true ? "85" : "",
+            OriginalSwitch.IsChecked != true, _songNow.Length > 0 ? _songNow : T("歌名 – 歌手"))[0];
 
         // The first half says enough: "Your avatar is so cute!"
         static string Short(string language)
@@ -73,6 +76,8 @@ public partial class SettingsPage
     {
         MatchPresets(IdleList, IdleInput.Text);
         SyncMusicSwitch();
+        Summarize();
+        Preview.Text = SampleText();
     }
 
     private async void SendPreview(object sender, RoutedEventArgs e)

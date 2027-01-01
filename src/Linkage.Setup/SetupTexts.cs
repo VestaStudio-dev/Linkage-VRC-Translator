@@ -111,6 +111,11 @@ public static class SetupTexts
             "Installs for your account only, no admin rights needed.",
             "あなたのアカウント専用で入ります。管理者権限はいりません。",
             "내 계정에만 설치돼요. 관리자 권한은 필요 없어요."),
+        ["你的声音留在电脑里。变成的文字只发给你选的翻译；打开时还会问 GitHub 有没有新版本，在设置里能关掉。"] = Entry(
+            "你的聲音留在電腦裡。變成的文字只傳給你選的翻譯；打開時還會問 GitHub 有沒有新版本，在設定裡能關掉。",
+            "Your voice stays on your PC. The text goes only to the translation you choose. While open, it also asks GitHub for new versions; you can turn that off in the settings.",
+            "声はPCの外に出ません。文字になったものだけが、選んだ翻訳に送られます。起動中は新しいバージョンがないかGitHubに確認します（設定でオフにできます）。",
+            "목소리는 PC 밖으로 나가지 않아요. 글자로 바뀐 내용만 내가 고른 번역으로 보내요. 켜져 있는 동안 GitHub에 새 버전이 있는지 물어보는데, 설정에서 끌 수 있어요."),
         ["在桌面放一个图标"] = Entry(
             "在桌面放一個圖示",
             "Put a shortcut on the desktop",

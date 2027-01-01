@@ -25,7 +25,7 @@ public sealed record SetupCode(IReadOnlyList<SetupChange> Changes, IReadOnlyList
     internal static readonly string[] FieldNames =
     [
         Marker, "service", "model", "from", "to", "alsoTo", "tone",
-        "listenToOthers", "pauseWhenMuted", "memes", "clean", "frame", "idle", "vrSubtitles",
+        "listenToOthers", "pauseWhenMuted", "memes", "clean", "frame", "idle", "songWhileTalking", "vrSubtitles",
         "overlay", "overlayStyle", "overlaySize",
         "usage", "dailyLimit", "headset", "glossary", "interfaceLanguage",
     ];
@@ -89,6 +89,7 @@ public sealed record SetupCode(IReadOnlyList<SetupChange> Changes, IReadOnlyList
             ReadBool("memes", T("懂网络热梗"), now.Memes, (config, value) => config.Memes = value);
             ReadFrame(ReadClean());
             ReadIdle();
+            ReadBool("songWhileTalking", T("我说话的时候，歌名也留着"), now.Chatbox.SongWhileTalking, (config, value) => config.Chatbox.SongWhileTalking = value);
             ReadVrSubtitles();
             ReadBool("overlay", T("浮窗字幕"), now.Overlay.Enabled, (config, value) => config.Overlay.Enabled = value);
             ReadOverlayStyle();

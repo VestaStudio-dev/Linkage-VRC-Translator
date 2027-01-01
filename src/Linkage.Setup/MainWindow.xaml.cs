@@ -128,6 +128,8 @@ public partial class MainWindow : Window
                 ? SetupTexts.T("你的设置和 API key 都原样留着。")
                 : SetupTexts.T("装在你的账户里，不用管理员权限。"));
             OptionCard.Visibility = _args.NoShortcuts ? Visibility.Collapsed : Visibility.Visible;
+            PrivacyText.Visibility = Visibility.Visible;
+            SetText(PrivacyText, SetupTexts.T("你的声音留在电脑里。变成的文字只发给你选的翻译；打开时还会问 GitHub 有没有新版本，在设置里能关掉。"));
             OptionBox.IsChecked = _desktopChoice;
             SetText(OptionText, SetupTexts.T("在桌面放一个图标"));
             OptionHint.Visibility = Visibility.Collapsed;
@@ -166,7 +168,7 @@ public partial class MainWindow : Window
     {
         _stage = Stage.ConfirmClose;
         NoticeBox.Visibility = Visibility.Collapsed;
-        OptionCard.Visibility = Visibility.Collapsed;
+        OptionCard.Visibility = PrivacyText.Visibility = Visibility.Collapsed;
         Progress.Visibility = Visibility.Collapsed;
 
         SetText(TitleText, SetupTexts.T("翻译器正在运行"));
@@ -184,7 +186,7 @@ public partial class MainWindow : Window
         _stage = Stage.Working;
         _canCancelWork = canCancel;
         NoticeBox.Visibility = Visibility.Collapsed;
-        OptionCard.Visibility = Visibility.Collapsed;
+        OptionCard.Visibility = PrivacyText.Visibility = Visibility.Collapsed;
         Progress.Visibility = Visibility.Visible;
         Progress.IsIndeterminate = !fraction.HasValue;
         if (fraction.HasValue) Progress.Value = Math.Max(0, Math.Min(1, fraction.Value));
@@ -202,7 +204,7 @@ public partial class MainWindow : Window
         _stage = Stage.Done;
         ExitCode = ExitCodes.Success;
         NoticeBox.Visibility = Visibility.Collapsed;
-        OptionCard.Visibility = Visibility.Collapsed;
+        OptionCard.Visibility = PrivacyText.Visibility = Visibility.Collapsed;
         Progress.Visibility = Visibility.Collapsed;
         PrimaryButton.Visibility = Visibility.Visible;
 
@@ -236,7 +238,7 @@ public partial class MainWindow : Window
         _stage = Stage.Error;
         _canRetry = canRetry;
         ExitCode = exitCode;
-        OptionCard.Visibility = Visibility.Collapsed;
+        OptionCard.Visibility = PrivacyText.Visibility = Visibility.Collapsed;
         Progress.Visibility = Visibility.Collapsed;
         NoticeBox.Visibility = Visibility.Visible;
         SetText(NoticeText, message);

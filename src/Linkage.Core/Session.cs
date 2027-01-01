@@ -23,6 +23,7 @@ public sealed class Session(AppConfig config, ISessionObserver observer, Session
     /// <summary>What does not work with these settings, told once.</summary>
     private string? _limitation;
     private AvatarParameters? _avatar;
+    private readonly CurrentSong _song = new(NowPlaying.Get);
     private readonly Channel<string> _typed = Channel.CreateUnbounded<string>();
 
     /// <summary>Translates and shows something that was typed instead of spoken. Works while muted as well.</summary>
@@ -75,7 +76,9 @@ public sealed class Session(AppConfig config, ISessionObserver observer, Session
         var heartRate = config.HeartRate.Enabled ? new HeartRate(config.HeartRate) : null;
         if (chatbox != null && heartRate != null) chatbox.HeartRate = () => heartRate.Text;
         if (chatbox != null && config.Chatbox.Idle.Length > 0)
-            chatbox.Idle = () => ChatboxFrame.FillIdle(config.Chatbox.Idle, config.Chatbox.Idle.Contains(ChatboxFrame.Song) ? NowPlaying.Get() : "", heartRate?.Text ?? "");
+            chatbox.Idle = () => ChatboxFrame.FillIdle(config.Chatbox.Idle, config.Chatbox.Idle.Contains(ChatboxFrame.Song) ? _song.Ask() : "", heartRate?.Text ?? "");
+        if (chatbox != null) chatbox.Song = () => _song.Last;
+        LookForSong();
         // The microphone of a headset cannot hear this PC's voice.
         using var voice = _voice = config.Voice.Enabled && !config.Chatbox.OnHeadset ? new VoiceOutput(config.Voice, config.To, new ModelFiles(config.Speech.ModelDir), CannotSpeak, config.Microphone) : null;
 
@@ -179,6 +182,7 @@ public sealed class Session(AppConfig config, ISessionObserver observer, Session
         using var recognizer = new SpeechRecognizer(config.Speech, config.From, ModelFiles.For(config.From), models);
         recognizer.SpeechStarted += () => UpdateStatus(() => _speaking = true);
         recognizer.SpeechStarted += worker.GetReady;
+        recognizer.SpeechStarted += LookForSong;
         recognizer.NothingRecognized += () => UpdateStatus(() => _speaking = false);
         recognizer.FellBehind += () => observer.Problem(T("电脑太忙，识别跟不上，跳过了一段话。"));
         recognizer.WantsPartials = () => observer.WantsHearing;
@@ -298,8 +302,15 @@ public sealed class Session(AppConfig config, ISessionObserver observer, Session
     private void AddTyped(string text, TranslationWorker worker)
     {
         if (string.IsNullOrWhiteSpace(text)) return;
+        LookForSong();
         UpdateStatus(() => _translating++);
         worker.Add(new Utterance(text.Trim(), Stopwatch.GetTimestamp(), TimeSpan.Zero));
+    }
+
+    /// <summary>Somebody starts to talk, and by the time the translation is there the song is known.</summary>
+    private void LookForSong()
+    {
+        if (_chatbox != null && config.Chatbox.FrameWhileTalking.Contains(ChatboxFrame.Song)) _song.Refresh();
     }
 
     /// <summary>Stops an idle model from being unloaded, and reloads it right away after a failure.</summary>

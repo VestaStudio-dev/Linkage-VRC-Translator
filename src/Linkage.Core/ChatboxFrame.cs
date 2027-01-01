@@ -63,6 +63,45 @@ public static partial class ChatboxFrame
         return string.Join('\n', stored.Split('\n').Where(line => !line.Contains(Song))).Trim();
     }
 
+    /// <summary>Puts the song above a frame that has no place of its own for it, in the words the player chose for quiet moments.</summary>
+    public static string WithSongAbove(string frame, string idle)
+    {
+        if (frame.Contains(Song) || !frame.Contains(Translation)) return frame;
+        return idle.ReplaceLineEndings("\n").Split('\n').FirstOrDefault(line => line.Contains(Song)) is { } line ? $"{line}\n{frame}" : frame;
+    }
+
+    /// <summary>
+    /// The song from its whole name down to nothing, for when what is said needs the room. It never takes more than
+    /// one line, because Chinese or Japanese text runs out of lines long before it runs out of characters.
+    /// </summary>
+    private static IEnumerable<string> ShorterSongs(string template, string song)
+    {
+        if (song.Length > 0 && template.Split('\n').FirstOrDefault(line => line.Contains(Song)) is { } line)
+        {
+            if (IsOneLine(song)) yield return song;
+            var title = song.LastIndexOf(" – ", StringComparison.Ordinal) is > 0 and var end ? song[..end] : song;
+            if (!IsOneLine(title)) yield return Cut(title);
+            else if (title != song) yield return title;
+
+            bool IsOneLine(string text) => CountLines(line.Replace(Song, text)) == 1;
+
+            string Cut(string text)
+            {
+                var parts = StringInfo.ParseCombiningCharacters(text);
+                for (var i = parts.Length - 1; i > 0; i--)
+                    if (text[..parts[i]].TrimEnd() + "…" is var cut && IsOneLine(cut)) return cut;
+                return "";
+            }
+        }
+        yield return "";
+    }
+
+    /// <summary>Leaves out the line about the song, or only its name where something that was said is in the same line.</summary>
+    private static string WithoutSong(string template) => !template.Contains(Song) ? template
+        : string.Join('\n', template.Split('\n')
+            .Where(line => !line.Contains(Song) || new[] { Translation, Original, Emoji }.Any(line.Contains))
+            .Select(line => Strip(line, Song)));
+
     /// <summary>Text for quiet moments. Lines about a song are left out while none is playing.</summary>
     public static string FillIdle(string template, string song, string heartRate = "") => Shorten(string.Join('\n', FillHeartRate(template, heartRate).ReplaceLineEndings("\n").Split('\n')
         .Where(line => song.Length > 0 || !line.Contains(Song))
@@ -91,14 +130,14 @@ public static partial class ChatboxFrame
         if (!template.Contains(Original)) return template;
         return string.Join('\n', template.ReplaceLineEndings("\n").Split('\n')
             .Where(line => !line.Contains(Original) || new[] { Translation, Emoji, Time, Song, HeartRate }.Any(line.Contains))
-            .Select(StripOriginal));
+            .Select(line => Strip(line, Original)));
     }
 
-    private static string StripOriginal(string line)
+    private static string Strip(string line, string placeholder)
     {
-        while (line.IndexOf(Original, StringComparison.Ordinal) is >= 0 and var start)
+        while (line.IndexOf(placeholder, StringComparison.Ordinal) is >= 0 and var start)
         {
-            var end = start + Original.Length;
+            var end = start + placeholder.Length;
             // Take symbols attached directly to the placeholder, then any matching brackets around them.
             while (start > 0 && IsAttached(line[start - 1])) start--;
             while (end < line.Length && IsAttached(line[end])) end++;
@@ -180,8 +219,11 @@ public static partial class ChatboxFrame
 
     private static string Shorten(string text, int limit) => text.Length <= limit ? text : text[..FindCut(text, limit)];
 
-    /// <summary>Lays the text out in as many chatbox pages as it needs, each decorated and within the limit.</summary>
-    public static IReadOnlyList<string> Layout(string template, string translation, string original, string emoji, int limit, string heartRate = "", bool clean = false)
+    /// <summary>
+    /// Lays the text out in as many chatbox pages as it needs, each decorated and within the limit. Where not everything
+    /// fits, the song goes first, then the original. The translation always stays, and the song never costs it a page.
+    /// </summary>
+    public static IReadOnlyList<string> Layout(string template, string translation, string original, string emoji, int limit, string heartRate = "", bool clean = false, string song = "")
     {
         translation = translation.Trim();
         if (translation.Length == 0) return [];
@@ -190,26 +232,31 @@ public static partial class ChatboxFrame
         // A frame that lost its placeholder would show the same decoration for every sentence.
         if (!template.Contains(Translation)) template = Default;
 
+        var songs = ShorterSongs(template, song).ToList();
         if (original.Length > 0)
-        {
-            var full = Fill(FillHeartRate(template, heartRate), translation, original, emoji);
-            if (Fits(full)) return [full];
-        }
+            foreach (var name in songs)
+                if (Fill(Prepare(template, name), translation, original, emoji, name) is var full && Fits(full)) return [full];
 
         // The translation matters more than the original, and the original more than nothing.
-        var withoutOriginal = FillHeartRate(WithoutOriginal(template), heartRate);
-        var room = limit - (Decorate("x").Length - 1);
-        var start = translation[..Math.Min(translation.Length, limit / 3)];
-        if (room >= start.Length && CountLines(Decorate(start)) <= MaxLines)
+        var withoutOriginal = WithoutOriginal(template);
+        // Too much decoration: drop it instead of cutting the text into scraps.
+        if (FindPages("") is not { } fewest) return Split(translation, limit, page => page).ToList();
+        foreach (var name in songs)
+            if (name.Length > 0 && FindPages(name) is { } pages && pages.Count <= fewest.Count) return pages.ConvertAll(page => Decorate(page, name));
+        // Then the song is only on the pages that have room for it.
+        return fewest.ConvertAll(page => songs.Select(name => Decorate(page, name)).First(Fits));
+
+        List<string>? FindPages(string name)
         {
-            var pages = Split(translation, room, Decorate).Select(Decorate).ToList();
-            if (pages.TrueForAll(Fits)) return pages;
+            var room = limit - (Decorate("x", name).Length - 1);
+            var start = translation[..Math.Min(translation.Length, limit / 3)];
+            if (room < start.Length || CountLines(Decorate(start, name)) > MaxLines) return null;
+            var pages = Split(translation, room, page => Decorate(page, name)).ToList();
+            return pages.TrueForAll(page => Fits(Decorate(page, name))) ? pages : null;
         }
 
-        // Too much decoration: drop it instead of cutting the text into scraps.
-        return Split(translation, limit, page => page).ToList();
-
-        string Decorate(string page) => Fill(withoutOriginal, page, "", emoji);
+        string Decorate(string page, string name) => Fill(Prepare(withoutOriginal, name), page, "", emoji, name);
+        string Prepare(string frame, string name) => FillHeartRate(name.Length > 0 ? frame : WithoutSong(frame), heartRate);
         bool Fits(string page) => page.Length <= limit && CountLines(page) <= MaxLines;
     }
 
@@ -253,9 +300,9 @@ public static partial class ChatboxFrame
     private static bool IsWide(char c) => char.IsSurrogate(c) || c is (>= '\u2E80' and <= '\uD7FF') or (>= '\uF900' and <= '\uFAFF')
         or (>= '\uFE30' and <= '\uFE4F') or (>= '\uFF01' and <= '\uFF60');
 
-    private static string Fill(string template, string translation, string original, string emoji) =>
+    private static string Fill(string template, string translation, string original, string emoji, string song) =>
         string.Join('\n', template.ReplaceLineEndings("\n").Split('\n')
-            .Select(line => KeepFacesWhole(FillTime(line).Replace(Emoji, emoji).Replace(Original, original).Replace(Translation, translation).Trim()))
+            .Select(line => KeepFacesWhole(FillTime(line).Replace(Song, song).Replace(Emoji, emoji).Replace(Original, original).Replace(Translation, translation).Trim()))
             .Where(line => line.Length > 0));
 
     /// <summary>

@@ -16,7 +16,9 @@ If GitHub is down, `dotnet publish src/Linkage -p:PublishProfile=Player` makes t
 
 Not set up yet: the files are unsigned, and everything above works without it.
 
-It is prepared for [SignPath Foundation](https://signpath.org), which signs open source programs for free. After they have accepted the project:
+It is prepared for [SignPath Foundation](https://signpath.org), which signs open source programs for free. The form is at [signpath.org/apply](https://signpath.org/apply). They want to see the [code signing policy](../README.md#code-signing-policy) first; when signing works, take out its first sentence there.
+
+After they have accepted the project:
 
 1. In SignPath, make two artifact configurations named `program` and `setup` from the files in [signpath](signpath).
 2. On GitHub, under **Settings → Secrets and variables → Actions**, add the secret `SIGNPATH_API_TOKEN` and the variable `SIGNPATH_ORGANIZATION_ID`. If SignPath uses other names than `Linkage-VRC-Translator` and `release-signing`, also add the variables `SIGNPATH_PROJECT` and `SIGNPATH_POLICY`.

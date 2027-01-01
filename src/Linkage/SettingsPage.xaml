@@ -238,11 +238,18 @@
                     <local:Fold Grid.Column="1" Title="音乐">
                         <StackPanel>
                             <CheckBox x:Name="MusicSwitch" Click="ToggleMusic">
-                                <TextBlock Text="没人说话时，头顶显示我在听的歌" />
+                                <TextBlock Text="头顶显示我在听的歌" />
                             </CheckBox>
+                            <StackPanel x:Name="SongTalkPanel" Margin="28,8,0,0">
+                                <CheckBox x:Name="SongTalkSwitch" Click="ToggleSongTalk">
+                                    <TextBlock Text="我说话的时候，歌名也留着" />
+                                </CheckBox>
+                                <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" Margin="0,2,0,0"
+                                           Text="歌名在上，译文在下；打开“原文也显示”，你的原话也在。头顶一次最多 144 个字、9 行：放不下时歌名先让开，太长的译文自动翻页。" />
+                            </StackPanel>
                             <TextBlock x:Name="MusicNow" Style="{StaticResource Result}" Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite" />
                             <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" Margin="0,8,0,0"
-                                       Text="点“开始翻译”以后，没人说话时才会显示在头顶。浏览器里正在放的视频，标题也会显示。" />
+                                       Text="点“开始翻译”以后才会显示在头顶。浏览器里正在放的视频，标题也会显示。" />
                         </StackPanel>
                     </local:Fold>
 

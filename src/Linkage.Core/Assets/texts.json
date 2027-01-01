@@ -1070,17 +1070,35 @@
     "ja": "音楽",
     "ko": "음악"
   },
-  "没人说话时，头顶显示我在听的歌": {
-    "zh-tw": "沒人說話時，頭頂顯示我在聽的歌",
-    "en": "Show the song I'm listening to above my head while nobody is talking",
-    "ja": "だれも話していないとき、聞いている曲を頭の上に表示",
-    "ko": "아무도 말하지 않을 때 듣고 있는 노래를 머리 위에 표시"
+  "头顶显示我在听的歌": {
+    "zh-tw": "頭頂顯示我在聽的歌",
+    "en": "Show the song I'm listening to above my head",
+    "ja": "聞いている曲を頭の上に表示",
+    "ko": "듣고 있는 노래를 머리 위에 표시"
   },
-  "点“开始翻译”以后，没人说话时才会显示在头顶。浏览器里正在放的视频，标题也会显示。": {
-    "zh-tw": "點「開始翻譯」以後，沒人說話時才會顯示在頭頂。瀏覽器裡正在播的影片，標題也會顯示。",
-    "en": "Shows up above your head while nobody is talking, after you click “Start translating”. The title of a video playing in your browser shows up too.",
-    "ja": "「翻訳スタート」を押したあと、だれも話していないときに頭の上に出ます。ブラウザで再生中の動画のタイトルも表示されます。",
-    "ko": "‘번역 시작’을 누른 뒤 아무도 말하지 않을 때 머리 위에 나타나요. 브라우저에서 재생 중인 영상 제목도 표시돼요."
+  "我说话的时候，歌名也留着": {
+    "zh-tw": "我說話的時候，歌名也留著",
+    "en": "Keep the song there while I talk",
+    "ja": "話すときも曲名を残す",
+    "ko": "내가 말할 때도 노래 제목 남겨 두기"
+  },
+  "歌名在上，译文在下；打开“原文也显示”，你的原话也在。头顶一次最多 144 个字、9 行：放不下时歌名先让开，太长的译文自动翻页。": {
+    "zh-tw": "歌名在上，譯文在下；打開「原文也顯示」，你的原話也在。頭頂一次最多 144 個字、9 行：放不下時歌名先讓開，太長的譯文自動翻頁。",
+    "en": "The song on top, the translation below it, and what you said too with “My words too” turned on. VRChat shows up to 144 characters in 9 lines at a time: when it gets tight, the song makes room first, and a long translation turns the page by itself.",
+    "ja": "上に曲名、下に訳文。「原文も表示」をオンにすると、話した言葉も並びます。一度に表示できるのは144文字・9行まで。入りきらないときは先に曲名が消え、長い訳文は自動でページがめくられます。",
+    "ko": "위에는 노래 제목, 아래에는 번역. ‘원문도 표시’를 켜면 내가 한 말도 함께 보여요. 한 번에 144자, 9줄까지만 보이니, 자리가 모자라면 노래 제목이 먼저 비켜 주고 긴 번역은 저절로 다음 쪽으로 넘어가요."
+  },
+  "歌名 – 歌手": {
+    "zh-tw": "歌名 – 歌手",
+    "en": "Song – Artist",
+    "ja": "曲名 – アーティスト",
+    "ko": "노래 – 가수"
+  },
+  "点“开始翻译”以后才会显示在头顶。浏览器里正在放的视频，标题也会显示。": {
+    "zh-tw": "點「開始翻譯」以後才會顯示在頭頂。瀏覽器裡正在播的影片，標題也會顯示。",
+    "en": "Shows up above your head after you click “Start translating”. The title of a video playing in your browser shows up too.",
+    "ja": "「翻訳スタート」を押すと頭の上に出ます。ブラウザで再生中の動画のタイトルも表示されます。",
+    "ko": "‘번역 시작’을 누르면 머리 위에 나타나요. 브라우저에서 재생 중인 영상 제목도 표시돼요."
   },
   "现在在放：{0}（{1}）": {
     "zh-tw": "正在播放：{0}（{1}）",

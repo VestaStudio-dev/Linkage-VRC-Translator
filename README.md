@@ -37,7 +37,7 @@ Menus, posters, signs: click **Translate signs** or press a hotkey, and you can 
 
 ![A Japanese café sign, read by the cat and translated](docs/img/signs.en.webp)
 
-**There is more:** the translation read aloud, subtitles inside a SteamVR headset, subtitles for your stream, and your heart rate or the song you are playing in the chatbox. With VRChat on a Quest or PICO it works too, but only for your own words: talk near the PC, or type.
+**There is more:** the translation read aloud, subtitles inside a SteamVR headset, subtitles for your stream, and your heart rate or the song you are playing in the chatbox, even while you talk. With VRChat on a Quest or PICO it works too, but only for your own words: talk near the PC, or type.
 
 <p align="center"><img src="docs/img/comic.en.webp" alt="Comic: two cats without a common language. The white cat thinks it is a dance lesson, the translator says “You’re on my tail!”, and they become friends." width="540"></p>
 
@@ -82,6 +82,18 @@ Moods work fully with your own key, a little with Free online, and not with the 
 - **Your API key is encrypted by Windows** and goes only to the service you chose.
 - **It asks GitHub for a new version** while it is open. This sends nothing about you, and you can turn it off in the settings.
 - **We have no server** and collect nothing.
+
+## Code signing policy
+
+We are setting up free code signing. Until then, our files are not signed.
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+- **Committers and reviewers:** [VestaStudio-dev](https://github.com/VestaStudio-dev), the owner of this project. Changes by anyone else go in only after the owner has read and accepted them.
+- **Approvers:** [VestaStudio-dev](https://github.com/VestaStudio-dev). Each release is approved by hand.
+- **Where the files come from:** since 0.1.4, GitHub [builds them](.github/workflows/release.yml) from the public source, and the tests have to pass first.
+- **Privacy policy:** [What happens to what I say?](#what-happens-to-what-i-say) says what the program sends, to whom, and how to turn it off.
+- **To remove the program,** use **Settings → Apps** in Windows. It asks whether your settings and models go too.
 
 ## Good to know
 
