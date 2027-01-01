@@ -18,7 +18,7 @@ public partial class TextsTests
     /// <summary>Nobody reads these as part of the window: sentences to try a translation with, instructions for the Chinese model, and a face.</summary>
     private static readonly string[] NotForReading =
     [
-        "そのアバターかわいい！どこで買ったの？", "你个模型好得意呀，喺边度买㗎？", "你这个模型好可爱，哪里买的？", "大家好，今天玩什么？",
+        "そのアバターかわいい！どこで買ったの？", "你个模型好得意呀，喺边度买㗎？", "你这个模型好可爱，哪里买的？", "你這個模型好可愛，哪裡買的？", "大家好，今天玩什么？",
         "(｀皿´)",
         "可爱、俏皮、爱撒娇", "撩人、暧昧、爱逗人", "特别开心、有活力", "生气、不耐烦", "沮丧、没精神",
         "译文的语气要让人一听就觉得说话的人{0}，但是意思不变，问句还是问句。语气的例子：",

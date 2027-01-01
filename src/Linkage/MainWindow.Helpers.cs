@@ -133,7 +133,7 @@ public partial class MainWindow
         if (Texts.Language != language) Settings.ShowLanguage();
         ShowLanguage();
         ApplyTone();
-        if (_undecidedBeforeAi && setup.Chosen == null && _beforeAi != MainPage)
+        if (_undecidedBeforeAi && setup.Chosen == null && _beforeAi != MainPage && !_config.OnlySubtitles)
         {
             // The question what translates is still open, and a model alone does not answer it.
             _config.Translation.Model = _config.Translation.SavedFor(_config.Translation.BaseUrl).Model = "";
@@ -146,7 +146,8 @@ public partial class MainWindow
         _servicePrompt = ServicePrompt.None;
         _revertOnServiceBack = false;
         _languagesBefore = null;
-        var service = Service.Find(_config.Translation.BaseUrl);
+        // What only translates can wait while nothing gets translated.
+        var service = _config.OnlySubtitles ? null : Service.Find(_config.Translation.BaseUrl);
         var local = service == Service.BuiltIn ? LocalModel.InUse(_config) ?? LocalModel.Standard : null;
         var unsupportedTiny = local != null && (setup.Chosen == Service.BuiltIn || !_undecidedBeforeAi) && local.Package(_config) == null;
         var needsBuiltIn = local != null && !unsupportedTiny && (setup.Chosen == Service.BuiltIn || !_undecidedBeforeAi) && !local.IsReady(_config);

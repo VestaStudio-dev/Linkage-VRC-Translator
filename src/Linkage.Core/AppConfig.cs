@@ -15,6 +15,19 @@ public sealed class AppConfig
     public string From { get; set; } = "zh";
     public string To { get; set; } = "en";
 
+    /// <summary>
+    /// Shows everything in the language it was said in and translates nothing, neither what the player says nor what
+    /// others say. <see cref="To"/> is kept for later. Needs no translation service.
+    /// </summary>
+    public bool OnlySubtitles { get; set; }
+
+    /// <summary>The language in which others read and hear what the player says.</summary>
+    [JsonIgnore]
+    public string Shown => OnlySubtitles ? Languages.WrittenForm(From) : To;
+
+    /// <summary>What has to be set up before anything can be translated, or null when nothing is missing or nothing gets translated.</summary>
+    public string? FindMissing() => OnlySubtitles ? null : Translation.FindMissing();
+
     /// <summary>More languages to translate into at the same time, for rooms where not everybody shares one.</summary>
     public List<string> AlsoTo { get; set; } = [];
 

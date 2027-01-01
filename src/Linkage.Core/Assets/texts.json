@@ -67,8 +67,8 @@
   "听别人说话": {
     "zh-tw": "聽別人說話",
     "en": "Listen to others",
-    "ja": "ほかの人の声も翻訳",
-    "ko": "다른 사람 말도 번역"
+    "ja": "ほかの人の話も表示",
+    "ko": "다른 사람 말도 보기"
   },
   "只听 VRChat 里的声音，翻译成你的语言，每个人一种颜色": {
     "zh-tw": "只聽 VRChat 裡的聲音，翻譯成你的語言，每個人一種顏色",
@@ -94,6 +94,12 @@
     "ja": "翻訳スタート",
     "ko": "번역 시작"
   },
+  "开始出字幕": {
+    "zh-tw": "開始出字幕",
+    "en": "Start subtitles",
+    "ja": "字幕スタート",
+    "ko": "자막 시작"
+  },
   "停止": {
     "zh-tw": "停止",
     "en": "Stop",
@@ -118,6 +124,30 @@
     "ja": "訳文は頭の上のチャットボックスに出ます",
     "ko": "번역은 머리 위 챗박스에 나와요"
   },
+  "点“开始出字幕”\n然后直接说话": {
+    "zh-tw": "點「開始出字幕」\n然後直接說話",
+    "en": "Hit “Start subtitles”\nand just talk",
+    "ja": "「字幕スタート」を押して\nあとは話すだけ",
+    "ko": "‘자막 시작’을 누르고\n그냥 말하면 돼요"
+  },
+  "你说的话会出现在你头顶的聊天框里，不翻译": {
+    "zh-tw": "你說的話會出現在你頭頂的聊天框裡，不翻譯",
+    "en": "Your words show up in the chatbox above your head, not translated",
+    "ja": "話した言葉がそのまま頭の上に出ます",
+    "ko": "말한 그대로 머리 위 챗박스에 나와요"
+  },
+  "只出字幕": {
+    "zh-tw": "只出字幕",
+    "en": "Subtitles only",
+    "ja": "字幕だけ",
+    "ko": "자막만"
+  },
+  "不翻译，说什么就显示什么": {
+    "zh-tw": "不翻譯，說什麼就顯示什麼",
+    "en": "No translation, just what was said",
+    "ja": "翻訳せず、話したまま表示",
+    "ko": "번역 없이 말한 그대로 보여요"
+  },
   "说点什么吧": {
     "zh-tw": "說點什麼吧",
     "en": "Say something!",
@@ -129,6 +159,12 @@
     "en": "It shows up above your head",
     "ja": "訳文が頭の上に出ます",
     "ko": "번역이 머리 위에 떠요"
+  },
+  "你说的话会出现在你头顶": {
+    "zh-tw": "你說的話會出現在你頭頂",
+    "en": "Your words show up above your head",
+    "ja": "話した言葉が頭の上に出ます",
+    "ko": "내가 한 말이 머리 위에 떠요"
   },
   "正在加载翻译模型…": {
     "zh-tw": "正在載入翻譯模型…",
@@ -178,11 +214,11 @@
     "ja": "VRChatにつながっていません",
     "ko": "VRChat에 연결되지 않았어요"
   },
-  "VRChat 断开了，先暂停翻译": {
-    "zh-tw": "VRChat 斷開了，先暫停翻譯",
-    "en": "VRChat closed, so translating is paused",
-    "ja": "VRChatとの接続が切れたので、翻訳を止めています",
-    "ko": "VRChat 연결이 끊겨서 번역을 잠시 멈췄어요"
+  "VRChat 断开了，先暂停": {
+    "zh-tw": "VRChat 斷開了，先暫停",
+    "en": "VRChat closed, so it's paused",
+    "ja": "VRChatとの接続が切れたので、お休み中です",
+    "ko": "VRChat 연결이 끊겨서 잠시 멈췄어요"
   },
   "怎么连？": {
     "zh-tw": "怎麼連？",
@@ -232,11 +268,11 @@
     "ja": "待っているあいだに、VRChatでOSCをオンに",
     "ko": "기다리는 동안 VRChat에서 OSC를 켜 두세요"
   },
-  "你在 VRChat 里静音了，暂停翻译": {
-    "zh-tw": "你在 VRChat 裡靜音了，翻譯暫停",
-    "en": "You're muted in VRChat, so translating is paused",
-    "ja": "VRChatでミュート中なので、翻訳もお休み中",
-    "ko": "VRChat에서 음소거 중이라 번역도 쉬고 있어요"
+  "你在 VRChat 里静音了，先暂停": {
+    "zh-tw": "你在 VRChat 裡靜音了，先暫停",
+    "en": "You're muted in VRChat, so it's paused",
+    "ja": "VRChatでミュート中なので、お休み中",
+    "ko": "VRChat에서 음소거 중이라 쉬고 있어요"
   },
   "说过的话会留在这里。": {
     "zh-tw": "說過的話會留在這裡。",
@@ -244,11 +280,11 @@
     "ja": "話したことはここに残ります。",
     "ko": "말한 내용이 여기에 남아요."
   },
-  "要先下载语音模型，才听得懂别人说话。点“开始翻译”就能下载。": {
-    "zh-tw": "要先下載語音模型，才聽得懂別人說話。點「開始翻譯」就能下載。",
-    "en": "Understanding others takes the speech model. Click “Start translating” to download it.",
-    "ja": "ほかの人の声を聞き取るには、音声モデルが必要です。「翻訳スタート」を押すとダウンロードできます。",
-    "ko": "다른 사람 말을 알아들으려면 음성 모델이 필요해요. ‘번역 시작’을 누르면 받을 수 있어요."
+  "要先下载语音模型，才听得懂别人说话。点“{0}”就能下载。": {
+    "zh-tw": "要先下載語音模型，才聽得懂別人說話。點「{0}」就能下載。",
+    "en": "Understanding others takes the speech model. Click “{0}” to download it.",
+    "ja": "ほかの人の声を聞き取るには、音声モデルが必要です。「{0}」を押すとダウンロードできます。",
+    "ko": "다른 사람 말을 알아들으려면 음성 모델이 필요해요. ‘{0}’을 누르면 받을 수 있어요."
   },
   "点一下复制": {
     "zh-tw": "點一下複製",
@@ -1013,8 +1049,8 @@
   "“听别人说话”要 Windows 10 2004 或更新的版本。先更新 Windows。": {
     "zh-tw": "「聽別人說話」要 Windows 10 2004 或更新的版本。先更新 Windows。",
     "en": "“Listen to others” needs Windows 10 version 2004 or later. Update Windows first.",
-    "ja": "「ほかの人の声も翻訳」にはWindows 10 バージョン2004以降が必要です。先にWindowsを更新してください。",
-    "ko": "‘다른 사람 말도 번역’은 Windows 10 버전 2004 이상이 필요해요. 먼저 Windows를 업데이트하세요."
+    "ja": "「ほかの人の話も表示」にはWindows 10 バージョン2004以降が必要です。先にWindowsを更新してください。",
+    "ko": "‘다른 사람 말도 보기’는 Windows 10 버전 2004 이상이 필요해요. 먼저 Windows를 업데이트하세요."
   },
   "磁盘满了，腾出一点空间再继续下载。": {
     "zh-tw": "磁碟滿了，騰出一點空間再繼續下載。",
@@ -1094,11 +1130,11 @@
     "ja": "曲名 – アーティスト",
     "ko": "노래 – 가수"
   },
-  "点“开始翻译”以后才会显示在头顶。浏览器里正在放的视频，标题也会显示。": {
-    "zh-tw": "點「開始翻譯」以後才會顯示在頭頂。瀏覽器裡正在播的影片，標題也會顯示。",
-    "en": "Shows up above your head after you click “Start translating”. The title of a video playing in your browser shows up too.",
-    "ja": "「翻訳スタート」を押すと頭の上に出ます。ブラウザで再生中の動画のタイトルも表示されます。",
-    "ko": "‘번역 시작’을 누르면 머리 위에 나타나요. 브라우저에서 재생 중인 영상 제목도 표시돼요."
+  "开始以后才会显示在头顶。浏览器里正在放的视频，标题也会显示。": {
+    "zh-tw": "開始以後才會顯示在頭頂。瀏覽器裡正在播的影片，標題也會顯示。",
+    "en": "Shows up above your head once you have started. The title of a video playing in your browser shows up too.",
+    "ja": "スタートすると頭の上に出ます。ブラウザで再生中の動画のタイトルも表示されます。",
+    "ko": "시작하면 머리 위에 나타나요. 브라우저에서 재생 중인 영상 제목도 표시돼요."
   },
   "现在在放：{0}（{1}）": {
     "zh-tw": "正在播放：{0}（{1}）",
@@ -1197,6 +1233,18 @@
     "en": "Settings look good: {0} → {1}.",
     "ja": "設定はOK：{0} → {1}。",
     "ko": "설정이 괜찮아요: {0} → {1}."
+  },
+  "设置正常：只出字幕（{0}），不翻译。": {
+    "zh-tw": "設定正常：只出字幕（{0}），不翻譯。",
+    "en": "Settings look good: subtitles only ({0}), no translation.",
+    "ja": "設定はOK：字幕だけ（{0}）、翻訳なし。",
+    "ko": "설정이 괜찮아요: 자막만 ({0}), 번역 안 함."
+  },
+  "只出字幕，不用翻译。": {
+    "zh-tw": "只出字幕，不用翻譯。",
+    "en": "Not needed: subtitles only, nothing is translated.",
+    "ja": "字幕だけなので、翻訳は使いません。",
+    "ko": "자막만 쓰니까 번역은 필요 없어요."
   },
   "语音识别模型已准备好（{0}）。": {
     "zh-tw": "語音辨識模型已準備好（{0}）。",
@@ -1571,6 +1619,12 @@
     "en": "Skip it, back to previous languages",
     "ja": "ダウンロードせず元の言語に戻す",
     "ko": "안 받고 원래 언어로 돌아가기"
+  },
+  "不下载，还是只出字幕": {
+    "zh-tw": "不下載，還是只出字幕",
+    "en": "Skip it, keep subtitles only",
+    "ja": "ダウンロードせず字幕だけにする",
+    "ko": "안 받고 자막만 쓰기"
   },
   "先下载“{0}”模型": {
     "zh-tw": "先下載「{0}」模型",
@@ -2370,11 +2424,11 @@
     "ja": "ヘッドセットのVRChatが受信していません",
     "ko": "헤드셋의 VRChat이 받지 않고 있어요"
   },
-  "译文会发到头显 {0}": {
-    "zh-tw": "譯文會傳到頭顯 {0}",
-    "en": "Translations go to your headset at {0}",
-    "ja": "訳文の送り先：ヘッドセット {0}",
-    "ko": "번역을 보내는 헤드셋: {0}"
+  "字会发到头显 {0}": {
+    "zh-tw": "字會傳到頭顯 {0}",
+    "en": "Text goes to your headset at {0}",
+    "ja": "送り先：ヘッドセット {0}",
+    "ko": "글자를 보내는 헤드셋: {0}"
   },
   "找到头显了，但 VRChat 没在接收。先在头显里打开游戏，再在圆盘菜单的 Options 里打开 OSC。": {
     "zh-tw": "找到頭顯了，但 VRChat 沒在接收。先在頭顯裡開啟遊戲，再在圓盤選單的 Options 裡開啟 OSC。",
@@ -3399,8 +3453,8 @@
   "还没打开“听别人说话”，别人说的话还不会显示。": {
     "zh-tw": "還沒開啟「聽別人說話」，別人說的話還不會顯示。",
     "en": "“Listen to others” is off, so what others say won't show up yet.",
-    "ja": "「ほかの人の声も翻訳」がオフなので、ほかの人の声はまだ出ません。",
-    "ko": "‘다른 사람 말도 번역’이 꺼져 있어서 다른 사람 말은 아직 안 나와요."
+    "ja": "「ほかの人の話も表示」がオフなので、ほかの人の声はまだ出ません。",
+    "ko": "‘다른 사람 말도 보기’가 꺼져 있어서 다른 사람 말은 아직 안 나와요."
   },
   "现在打开": {
     "zh-tw": "現在開啟",
@@ -3724,6 +3778,12 @@
     "ja": "ミュート中も翻訳",
     "ko": "음소거여도 번역"
   },
+  "静音也出字幕": {
+    "zh-tw": "靜音也出字幕",
+    "en": "Show anyway",
+    "ja": "ミュート中も字幕",
+    "ko": "음소거여도 자막"
+  },
   "在 VRChat 里不出声，也能用头顶的字聊天": {
     "zh-tw": "在 VRChat 裡不出聲，也能用頭頂的字聊天",
     "en": "Chat with the text above your head without being heard in VRChat",
@@ -3736,11 +3796,11 @@
     "ja": "ミュート中です",
     "ko": "음소거 중이에요"
   },
-  "在 VRChat 里开麦，就继续翻译": {
-    "zh-tw": "在 VRChat 裡開麥，就會繼續翻譯",
-    "en": "Unmute in VRChat to keep translating",
-    "ja": "VRChatでミュートを解除すると、翻訳が続きます",
-    "ko": "VRChat에서 음소거를 풀면 번역이 계속돼요"
+  "在 VRChat 里开麦，就会继续": {
+    "zh-tw": "在 VRChat 裡開麥，就會繼續",
+    "en": "Unmute in VRChat to go on",
+    "ja": "VRChatでミュートを解除すると続きます",
+    "ko": "VRChat에서 음소거를 풀면 계속돼요"
   },
   "VRChat 断开了": {
     "zh-tw": "VRChat 斷開了",
@@ -3766,17 +3826,29 @@
     "ja": "下に入力してEnterを押すと翻訳します",
     "ko": "아래에 쓰고 Enter를 누르면 번역돼요"
   },
+  "在下面打一句话，按回车就发到头顶": {
+    "zh-tw": "在下面打一句話，按 Enter 就傳到頭頂",
+    "en": "Write below and press Enter to show it above your head",
+    "ja": "下に入力してEnterを押すと、頭の上に出ます",
+    "ko": "아래에 쓰고 Enter를 누르면 머리 위에 떠요"
+  },
   "只翻译你打的字": {
     "zh-tw": "只翻譯你打的字",
     "en": "Translating only what you type",
     "ja": "入力した文字だけを翻訳中",
     "ko": "입력한 글자만 번역하는 중"
   },
-  "先打开 VRChat 的 OSC，译文才会出现在你头顶": {
-    "zh-tw": "先開啟 VRChat 的 OSC，譯文才會出現在你頭頂",
+  "只显示你打的字": {
+    "zh-tw": "只顯示你打的字",
+    "en": "Showing only what you type",
+    "ja": "入力した文字だけを表示中",
+    "ko": "입력한 글자만 보여 주는 중"
+  },
+  "先打开 VRChat 的 OSC，字才会出现在你头顶": {
+    "zh-tw": "先開啟 VRChat 的 OSC，字才會出現在你頭頂",
     "en": "Turn on OSC in VRChat first, or nothing shows up above your head",
-    "ja": "VRChatのOSCをオンにすると、訳文が頭の上に出ます",
-    "ko": "먼저 VRChat의 OSC를 켜야 번역이 머리 위에 나와요"
+    "ja": "VRChatのOSCをオンにすると、頭の上に文字が出ます",
+    "ko": "먼저 VRChat의 OSC를 켜야 머리 위에 글자가 나와요"
   },
   "VRChat 里别人说的话会出现在这里。": {
     "zh-tw": "VRChat 裡別人說的話會出現在這裡。",
@@ -4087,8 +4159,8 @@
   "“听别人说话”现在没开。": {
     "zh-tw": "「聽別人說話」現在沒開。",
     "en": "“Listen to others” is off right now.",
-    "ja": "「ほかの人の声も翻訳」は今オフです。",
-    "ko": "‘다른 사람 말도 번역’이 지금 꺼져 있어요."
+    "ja": "「ほかの人の話も表示」は今オフです。",
+    "ko": "‘다른 사람 말도 보기’가 지금 꺼져 있어요."
   },
   "版本 {0}": {
     "zh-tw": "版本 {0}",

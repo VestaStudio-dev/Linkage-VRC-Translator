@@ -24,7 +24,7 @@ public sealed record SetupCode(IReadOnlyList<SetupChange> Changes, IReadOnlyList
 
     internal static readonly string[] FieldNames =
     [
-        Marker, "service", "model", "from", "to", "alsoTo", "tone",
+        Marker, "service", "model", "from", "to", "onlySubtitles", "alsoTo", "tone",
         "listenToOthers", "pauseWhenMuted", "memes", "clean", "frame", "idle", "songWhileTalking", "vrSubtitles",
         "overlay", "overlayStyle", "overlaySize",
         "usage", "dailyLimit", "headset", "glossary", "interfaceLanguage",
@@ -72,10 +72,11 @@ public sealed record SetupCode(IReadOnlyList<SetupChange> Changes, IReadOnlyList
 
             ReadInterfaceLanguage();
             ReadServiceAndModel();
+            var onlySubtitles = ReadBool("onlySubtitles", T("只出字幕"), now.OnlySubtitles, (config, value) => config.OnlySubtitles = value);
             var (changes, actions) = (_changes.Count, _actions.Count);
             var from = ReadFrom();
             var targetTo = ReadTo();
-            if (from == targetTo && (from, targetTo) != (now.From, now.To))
+            if (!onlySubtitles && from == targetTo && (from, targetTo) != (now.From, now.To))
             {
                 _changes.RemoveRange(changes, _changes.Count - changes);
                 _actions.RemoveRange(actions, _actions.Count - actions);
@@ -297,16 +298,18 @@ public sealed record SetupCode(IReadOnlyList<SetupChange> Changes, IReadOnlyList
                 Add(T("译文的语气"), T(Tone.Find(now.Tone).Name), T(tone.Name), config => config.Tone = tone.Id);
         }
 
-        private void ReadBool(string key, string label, bool current, Action<AppConfig, bool> set)
+        /// <returns>What it will be.</returns>
+        private bool ReadBool(string key, string label, bool current, Action<AppConfig, bool> set)
         {
-            if (!_fields.TryGetValue(key, out var field)) return;
+            if (!_fields.TryGetValue(key, out var field)) return current;
             if (field.ValueKind is not (JsonValueKind.True or JsonValueKind.False))
             {
                 Ignore(T($"忽略了格式不对的设置：{label}"));
-                return;
+                return current;
             }
             var next = field.GetBoolean();
             if (next != current) Add(label, OnOff(current), OnOff(next), config => set(config, next));
+            return next;
         }
 
         private bool ReadClean()

@@ -9,15 +9,14 @@ internal sealed class ConsoleObserver(AppConfig config) : ISessionObserver
     public void LoadingTranslator() => Write("正在加载本机翻译模型，第一次可能要几十秒…");
     public void Listening(string microphone)
     {
-        if (microphone.Length > 0) Write($"正在听：{microphone}（{config.From} → {config.To}），按 Ctrl+C 退出");
+        if (microphone.Length > 0) Write($"正在听：{microphone}（{config.From}{(config.OnlySubtitles ? "，只出字幕" : $" → {config.To}")}），按 Ctrl+C 退出");
     }
     public void Level(float peak) { }
     public bool WantsHearing => !Console.IsOutputRedirected;
     public void Problem(string message) => Write("[!] " + message);
 
     public void Translated(Translated result) => Write($"""
-        {result.Source.Text}
-          → {result.Text}
+        {(result.Original.Length > 0 ? $"{result.Original}\n  → {result.Text}" : result.Text)}
           （识别 {result.Source.RecognitionTime.TotalMilliseconds:0} ms，出第一个字 {result.FirstWord.TotalMilliseconds:0} ms，完成 {result.Total.TotalMilliseconds:0} ms）
         """);
 

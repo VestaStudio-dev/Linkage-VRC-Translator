@@ -97,6 +97,8 @@ public static partial class SelfCheck
             return new("settings", Missing,
                 T($"语音识别还不支持 {config.From}，目前支持：{string.Join(", ", Languages.Spoken)}。"),
                 T("在设置里把说的语言改成支持的语言。"));
+        if (config.OnlySubtitles)
+            return new("settings", Ok, T($"设置正常：只出字幕（{Languages.Name(config.From)}），不翻译。"), "");
         if (!Languages.Targets.Contains(config.To))
             return new("settings", Missing,
                 T($"不支持翻译成 {config.To}。"),
@@ -162,6 +164,11 @@ public static partial class SelfCheck
     private static async Task<(CheckResult Service, CheckResult Key, CheckResult Translation)> CheckTranslationAsync(
         AppConfig config, Func<AppConfig, HttpMessageHandler, ChatTranslator>? createTranslator, CancellationToken cancel)
     {
+        if (config.OnlySubtitles)
+        {
+            var unused = T("只出字幕，不用翻译。");
+            return (new("service", Skipped, unused, ""), new("key", Skipped, unused, ""), new("translation", Skipped, unused, ""));
+        }
         var translation = config.Translation;
         var validAddress = TranslationConfig.IsAddress(translation.BaseUrl);
         var known = validAddress ? Service.Find(translation.BaseUrl) : null;

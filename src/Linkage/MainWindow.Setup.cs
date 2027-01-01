@@ -15,7 +15,7 @@ public partial class MainWindow
 
     private static readonly Dictionary<string, ImageSource> TierPictures = [];
 
-    private (string From, string To)? _languagesBefore;
+    private UsedLanguages? _languagesBefore;
     /// <summary>Whether these are only what most people with this Windows speak, and not what was chosen before.</summary>
     private bool _languagesGuessed;
     private UIElement? _beforeService;
@@ -30,16 +30,19 @@ public partial class MainWindow
     /// <summary>Set when somebody wants to look around, or only to type, before the speech model is there.</summary>
     private bool _speechPutOff;
 
-    private bool Undecided => Tiers.IsUndecided(_config);
+    private sealed record UsedLanguages(string From, string To, bool OnlySubtitles = false);
 
-    private bool CanTranslate() => LocalModel.InUse(_config) is not { } model || model.IsReady(_config);
+    /// <summary>Whoever only wants subtitles needs nothing that translates.</summary>
+    private bool Undecided => !_config.OnlySubtitles && Tiers.IsUndecided(_config);
+
+    private bool CanTranslate() => _config.OnlySubtitles || LocalModel.InUse(_config) is not { } model || model.IsReady(_config);
 
     /// <summary>Offers a missing speech or local translation model, or the table when the tiny model does not know a language.</summary>
     private bool ShowSetupIfNeeded()
     {
         _setupModel = null;
         _setupFromLanguageChange = _offersSmallModel = false;
-        var local = Undecided ? null : LocalModel.InUse(_config);
+        var local = Undecided || _config.OnlySubtitles ? null : LocalModel.InUse(_config);
         if (local != null && Tiers.UnsupportedLanguage(local, _config.From, _config.To) != null)
         {
             ShowServicePage(_languagesBefore != null ? MainPage : null, ServicePrompt.UnsupportedLanguage, revertOnBack: _languagesBefore != null);
@@ -81,7 +84,7 @@ public partial class MainWindow
         if (_languagesGuessed)
         {
             var usual = AppConfig.DefaultFor(Texts.Language);
-            _languagesBefore = (usual.From, _config.To == usual.From ? usual.To : _config.To);
+            _languagesBefore = new(usual.From, _config.To == usual.From ? usual.To : _config.To, _config.OnlySubtitles);
         }
         // Windows is in a language that needs the large model, and not everybody wants that.
         _offersSmallModel = _languagesBefore == null && package != ModelFiles.Fast;
@@ -123,8 +126,9 @@ public partial class MainWindow
             : T("换一种翻译方式");
     }
 
-    private string BackToOldLanguageLabel((string From, string To) before)
+    private string BackToOldLanguageLabel(UsedLanguages before)
     {
+        if (before.OnlySubtitles) return T("不下载，还是只出字幕");
         if (before.From != _config.From && before.To != _config.To) return T("不下载，换回原来的语言");
         var previous = before.From != _config.From ? Languages.Name(before.From) : Languages.WrittenName(before.To);
         return T($"不下载，换回{previous}");
@@ -515,12 +519,9 @@ public partial class MainWindow
         _revertOnServiceBack = false;
         if (_languagesBefore is not { } before) return;
         _languagesBefore = null;
-        (_config.From, _config.To) = before;
-        _filling = true;
-        FromBox.SelectedItem = new Choice(before.From, Languages.Name(before.From));
-        ToBox.SelectedItem = new Choice(before.To, Languages.WrittenName(before.To));
-        _filling = false;
-        AllowSwap();
+        (_config.From, _config.To, _config.OnlySubtitles) = (before.From, before.To, before.OnlySubtitles);
+        ShowLanguages();
+        ShowMode();
     }
 
     // ---- The language of these pages ----
@@ -647,7 +648,7 @@ public partial class MainWindow
         {
             if (!_offersSmallModel) return;
             var usual = AppConfig.DefaultFor(Texts.Language);
-            _languagesBefore = (usual.From, _config.To == usual.From ? usual.To : _config.To);
+            _languagesBefore = new(usual.From, _config.To == usual.From ? usual.To : _config.To, _config.OnlySubtitles);
         }
         RevertLanguages();
         ShowSetupIfNeeded();

@@ -18,7 +18,7 @@ public partial class SettingsPage
         // The button shows how far it is.
         if (_othersDownload != null) return;
         var missing = MissingForOthers();
-        var (size, language) = (missing.Sum(package => package.Megabytes), Languages.Name(Languages.SpokenForm(_config.To)));
+        var (size, language) = (missing.Sum(package => package.Megabytes), Languages.Name(Languages.SpokenForm(OthersListener.LanguageOfOthers(_config))));
         SpeakerHint.Text = (missing.Contains(ModelFiles.Speakers), missing.Contains(OthersListener.Needed(_config))) switch
         {
             (false, false) => T("每个人的话会用不同的颜色标出来。几个人同时说话时可能会认错。"),

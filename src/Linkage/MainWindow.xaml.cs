@@ -63,6 +63,7 @@ public partial class MainWindow : Window, ISessionObserver
         // Leaves the start button on the screen when Windows shows everything larger.
         Height = Math.Min(Height, SystemParameters.WorkArea.Height - 20);
         Comfort.Announce(NoticeText);
+        Comfort.OpenAtTop(ToBox);
         _wording = new Wording(this);
         TalkList.ItemsSource = _lines;
         FillChoices();
@@ -157,6 +158,8 @@ public partial class MainWindow : Window, ISessionObserver
         };
 
         if (!ShowSetupIfNeeded() && Undecided) AskForService();
+        ShowOriginalSwitch();
+        NameStart();
         ShowIdle();
     }
 
@@ -166,13 +169,12 @@ public partial class MainWindow : Window, ISessionObserver
     {
         _filling = true;
         FromBox.ItemsSource = Languages.Spoken.Select(code => new Choice(code, Languages.Name(code))).ToList();
-        ToBox.ItemsSource = Languages.Targets.Select(code => new Choice(code, Languages.WrittenName(code))).ToList();
-        FromBox.SelectedItem = new Choice(_config.From, Languages.Name(_config.From));
-        ToBox.SelectedItem = new Choice(_config.To, Languages.WrittenName(_config.To));
+        ToBox.ItemsSource = Languages.Targets.Select(code => new Choice(code, Languages.WrittenName(code))).Prepend(NoTranslation).ToList();
         OthersSwitch.IsChecked = _config.ListenToOthers;
         OriginalSwitch.IsChecked = !_config.Chatbox.Clean;
         NamesSwitch.IsChecked = _config.ShowNames;
-        AllowSwap();
+        ShowLanguages();
+        _filling = true;
 
         ToneList.Children.Clear();
         foreach (var tone in Tone.All)
@@ -190,6 +192,39 @@ public partial class MainWindow : Window, ISessionObserver
         _filling = false;
     }
 
+    /// <summary>Stands among the languages to translate into, because it takes the place of one.</summary>
+    private static Choice NoTranslation => new("", T("只出字幕"), T("不翻译，说什么就显示什么"));
+
+    private void ShowLanguages()
+    {
+        _filling = true;
+        FromBox.SelectedItem = new Choice(_config.From, Languages.Name(_config.From));
+        ToBox.SelectedItem = _config.OnlySubtitles ? NoTranslation : new Choice(_config.To, Languages.WrittenName(_config.To));
+        _filling = false;
+        AllowSwap();
+    }
+
+    /// <summary>Takes away what only makes sense with a translation, or brings it back.</summary>
+    private void ShowMode()
+    {
+        ApplyTone();
+        ShowOriginalSwitch();
+        NameStart();
+        ShowUsage();
+        if (_mine == null) ShowIdle();
+        Arrange();
+    }
+
+    private void NameStart()
+    {
+        StartButton.Content = _mine != null ? T("停止") : _config.OnlySubtitles ? T("开始出字幕") : T("开始翻译");
+        IgnoreMuteButton.Content = _config.OnlySubtitles ? T("静音也出字幕") : T("静音也翻译");
+    }
+
+    /// <summary>It sits on the edge of the bubble, which the signs cover.</summary>
+    private void ShowOriginalSwitch() =>
+        OriginalSwitch.Visibility = Signs.Visibility == Visibility.Visible || _config.OnlySubtitles ? Visibility.Hidden : Visibility.Visible;
+
     private void ApplyTone()
     {
         var tone = Tone.InUse(_config).Id;
@@ -201,12 +236,23 @@ public partial class MainWindow : Window, ISessionObserver
     private async void ChangeLanguages(object sender, SelectionChangedEventArgs e)
     {
         if (_filling || FromBox.SelectedItem is not Choice from || ToBox.SelectedItem is not Choice to) return;
-        if ((_speechPutOff || CanHear(_config.From)) && CanTranslate()) (_languagesBefore, _languagesGuessed) = ((_config.From, _config.To), false);
-        (_config.From, _config.To) = (from.Value, to.Value);
+        if ((_speechPutOff || CanHear(_config.From)) && CanTranslate()) (_languagesBefore, _languagesGuessed) = (new(_config.From, _config.To, _config.OnlySubtitles), false);
+        _config.From = from.Value;
+        _config.OnlySubtitles = to.Value.Length == 0;
+        if (!_config.OnlySubtitles) _config.To = to.Value;
         AllowSwap();
+        ShowMode();
         if (ShowSetupIfNeeded())
         {
             // Not saved yet: whoever closes the program here only had a look.
+            ApplyOthers();
+            await StopAsync();
+            return;
+        }
+        // Subtitles alone never raised the question what translates.
+        if (Undecided && !Settings.IsDownloadingModel)
+        {
+            ShowServicePage(_languagesBefore != null ? MainPage : null, revertOnBack: _languagesBefore != null);
             ApplyOthers();
             await StopAsync();
             return;
@@ -223,7 +269,7 @@ public partial class MainWindow : Window, ISessionObserver
     private void AllowSwap()
     {
         var from = Languages.SpokenForm(_config.To);
-        SwapButton.IsEnabled = from != _config.From && Languages.Spoken.Contains(from);
+        SwapButton.IsEnabled = !_config.OnlySubtitles && from != _config.From && Languages.Spoken.Contains(from);
     }
 
     private void Save()
@@ -340,12 +386,12 @@ public partial class MainWindow : Window, ISessionObserver
             return;
         }
         if (ShowSetupIfNeeded()) return;
-        if (_config.From == _config.To)
+        if (!_config.OnlySubtitles && _config.From == _config.To)
         {
             ShowNotice(T("说的语言和翻译成的语言是一样的，请换一个。"));
             return;
         }
-        if (_config.Translation.FindMissing() is { } missing)
+        if (_config.FindMissing() is { } missing)
         {
             ShowNotice(missing, offersSwitch: true);
             return;
@@ -378,7 +424,7 @@ public partial class MainWindow : Window, ISessionObserver
             }
         });
         Unattended.StayAwake(true);
-        StartButton.Content = T("停止");
+        NameStart();
         if (onlyTyped) Invite();
         else SetBubble(T("正在准备…"), "");
         UpdateFace();
@@ -402,7 +448,7 @@ public partial class MainWindow : Window, ISessionObserver
         (_mine, _session, _microphone, _muted, _gameGone, _onlyTyped, _noMicrophone) = (null, null, "", null, false, false, false);
         Unattended.StayAwake(false);
         StartButton.IsEnabled = true;
-        StartButton.Content = T("开始翻译");
+        NameStart();
         HideNotice();
         ShowSent(null);
         ShowIdle();
@@ -446,9 +492,10 @@ public partial class MainWindow : Window, ISessionObserver
     private void Invite()
     {
         if (_gameGone) SetBubble(T("VRChat 断开了"), T("先不听你说话，连上后自动继续"));
-        else if (IsPaused) SetBubble(T("你静音了"), T("在 VRChat 里开麦，就继续翻译"));
-        else if (_onlyTyped || _noMicrophone) SetBubble(T("打字试试吧"), T("在下面打一句话，按回车就翻译"));
-        else SetBubble(T("说点什么吧"), _vrchatReceiving ? T("译文会出现在你头顶") : T("先打开 VRChat 的 OSC，译文才会出现在你头顶"));
+        else if (IsPaused) SetBubble(T("你静音了"), T("在 VRChat 里开麦，就会继续"));
+        else if (_onlyTyped || _noMicrophone) SetBubble(T("打字试试吧"), _config.OnlySubtitles ? T("在下面打一句话，按回车就发到头顶") : T("在下面打一句话，按回车就翻译"));
+        else SetBubble(T("说点什么吧"), !_vrchatReceiving ? T("先打开 VRChat 的 OSC，字才会出现在你头顶")
+            : _config.OnlySubtitles ? T("你说的话会出现在你头顶") : T("译文会出现在你头顶"));
         _inviting = true;
     }
 
@@ -468,7 +515,7 @@ public partial class MainWindow : Window, ISessionObserver
         HideNotice(all: true);
         // What is above the player's head has stayed there, and can still be taken down.
         var shown = result.IsHeldBack && _sent != null ? _sent : result;
-        SetBubble(shown.Text, shown.Source.Text);
+        SetBubble(shown.Text, shown.Original);
         if (!result.IsHeldBack)
         {
             if (_config.Chatbox.Enabled) ShowSent(result);
@@ -503,7 +550,7 @@ public partial class MainWindow : Window, ISessionObserver
     private void Problem(string message, bool isTranslation) => Dispatcher.BeginInvoke(() =>
     {
         // There is a card for this one, with a way to go on.
-        if (UsageView.Of(_config.Translation, UsageMeter.Shared) is { IsOver: true }) ShowUsage();
+        if (Usage is { IsOver: true }) ShowUsage();
         // Nobody promised that what is free stays, or is there all day.
         else ShowNotice(message, offersSwitch: isTranslation && Service.Find(_config.Translation.BaseUrl) is { IsOpen: true });
         // Somebody in VR hears the sound for it but cannot see this window.
@@ -514,7 +561,8 @@ public partial class MainWindow : Window, ISessionObserver
 
     private void ShowIdle()
     {
-        SetBubble(T("点“开始翻译”\n然后直接说话"), T("译文会出现在你头顶的聊天框里"));
+        if (_config.OnlySubtitles) SetBubble(T("点“开始出字幕”\n然后直接说话"), T("你说的话会出现在你头顶的聊天框里，不翻译"));
+        else SetBubble(T("点“开始翻译”\n然后直接说话"), T("译文会出现在你头顶的聊天框里"));
         Avatar.Mouth = _shownMouth = 0;
         UpdateFace();
         ShowStatus();
@@ -584,8 +632,8 @@ public partial class MainWindow : Window, ISessionObserver
     {
         var empty = _lines.Count == 0;
         TalkHint.Text = _othersStatus ?? (!empty ? ExplainsNames ? T("点一下编号，就能选是谁在说话。") : "" : !HearsOthers ? T("说过的话会留在这里。")
-            : !CanHearOthers() ? T("要先下载语音模型，才听得懂别人说话。点“开始翻译”就能下载。")
-            : _config.Translation.FindMissing() ?? T("VRChat 里别人说的话会出现在这里。"));
+            : !CanHearOthers() ? T($"要先下载语音模型，才听得懂别人说话。点“{(_config.OnlySubtitles ? T("开始出字幕") : T("开始翻译"))}”就能下载。")
+            : _config.FindMissing() ?? T("VRChat 里别人说的话会出现在这里。"));
         TalkHint.FontSize = empty ? 15 : 13;
         TalkHint.TextAlignment = empty ? TextAlignment.Center : TextAlignment.Left;
         TalkHead.VerticalAlignment = empty ? VerticalAlignment.Center : VerticalAlignment.Top;
@@ -658,14 +706,14 @@ public partial class MainWindow : Window, ISessionObserver
     private void ShowStatus()
     {
         var (onHeadset, host) = (_config.Chatbox.OnHeadset, _config.Chatbox.Host);
-        var problem = _gameGone ? T("VRChat 断开了，先暂停翻译") : (onHeadset ? Headset.FindProblem(host) : null) ?? (_vrchatReceiving ? null
+        var problem = _gameGone ? T("VRChat 断开了，先暂停") : (onHeadset ? Headset.FindProblem(host) : null) ?? (_vrchatReceiving ? null
             : onHeadset ? T("头显里的 VRChat 没在接收") : T("没连上 VRChat"));
         var paused = problem == null && _mine != null && IsPaused;
         StatusText.Text = problem
-            ?? (_mine == null ? onHeadset ? T($"译文会发到头显 {host}") : T("VRChat 已连接")
-            : paused ? T("你在 VRChat 里静音了，暂停翻译")
+            ?? (_mine == null ? onHeadset ? T($"字会发到头显 {host}") : T("VRChat 已连接")
+            : paused ? T("你在 VRChat 里静音了，先暂停")
             : _microphone.Length > 0 ? T($"正在听 {_microphone}")
-            : _onlyTyped || _noMicrophone ? T("只翻译你打的字") : T("正在准备…"));
+            : _onlyTyped || _noMicrophone ? _config.OnlySubtitles ? T("只显示你打的字") : T("只翻译你打的字") : T("正在准备…"));
         IgnoreMuteButton.Visibility = paused ? Visibility.Visible : Visibility.Collapsed;
         ConnectButton.Visibility = _vrchatReceiving ? Visibility.Collapsed : Visibility.Visible;
         if (_vrchatReceiving) CloseConnecting(this, null);
@@ -729,6 +777,8 @@ public partial class MainWindow : Window, ISessionObserver
         // A message in a small window would push the bubble away.
         AskButton.Visibility = height >= (width < 400 ? 680 : 600) ? Visibility.Visible : Visibility.Collapsed;
         var (hasTones, showTones) = (Tone.Supported(_config), height >= 440);
+        // Without a translation there is nothing to say in another way.
+        showTones &= !_config.OnlySubtitles;
         ToneList.Visibility = hasTones && showTones ? Visibility.Visible : Visibility.Collapsed;
         ToneUpgradeButton.Visibility = !hasTones && showTones ? Visibility.Visible : Visibility.Collapsed;
         // The tones need a second row in a narrow window.
@@ -802,10 +852,9 @@ public partial class MainWindow : Window, ISessionObserver
         FillChoices();
         ShowServiceChoices();
         HideNotice();
-        if (_mine == null) ShowIdle();
-        else
+        ShowMode();
+        if (_mine != null)
         {
-            StartButton.Content = T("停止");
             // What somebody said stays as it is.
             if (_inviting) Invite();
             ShowStatus();
@@ -834,7 +883,8 @@ public partial class MainWindow : Window, ISessionObserver
         // It can also be switched in the settings, or by an AI.
         OriginalSwitch.IsChecked = !_config.Chatbox.Clean;
         HideNotice(all: true);
-        ApplyTone();
+        ShowLanguages();
+        ShowMode();
         Save();
         // Whoever puts the choice off may look around first; the start button asks again.
         if (!ShowSetupIfNeeded()) ShowStartProblem();

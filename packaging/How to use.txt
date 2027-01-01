@@ -96,6 +96,9 @@ Getting started
    turn on "Show Own Chatbox". Whoever wants to read you needs "Local Chatbox
    Visibility" on "Everyone". Close other chatbox programs such as MagicChatbox.
 5. Click "Start translating" and just talk.
+   No translation, just your own words as text? Choose "Subtitles only" at the
+   top of the list on the right: everything appears in the language it was said
+   in, what others say too. That needs no translation service and costs nothing.
 
 
 What it costs

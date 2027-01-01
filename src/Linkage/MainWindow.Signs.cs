@@ -32,8 +32,7 @@ public partial class MainWindow
     private void NameSigns()
     {
         SignsWord.Text = Signs.Visibility == Visibility.Visible && !Signs.IsAsking ? T("再看一眼") : T("翻译眼前的字");
-        // It sits on the edge of the bubble, which is covered now.
-        OriginalSwitch.Visibility = Signs.Visibility == Visibility.Visible ? Visibility.Hidden : Visibility.Visible;
+        ShowOriginalSwitch();
     }
 
     private async void ReadSigns(object sender, RoutedEventArgs e) => await ReadSignsAsync();

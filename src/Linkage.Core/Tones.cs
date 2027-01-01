@@ -41,8 +41,8 @@ public sealed record Tone(string Id, string Name, string Style, string[] Example
     /// <summary>Whether the chosen translation service can act out tones.</summary>
     public static bool Supported(AppConfig config) => Service.Find(config.Translation.BaseUrl) != Service.BuiltIn;
 
-    /// <summary>The tone in effect. With the built-in model, tones have no effect while the player's choice stays saved.</summary>
-    public static Tone InUse(AppConfig config) => Supported(config) ? Find(config.Tone) : Natural;
+    /// <summary>The tone in effect. With the built-in model or without translating, tones have no effect while the player's choice stays saved.</summary>
+    public static Tone InUse(AppConfig config) => Supported(config) && !config.OnlySubtitles ? Find(config.Tone) : Natural;
 
     public string PickEmoji() => Emoji.Length == 0 ? "" : Emoji[Random.Shared.Next(Emoji.Length)];
 

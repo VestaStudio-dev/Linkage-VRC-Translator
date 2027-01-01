@@ -266,6 +266,21 @@ public sealed partial class SelfCheckTests : IDisposable
     }
 
     [Fact]
+    public async Task Only_subtitles_are_ready_without_anything_that_translates()
+    {
+        var config = ReadyConfig();
+        config.Translation.ApiKey = "";
+        (config.OnlySubtitles, config.To) = (true, config.From);
+
+        var results = await SelfCheck.RunAsync(config, WithMicrophone);
+
+        Assert.Equal(0, SelfCheck.ExitCode(results));
+        Assert.Contains("只出字幕", ById(results, "settings").Message);
+        Assert.All(["service", "key", "translation"], id => Assert.Equal(SelfCheck.Skipped, ById(results, id).State));
+        Assert.Empty(_requests);
+    }
+
+    [Fact]
     public async Task Closed_vrchat_is_only_a_warning_and_still_ready()
     {
         var config = ReadyConfig();

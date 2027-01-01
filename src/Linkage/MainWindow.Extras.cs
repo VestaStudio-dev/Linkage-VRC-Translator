@@ -70,7 +70,7 @@ public partial class MainWindow
     /// <param name="again">Whether something has changed that is only read at the start.</param>
     private void ApplyOthers(bool again = false)
     {
-        var wanted = HearsOthers && !_closing && CanHearOthers() && CanTranslate() && _config.Translation.FindMissing() == null;
+        var wanted = HearsOthers && !_closing && CanHearOthers() && CanTranslate() && _config.FindMissing() == null;
         if (_others != null && (again || !wanted))
         {
             _othersEnd = _others.StopAsync();
@@ -263,7 +263,7 @@ public partial class MainWindow
     private void ShowOwnInOverlay(Translated result)
     {
         if (!_config.Overlay.Enabled || !_config.Overlay.Own || _config.Chatbox.OnHeadset || _vrOverlay?.IsConnected == true) return;
-        EnsureGameOverlay().ShowLine(new OverlayLine(OverlayBoard.OwnKey(++_overlayOwnId), result.Text, result.Source.Text, Kind: OverlayLineKind.Own));
+        EnsureGameOverlay().ShowLine(new OverlayLine(OverlayBoard.OwnKey(++_overlayOwnId), result.Text, result.Original, Kind: OverlayLineKind.Own));
     }
 
     private void ShowSignsInGameOverlay(IReadOnlyList<Sign> signs)

@@ -12,16 +12,16 @@ public partial class SettingsPage
 
     private ModelFiles Models => new(_config.Speech.ModelDir);
 
-    private bool NaturalModelIsThere => NaturalVoices.ModelFor(_config.To) is { } model && Models.Has(model.Package);
+    private bool NaturalModelIsThere => NaturalVoices.ModelFor(_config.Shown) is { } model && Models.Has(model.Package);
 
-    private bool IsOffered(NaturalVoice voice) => voice.Speaks(_config.To) && Models.Has(voice.Model.Package);
+    private bool IsOffered(NaturalVoice voice) => voice.Speaks(_config.Shown) && Models.Has(voice.Model.Package);
 
     private void FillVoices()
     {
         List<Choice> windows = [];
         try
         {
-            windows = VoiceOutput.Voices(_config.To).Select(name => new Choice(name, name)).ToList();
+            windows = VoiceOutput.Voices(_config.Shown).Select(name => new Choice(name, name)).ToList();
         }
         catch (Exception error) when (error is UserFacingException or COMException)
         {
@@ -31,7 +31,7 @@ public partial class SettingsPage
         // One that is missing or speaks another language is explained below the list instead.
         var chosen = NaturalVoices.Find(_config.Voice.Name) is { } voice && !IsOffered(voice) ? "" : _config.Voice.Name;
         Fill(VoiceBox, NaturalVoices.All.Where(IsOffered).Select(natural => new Choice(natural.Id, natural.Name)).Concat(windows),
-            chosen, T($"第一个会说{Languages.Name(_config.To)}的声音"));
+            chosen, T($"第一个会说{Languages.Name(_config.Shown)}的声音"));
         ShowNaturalVoices();
     }
 
@@ -42,7 +42,7 @@ public partial class SettingsPage
     private void ShowNaturalVoices()
     {
         if (_downloadingVoices) return;
-        var (language, model) = (Languages.Name(_config.To), NaturalVoices.ModelFor(_config.To));
+        var (language, model) = (Languages.Name(_config.Shown), NaturalVoices.ModelFor(_config.Shown));
         NaturalButton.Visibility = model == null || NaturalModelIsThere ? Visibility.Collapsed : Visibility.Visible;
         NaturalButton.Content = T($"下载自然的声音（{model?.Package.Megabytes} MB）");
         NaturalHint.Text = NaturalModelIsThere ? T("自然的声音在你的电脑上生成，不用联网。")
@@ -58,7 +58,7 @@ public partial class SettingsPage
             _voicesDownload.Cancel();
             return;
         }
-        if (NaturalVoices.ModelFor(_config.To) is not { } model) return;
+        if (NaturalVoices.ModelFor(_config.Shown) is not { } model) return;
         _downloadingVoices = true;
         using var download = _voicesDownload = new CancellationTokenSource();
         string? problem = null;
@@ -99,7 +99,7 @@ public partial class SettingsPage
     private void UseVoiceOf(VoiceModel model)
     {
         // The language may have been changed meanwhile.
-        if (NaturalVoices.Find(_config.Voice.Name)?.Model == model || !model.Languages.Contains(_config.To)) return;
+        if (NaturalVoices.Find(_config.Voice.Name)?.Model == model || !model.Languages.Contains(_config.Shown)) return;
         _config.Voice.Name = NaturalVoices.All.First(voice => voice.Model == model).Id;
     }
 
@@ -184,8 +184,8 @@ public partial class SettingsPage
         ShowVoiceHint(this, null);
         VoiceTestButton.IsEnabled = false;
         var mic = (MicrophoneBox.SelectedItem as Choice)?.Value ?? _config.Microphone;
-        var voice = new VoiceOutput(_config.Voice, _config.To, Models, message => Dispatcher.BeginInvoke(() => VoiceHint.Text = message), mic);
-        voice.Say(Languages.Sample(_config.To));
+        var voice = new VoiceOutput(_config.Voice, _config.Shown, Models, message => Dispatcher.BeginInvoke(() => VoiceHint.Text = message), mic);
+        voice.Say(Languages.Sample(_config.Shown));
         // A natural voice has to be loaded first.
         var enough = Task.Delay(TimeSpan.FromSeconds(20));
         while (IsVisible && await Task.WhenAny(voice.FinishAsync(), enough, Task.Delay(300)) is var ended && ended != enough && !voice.FinishAsync().IsCompleted) { }

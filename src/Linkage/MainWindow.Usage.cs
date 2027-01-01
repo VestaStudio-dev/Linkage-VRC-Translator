@@ -8,6 +8,9 @@ public partial class MainWindow
 {
     private int _usageWaiting;
 
+    /// <summary>Null when there is nothing to pay for.</summary>
+    private UsageView? Usage => _config.OnlySubtitles ? null : UsageView.Of(_config.Translation, UsageMeter.Shared);
+
     private void ConnectUsage()
     {
         LayoutUpdated += (_, _) => PlaceUsage();
@@ -34,7 +37,7 @@ public partial class MainWindow
     /// <summary>Today's use below the start button, and what to do once the limit is reached.</summary>
     private void ShowUsage()
     {
-        var view = UsageView.Of(_config.Translation, UsageMeter.Shared);
+        var view = Usage;
         var changesHeight = (UsageStrip.Visibility == Visibility.Visible) != (view != null) || (LimitCard.Visibility == Visibility.Visible) != (view is { IsOver: true });
         UsageStrip.Visibility = view == null ? Visibility.Collapsed : Visibility.Visible;
         LimitCard.Visibility = view is { IsOver: true } ? Visibility.Visible : Visibility.Collapsed;

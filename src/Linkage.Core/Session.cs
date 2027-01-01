@@ -58,13 +58,13 @@ public sealed class Session(AppConfig config, ISessionObserver observer, Session
 
     private async Task RunOnceAsync(CancellationToken outerCancel)
     {
-        if (config.Translation.FindMissing() is { } missing) throw new UserFacingException(missing);
+        if (config.FindMissing() is { } missing) throw new UserFacingException(missing);
 
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(outerCancel);
         var cancel = stop.Token;
         lock (_statusLock) (_speaking, _translating, _typing) = (false, 0, false);
 
-        using var translator = new ChatTranslator(config) { ReusesAnswers = true };
+        using var translator = config.OnlySubtitles ? null : new ChatTranslator(config) { ReusesAnswers = true };
         using var chatbox = _chatbox = config.Chatbox.Enabled ? new Chatbox(config.Chatbox) : null;
         if (chatbox != null)
             chatbox.ReachableChanged += reachable =>
@@ -80,23 +80,23 @@ public sealed class Session(AppConfig config, ISessionObserver observer, Session
         if (chatbox != null) chatbox.Song = () => _song.Last;
         LookForSong();
         // The microphone of a headset cannot hear this PC's voice.
-        using var voice = _voice = config.Voice.Enabled && !config.Chatbox.OnHeadset ? new VoiceOutput(config.Voice, config.To, new ModelFiles(config.Speech.ModelDir), CannotSpeak, config.Microphone) : null;
+        using var voice = _voice = config.Voice.Enabled && !config.Chatbox.OnHeadset ? new VoiceOutput(config.Voice, config.Shown, new ModelFiles(config.Speech.ModelDir), CannotSpeak, config.Microphone) : null;
 
-        var alsoTo = config.AlsoTo.Where(to => to != config.To && to != config.From).Distinct().ToList();
+        var alsoTo = translator == null ? [] : config.AlsoTo.Where(to => to != config.To && to != config.From).Distinct().ToList();
         var others = alsoTo.Select(to => new ChatTranslator(config, to: to) { ReusesAnswers = true }).ToList();
         using var disposeOthers = new Disposer(others);
         // Only the files for one direction are downloaded.
         var models = new ModelFiles(config.Speech.ModelDir);
         _limitation = LocalModel.InUse(config) == LocalModel.Tiny && alsoTo.Any(to => LocalModel.Tiny.Package(config.From, to) is not { } package || !models.Has(package))
             ? T("“超轻量”一次只能翻成一种语言。想同时发几种语言，换一种翻译方式。") : null;
-        var worker = new TranslationWorker(others.Count == 0 ? translator : new SeveralTranslator(translator, others))
+        var worker = new TranslationWorker(translator == null ? new SameWords() : others.Count == 0 ? translator : new SeveralTranslator(translator, others))
         {
             GuessesPerSentence = () => UsagePlan.GuessesPerSentence(config.Translation),
         };
         worker.Completed += OnTranslated;
         worker.Failed += OnFailed;
 
-        _model = translator.IsLocal ? new WarmModel(translator) : null;
+        _model = translator is { IsLocal: true } ? new WarmModel(translator) : null;
         if (_model != null)
         {
             _model.ProblemChanged += problem =>
@@ -186,7 +186,7 @@ public sealed class Session(AppConfig config, ISessionObserver observer, Session
         recognizer.NothingRecognized += () => UpdateStatus(() => _speaking = false);
         recognizer.FellBehind += () => observer.Problem(T("电脑太忙，识别跟不上，跳过了一段话。"));
         recognizer.WantsPartials = () => observer.WantsHearing;
-        recognizer.PartialRecognized += observer.Hearing;
+        recognizer.PartialRecognized += text => observer.Hearing(AsRead(text));
         recognizer.Paused += worker.Prepare;
         recognizer.Resumed += worker.Discard;
         recognizer.Recognized += utterance =>
@@ -203,7 +203,7 @@ public sealed class Session(AppConfig config, ISessionObserver observer, Session
                 _speaking = false;
                 _translating++;
             });
-            worker.Add(utterance);
+            worker.Add(utterance with { Text = AsRead(utterance.Text) });
         };
 
         IAudioSource source;
@@ -279,6 +279,9 @@ public sealed class Session(AppConfig config, ISessionObserver observer, Session
         await recognizing;
     }
 
+    /// <summary>A translator gets what was heard as it is. Without one, it is what everybody reads.</summary>
+    private string AsRead(string heard) => config.OnlySubtitles ? TraditionalChinese.ForReader(heard, config.From) : heard;
+
     private static float Peak(float[] samples)
     {
         var peak = 0f;
@@ -324,7 +327,7 @@ public sealed class Session(AppConfig config, ISessionObserver observer, Session
         var blocked = config.BlockedWords.Find(word => word.Length > 0 && shown.Contains(word, StringComparison.OrdinalIgnoreCase));
         if (blocked == null)
         {
-            _chatbox?.Show(result.Text, result.Source.Text, tone.PickEmoji());
+            _chatbox?.Show(result.Text, result.Original, tone.PickEmoji());
             // Reading several languages one after another would take far too long.
             _voice?.Say(result.Text.Split('\n')[0]);
         }

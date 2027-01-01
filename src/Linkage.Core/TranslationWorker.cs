@@ -7,6 +7,9 @@ public sealed record Translated(Utterance Source, string Text, TimeSpan FirstWor
 {
     /// <summary>Whether a blocked word is in it, so that nobody but the player may see it.</summary>
     public bool IsHeldBack { get; init; }
+
+    /// <summary>What was said, or nothing when the text is the same, which nobody has to read twice.</summary>
+    public string Original => Text == Source.Text ? "" : Source.Text;
 }
 
 /// <summary>

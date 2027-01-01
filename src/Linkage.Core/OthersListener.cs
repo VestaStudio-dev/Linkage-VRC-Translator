@@ -12,7 +12,7 @@ public sealed record Overheard(Speaker? Speaker, string Text, string? Translatio
 
 /// <summary>
 /// Recognizes what other players say, from the sound of VRChat alone, and translates it into the player's
-/// language. It is only shown on this PC and never sent to the game.
+/// language, unless they only want subtitles. It is only shown on this PC and never sent to the game.
 /// </summary>
 public sealed class OthersListener(AppConfig config)
 {
@@ -72,8 +72,8 @@ public sealed class OthersListener(AppConfig config)
     {
         var models = new ModelFiles(config.Speech.ModelDir);
         var package = Usable(config, models) ?? throw new UserFacingException("语音模型不完整，需要重新下载。");
-        using var translator = new ChatTranslator(ConfigForOthers()) { UseMemes = () => config.Memes, ReusesAnswers = true, IsForOthers = true };
-        var model = translator.IsLocal ? new WarmModel(translator) : null;
+        using var translator = config.OnlySubtitles ? null : new ChatTranslator(ConfigForOthers()) { UseMemes = () => config.Memes, ReusesAnswers = true, IsForOthers = true };
+        var model = translator is { IsLocal: true } ? new WarmModel(translator) : null;
         if (model != null)
         {
             model.ProblemChanged += Tell;
@@ -95,7 +95,7 @@ public sealed class OthersListener(AppConfig config)
         var ids = new ConcurrentDictionary<Utterance, long>(ReferenceEqualityComparer.Instance);
         // Most of what is said around the player is in their own language or music, which is only known at the end of
         // a sentence. Asking an online service ahead of time would pay for all of that.
-        var worker = new TranslationWorker(translator) { GuessesPerSentence = () => translator.IsLocal ? int.MaxValue : 0 };
+        var worker = new TranslationWorker(translator == null ? new SameWords() : translator) { GuessesPerSentence = () => translator is { IsLocal: true } ? int.MaxValue : 0 };
         worker.Translating += (utterance, soFar) =>
         {
             if (ids.TryGetValue(utterance, out var id))
@@ -126,7 +126,8 @@ public sealed class OthersListener(AppConfig config)
             // music, those who were heard talking go on being understood.
             if (sentence is { IsMusic: true, Speaker: null } || sentence.Text.Count(char.IsLetterOrDigit) < 2) return;
             var id = Interlocked.Increment(ref _nextId);
-            if (sentence.Language == config.From) Heard?.Invoke(new Overheard(sentence.Speaker, sentence.Text, null, id));
+            if (translator == null) Heard?.Invoke(new Overheard(sentence.Speaker, TraditionalChinese.ForReader(sentence.Text, sentence.Language), null, id));
+            else if (sentence.Language == config.From) Heard?.Invoke(new Overheard(sentence.Speaker, sentence.Text, null, id));
             else
             {
                 ids[sentence] = id;
@@ -190,8 +191,11 @@ public sealed class OthersListener(AppConfig config)
         }
     }
 
-    /// <summary>The speech model for the language that the player talks to others in, as they most likely speak it too.</summary>
-    public static ModelPackage Needed(AppConfig config) => ModelFiles.For(config.To);
+    /// <summary>The language that the player talks to others in, as they most likely speak it too.</summary>
+    public static string LanguageOfOthers(AppConfig config) => config.OnlySubtitles ? config.From : config.To;
+
+    /// <summary>The speech model for that language.</summary>
+    public static ModelPackage Needed(AppConfig config) => ModelFiles.For(LanguageOfOthers(config));
 
     /// <summary>The best of the speech models that are there, or null without any.</summary>
     public static ModelPackage? Usable(AppConfig config, ModelFiles models) =>

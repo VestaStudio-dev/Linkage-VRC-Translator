@@ -92,6 +92,7 @@ public static class Languages
         "ko" => "그 아바타 너무 귀엽다! 어디서 샀어?",
         "yue" => "你个模型好得意呀，喺边度买㗎？",
         "zh" => "你这个模型好可爱，哪里买的？",
+        "zh-tw" => "你這個模型好可愛，哪裡買的？",
         "es" => "¡Qué lindo tu avatar! ¿Dónde lo conseguiste?",
         "fr" => "Ton avatar est trop mignon ! Tu l'as trouvé où ?",
         "de" => "Dein Avatar ist so süß! Wo hast du den her?",

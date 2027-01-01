@@ -3,6 +3,9 @@
   "from": "zh",
   "to": "en",
 
+  // true：只出字幕，不翻译。说什么语言就显示什么语言，别人说的话也一样；不用翻译服务，"to" 先不管。
+  "onlySubtitles": false,
+
   // 译文的语气：natural（原本语气）、cute、flirty、happy、angry、sad。
   "tone": "natural",
 

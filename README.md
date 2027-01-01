@@ -37,7 +37,7 @@ Menus, posters, signs: click **Translate signs** or press a hotkey, and you can 
 
 ![A Japanese café sign, read by the cat and translated](docs/img/signs.en.webp)
 
-**There is more:** the translation read aloud, subtitles inside a SteamVR headset, subtitles for your stream, and your heart rate or the song you are playing in the chatbox, even while you talk. With VRChat on a Quest or PICO it works too, but only for your own words: talk near the PC, or type.
+**There is more:** the translation read aloud, subtitles inside a SteamVR headset, subtitles for your stream, and your heart rate or the song you are playing in the chatbox, even while you talk. No translation needed? **Subtitles only** shows your words just as you said them. With VRChat on a Quest or PICO it works too, but only for your own words: talk near the PC, or type.
 
 <p align="center"><img src="docs/img/comic.en.webp" alt="Comic: two cats without a common language. The white cat thinks it is a dance lesson, the translator says “You’re on my tail!”, and they become friends." width="540"></p>
 

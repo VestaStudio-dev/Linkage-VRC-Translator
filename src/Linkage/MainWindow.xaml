@@ -38,7 +38,25 @@
                     <Path Data="M0,4 L16,4 M12,0 L16,4 L12,8 M16,13 L0,13 M4,9 L0,13 L4,17" Stroke="{StaticResource Ink}" StrokeThickness="2.5"
                           StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
                 </Button>
-                <ComboBox x:Name="ToBox" SelectionChanged="ChangeLanguages" AutomationProperties.Name="翻译成" ToolTip="翻译成" />
+                <ComboBox x:Name="ToBox" SelectionChanged="ChangeLanguages" MaxDropDownHeight="440" AutomationProperties.Name="翻译成" ToolTip="翻译成">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel>
+                                <TextBlock Text="{Binding Text}" />
+                                <!-- Only the entry for no translation has one. -->
+                                <TextBlock x:Name="Note" Text="{Binding Note}" FontSize="13" FontWeight="Normal" Foreground="{StaticResource SoftInk}" />
+                            </StackPanel>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding Note}" Value="">
+                                    <Setter TargetName="Note" Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ComboBoxItem}}" Value="{x:Null}">
+                                    <Setter TargetName="Note" Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
             </DockPanel>
 
             <!-- What everybody in the game sees above the player's head. -->

@@ -179,6 +179,9 @@ public partial class SettingsPage : UserControl
         MemesSwitch.IsChecked = _config.Memes;
         BlockedInput.Text = string.Join('\n', _config.BlockedWords);
 
+        // Neither does anything without a translation.
+        OriginalSwitch.IsEnabled = !_config.OnlySubtitles;
+        MoreLanguagesFold.Visibility = _config.OnlySubtitles ? Visibility.Collapsed : Visibility.Visible;
         var languages = Languages.Targets.Where(code => code != _config.To).Select(code => new Choice(code, Languages.WrittenName(code))).ToList();
         foreach (var (box, index, none) in new[] { (SecondBox, 0, T("第二种：不用")), (ThirdBox, 1, T("第三种：不用")) })
         {

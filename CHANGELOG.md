@@ -1,5 +1,16 @@
 # What is new
 
+## 0.1.5 (2027-01-01)
+
+**Subtitles only**
+- No translation needed? Choose **Subtitles only** at the top of the list of languages on the main page. What you say appears above your head in the language you said it in, once.
+- With **Listen to others**, what they say stays in their own language too.
+- It needs no translation service and no key, sends your words to none, and costs nothing.
+- Players who read traditional Chinese get it in traditional characters.
+
+**Smaller things**
+- The button **Listen to others** has a clearer name in Japanese and Korean.
+
 ## 0.1.4 (2027-01-01)
 
 **Talk while you listen to music**

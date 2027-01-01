@@ -47,7 +47,7 @@ public partial class SettingsPage
         var emoji = Tone.InUse(_config).Emoji.FirstOrDefault() ?? Tone.Find("happy").Emoji[0];
         var frame = Placeholders.ToStored(FrameInput.Text);
         if (SongTalkSwitch.IsChecked == true) frame = ChatboxFrame.WithSongAbove(frame, Placeholders.ToStored(IdleInput.Text));
-        return ChatboxFrame.Layout(frame, Short(_config.To), Short(_config.From), emoji, Chatbox.MaxLength, HeartSwitch.IsChecked == true ? "85" : "",
+        return ChatboxFrame.Layout(frame, Short(_config.Shown), _config.OnlySubtitles ? "" : Short(_config.From), emoji, Chatbox.MaxLength, HeartSwitch.IsChecked == true ? "85" : "",
             OriginalSwitch.IsChecked != true, _songNow.Length > 0 ? _songNow : T("歌名 – 歌手"))[0];
 
         // The first half says enough: "Your avatar is so cute!"

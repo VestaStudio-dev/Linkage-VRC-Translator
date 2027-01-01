@@ -249,7 +249,7 @@
                             </StackPanel>
                             <TextBlock x:Name="MusicNow" Style="{StaticResource Result}" Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite" />
                             <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource Ink}" Margin="0,8,0,0"
-                                       Text="点“开始翻译”以后才会显示在头顶。浏览器里正在放的视频，标题也会显示。" />
+                                       Text="开始以后才会显示在头顶。浏览器里正在放的视频，标题也会显示。" />
                         </StackPanel>
                     </local:Fold>
 

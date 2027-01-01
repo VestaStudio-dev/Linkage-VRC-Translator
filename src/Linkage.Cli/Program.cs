@@ -17,6 +17,7 @@ const string Usage = """
       --no-chatbox      只在窗口里显示，不发到 VRChat
       --config <文件>   指定配置文件（默认 config.json）
       --from / --to     临时改语言，例如 --from zh --to ja
+      --subtitles       不翻译，说什么就显示什么
     """;
 
 Unattended.Enable();
@@ -150,6 +151,8 @@ static (AppConfig Config, string? Problem) TryLoadConfig(Options options)
     }
     config.From = options.Value("--from") ?? config.From;
     config.To = options.Value("--to") ?? config.To;
+    if (options.Has("--to")) config.OnlySubtitles = false;
+    if (options.Has("--subtitles")) config.OnlySubtitles = true;
     if (options.Has("--no-chatbox")) config.Chatbox.Enabled = false;
     return (config, problem);
 }
@@ -161,6 +164,8 @@ static AppConfig LoadConfig(Options options)
     var config = File.Exists(path) ? AppConfig.Load(path) : AppConfig.Default();
     config.From = options.Value("--from") ?? config.From;
     config.To = options.Value("--to") ?? config.To;
+    if (options.Has("--to")) config.OnlySubtitles = false;
+    if (options.Has("--subtitles")) config.OnlySubtitles = true;
     if (options.Has("--no-chatbox")) config.Chatbox.Enabled = false;
     return config;
 }
@@ -181,7 +186,7 @@ static void ShowHardware(AppConfig config)
 
 internal sealed class Options
 {
-    private static readonly string[] Flags = ["--help", "--setup", "--list-mics", "--text", "--no-chatbox"];
+    private static readonly string[] Flags = ["--help", "--setup", "--list-mics", "--text", "--no-chatbox", "--subtitles"];
     private static readonly string[] Values = ["--wav", "--config", "--from", "--to"];
     private readonly Dictionary<string, string> _given = new();
 

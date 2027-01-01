@@ -11,7 +11,7 @@ public sealed class Line : INotifyPropertyChanged
 
     /// <summary>Something the player said.</summary>
     public Line(Translated mine) =>
-        (IsMine, Main, Sub, Side) = (true, mine.Text, mine.Source.Text, HorizontalAlignment.Right);
+        (IsMine, Main, Sub, Side) = (true, mine.Text, mine.Original, HorizontalAlignment.Right);
 
     /// <summary>Something another player said.</summary>
     public Line(Overheard other, bool showsNames = false)
